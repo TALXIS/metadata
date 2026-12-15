@@ -59,13 +59,13 @@ component instances and component elements, not lines of text.
 ### Delta delivery
 
 A development environment needs only what changed. An import takes 16 to 26 seconds even when it holds one changed form,
-and a direct change through the API takes 2 to 4 seconds (V03). Delta delivery sends it a solution that holds only the
-changed component instances. Dataverse accepts a solution that holds part of an entity
+so a delivery imports once for all its changes and publishes only the entities they touch (V03). Delta delivery sends it
+a solution that holds only the changed component instances. Dataverse accepts a solution that holds part of an entity
 ([O12](../changing/solution-operations.md#how-dataverse-does-it)). An import leaves alone what the solution doesn't hold
 ([O13](../changing/solution-operations.md#how-dataverse-does-it)), and unmanaged changes take effect only when published
-([O10](../changing/solution-operations.md#how-dataverse-does-it)). Where even a delta import is too slow, a development
-environment can take a change directly through its API, into its unmanaged layer
-([SO-4](../changing/solution-operations.md#so-4)).
+([O10](../changing/solution-operations.md#how-dataverse-does-it)). A delivery uses only the environment commands that
+the TALXIS command line already has (`txc env`), such as solution import, solution publish and solution export. It never
+writes a component instance through the Web API.
 
 ## Rules
 
@@ -95,6 +95,8 @@ environment can take a change directly through its API, into its unmanaged layer
 - <a id="mv-11"></a>MV-11 DO compare what was last delivered to a development environment
   ([SO-3](../changing/solution-operations.md#so-3)) with the environment before the next delivery, and report drift. The
   delivery would otherwise overwrite a change made there unseen
+- <a id="mv-12"></a>MV-12 DO NOT write a component instance to an environment through the Web API. Deliver and read only
+  through the environment commands of the TALXIS command line
 
 ## How Dataverse does it
 
@@ -102,7 +104,7 @@ environment can take a change directly through its API, into its unmanaged layer
 |---|---|---|
 | V01 | `RetrieveMetadataChanges` with a `ClientVersionStamp` returns the metadata added or changed since then. With `DeletedMetadataFilters` it also returns the ids of deleted metadata | Documentation: [cache schema data](https://learn.microsoft.com/power-apps/developer/data-platform/cache-schema-data#detect-changes) |
 | V02 | Dataverse keeps changes for `Organization.ExpireSubscriptionsInDays`, 90 days by default. An older stamp gets the error `ExpiredVersionStamp` (`0x80044352`), and the caller loads everything again | Documentation: [cache schema data](https://learn.microsoft.com/power-apps/developer/data-platform/cache-schema-data#manage-expired-cache) |
-| V03 | In a development environment, an import of an unmanaged solution took 16 to 26 s, whether it held the whole solution or one changed form. Changing the form through the Web API and publishing its entity took 4 s, and creating an attribute 2 s. `PublishXml` for one entity took 2.9 s, and `PublishAllXml` 11.2 s. An export of the whole solution took 16 s, of a temporary solution holding one form 24 s, and reading the form 0.4 s | Observed: recording of 9.2.26112, 2026-12, medians of three runs |
+| V03 | In a development environment, an import of an unmanaged solution took 16 to 26 s, whether it held the whole solution or one changed form. `PublishXml` for one entity took 2.9 s, and `PublishAllXml` 11.2 s. An export of the whole solution took 16 s, and of a temporary solution holding one form 24 s | Observed: recording of 9.2.26112, 2026-12, medians of three runs |
 | V04 | The records of component instances carry `versionnumber`, which every change moves, and every import moves too, also where nothing changed. A form has no `modifiedon`. Change tracking works for forms and views; for forms, only published changes appear in it. Unpublished changes to forms, sitemaps and app modules are read only through `RetrieveUnpublished` and `RetrieveUnpublishedMultiple`; ordinary reads, the solution layers and an export give the published state | Observed: recording of 9.2.26112, 2026-12 |
 | V05 | Two exports of an unchanged solution, a minute apart or around an import of the same solution, extract to byte-identical files. The zip files differ in the times of their entries | Observed: recording of 9.2.26112, 2026-12 |
 
