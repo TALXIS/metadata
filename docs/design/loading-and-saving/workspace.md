@@ -8,13 +8,14 @@ environment.
 
 ## Example
 
-In the [support desk](../purpose.md#example), one repository has two solution projects. Its workspace holds these
-solutions:
+In the [support desk](../purpose.md#example), one repository builds three solutions, one for each concern, and a
+PD package that installs them in this order. Its workspace holds these solutions:
 
 | Solution | Kind | Comes in through |
 |---|---|---|
-| Support desk data: the entity `sd_ticket` and its attribute `sd_priority` | Solution being built | Its solution project |
-| Support desk UI: the main form of tickets and the app module "Support desk" | Solution being built | Its solution project, which references the project of the data solution |
+| `SupportDeskData`: the entity `sd_ticket`, its attribute `sd_priority` and an empty main form of tickets | Solution being built | Its solution project |
+| `SupportDeskLogic`: plug-in steps and business rules on `sd_ticket` | Solution being built | Its solution project, which references the project of `SupportDeskData` |
+| `SupportDeskUI`: the tabs of the main form of tickets, as a difference, and the app module "Support desk" | Solution being built | Its solution project, which references the project of `SupportDeskData` |
 | A knowledge base that another team of the organization builds | Solution dependency | A solution nupkg |
 | Dataverse's own solutions, with `account` and `contact` | Solution dependency | Metadata-only solution nupkgs |
 
@@ -45,16 +46,26 @@ references resolve, reads the resolved graph. It hands the kernel the package ve
 NuGet cache. A PD package that the repository builds is an entry point too: it names the solutions it installs, and
 their order ([SL-3](../layering/solution-layers.md#sl-3)).
 
+### Solutions by concern
+
+A workload is split into solutions by concern: usually a data model solution, a business logic solution and a
+presentation solution, as in the example. One large solution works too. The solutions being built stack on each other as
+the solutions of other vendors do
+([the order of solution layers](../layering/solution-layers.md#the-order-of-solution-layers-in-a-workspace)). A solution
+that changes a form of a solution beneath it therefore holds a difference
+([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)). Each workspace edit
+changes one of them, its [target solution](../../platform/glossary.md#solutions-and-metadata).
+
 ### Vendor and customer repositories
 
 One solution is a solution being built in its vendor's repository, and a solution that every other repository depends
-on. In the [support desk](../purpose.md#example), a vendor ships `SupportDesk` in a PD package, and a customer builds
-`CustomerDesk` on it:
+on. In the [support desk](../purpose.md#example), a vendor ships its three solutions in a PD package, and a customer
+builds `CustomerDesk` on them:
 
 | Solution | In the vendor's repository | In the customer's repository |
 |---|---|---|
-| `SupportDesk` | Solution being built: its source files, in the unmanaged layer | A PD package dependency: a managed layer, read-only |
-| `CustomerDesk` | Not loaded | Solution being built: whole component instances that it creates, and differences for those of `SupportDesk` that it changes ([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)) |
+| `SupportDeskData`, `SupportDeskLogic`, `SupportDeskUI` | Solutions being built, stacked in the order of the vendor's import configuration | A PD package dependency: managed layers, read-only |
+| `CustomerDesk` | Not loaded | Solution being built: whole component instances that it creates, and differences for those of the vendor's solutions that it changes |
 
 The customer's repository builds `CustomerDesk` as a managed solution zip for test and production, differences included.
 An environment that imports it after the vendor's PD package merges the same solution layers that the workspace merges.

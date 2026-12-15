@@ -38,7 +38,7 @@ derives the order from what decides it in an environment (L18):
 | Input | Effect on the order |
 |---|---|
 | Dependencies | A solution sits above the solutions it depends on (L15) |
-| A [PD package](../../platform/glossary.md#code-structure) | Its solutions stack in the order it installs them |
+| A [PD package](../../platform/glossary.md#code-structure), the one the repository builds included | Its solutions stack in the order of its import configuration, `ImportConfig.xml` (L22) |
 | Patches and pending upgrades | A patch stays with its parent solution. A pending upgrade sits above its base solution and its patches (L03, L04) |
 | Updates and upgrades | The managed layer of the solution stays where it is (L05) |
 | Publisher | Where the environment allows it, a solution sits directly above the top solution layer of its publisher (L18, L19) |
@@ -46,11 +46,13 @@ derives the order from what decides it in an environment (L18):
 
 ### As developed and as installed
 
-A solution is unmanaged where it is developed and managed where it is installed. The kernel computes both projections:
+A solution is unmanaged where it is developed and managed where it is installed. Each solution of several has a
+development environment of its own, where the solutions beneath it are installed as managed (L23). The kernel computes
+both projections:
 
 | Projection | Solution layers |
 |---|---|
-| As developed | The solutions the workspace depends on but does not build are managed layers. The solutions being built share the unmanaged layer. Each solution project keeps its own copy of its component instances: whole, or a difference where a managed layer lies beneath ([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)) |
+| As developed, for a [target solution](../../platform/glossary.md#solutions-and-metadata) | The target solution is the unmanaged layer. Every solution beneath it in the order above is a managed layer, a solution being built included. Solutions above it are left out. In the [support desk](../purpose.md#example), for the target `SupportDeskUI`: `SupportDeskData` and `SupportDeskLogic` managed, `SupportDeskUI` unmanaged |
 | As installed | Every solution is a managed layer, in import order. A difference stays a difference, as in the managed solution zip that the build packs |
 
 ### One stack for each component instance
@@ -69,8 +71,9 @@ deletion included (L17). An unmanaged change waits in an unpublished record unti
 
 - <a id="sl-1"></a>SL-1 DO keep one stack of solution layers for each component instance, and assemble an entity from
   its own stack and the stacks of its parts
-- <a id="sl-2"></a>SL-2 DO put every solution being built into one shared unmanaged layer, and report copies of one
-  component instance that disagree (L09). An environment holds one copy, so the solution imported last would decide
+- <a id="sl-2"></a>SL-2 DO make only the target solution the unmanaged layer of the as-developed projection, never
+  several solutions being built together. In one unmanaged layer a form has nothing managed beneath, so every solution
+  that includes it would hold it whole (L09, [M36](form-and-sitemap-differences.md#how-dataverse-does-it))
 - <a id="sl-3"></a>SL-3 DO derive the order of managed layers from the inputs that
   [The order of solution layers in a workspace](#the-order-of-solution-layers-in-a-workspace) lists, and from nothing
   else
@@ -83,6 +86,9 @@ deletion included (L17). An unmanaged change waits in an unpublished record unti
   (L12). [EM-5](effective-metadata.md#em-5) explains values with these marks
 - <a id="sl-8"></a>SL-8 DO hold a deletion as a solution layer that marks the component instance deleted (L17). While
   that solution layer is on top, the effective metadata lacks the component instance
+- <a id="sl-9"></a>SL-9 DO decide from the projection whether a solution being built is a managed or an unmanaged layer.
+  Never take it from `Managed` in its `Other/Solution.xml`, which is 2 in source files that build both
+  ([F31](../loading-and-saving/formats.md#how-dataverse-does-it))
 
 ## How Dataverse does it
 
@@ -106,12 +112,16 @@ deletion included (L17). An unmanaged change waits in an unpublished record unti
 | L19 | Whether an environment allows the publisher rule of L18 by default | Open: a recording decides |
 | L20 | A requested position asks to go below or above named solutions, or to be the base. It can't name the unmanaged, default or basic solution, nor a solution with a pending upgrade. A request to go below can name only solutions of the same publisher | Observed |
 | L21 | An unmanaged change to a publishable component instance is held as an unpublished record above the published one until it is published ([O10](../changing/solution-operations.md#how-dataverse-does-it), L13) | Observed |
+| L22 | Package Deployer imports the solutions of a PD package in the order that its `ImportConfig.xml` lists them. `pac package add-solution` sets that place with `--import-order` | Documentation: [ALM with Package Deployer](https://learn.microsoft.com/power-platform/architecture/reference-architectures/implement-alm-approach#workflow), [`pac package add-solution`](https://learn.microsoft.com/power-platform/developer/cli/reference/package#pac-package-add-solution) |
+| L23 | With several solutions, each is developed in a development environment of its own. The solutions it builds on are exported as managed and installed there first, and it is the unmanaged solution on top. Test and production import the managed solutions in the same order | Documentation: [organize your solutions](https://learn.microsoft.com/power-platform/alm/organize-solutions#multiple-solutions-with-multiple-dedicated-development-environments) |
 
 ## Acceptance
 
 - The effective entity has the attributes of every solution that adds one, even when a solution above it includes the
   entity without them
 - A patch of `SupportDesk` installed after `SupportDeskSla` sits below `SupportDeskSla` in every stack
+- For the target `SupportDeskData`, the main form of tickets is the empty form of `SupportDeskData`. As installed, it is
+  that form with the difference of `SupportDeskUI` applied
 - For the recorded fixtures, each component instance has the stack, in the order, that `msdyn_componentlayer` reports in
   the environment
 

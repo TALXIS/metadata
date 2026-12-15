@@ -49,7 +49,7 @@ file.
 | M02 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | A single sibling of the same XML element name is matched without comparing identity keys. A target whose identity key value matches nothing falls back to its `name` XML attribute, its ordinal and its position: removing an unknown tab removes the only tab |
 | M04 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | Compared as text. A miss then falls on the first sibling |
 | M05 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | Compared as text, with case. A single sibling of the same XML element name is matched before its identity key is looked at (M02) |
-| M06 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | Labels and sitemap titles have no identity key and match by position: changing the label of one language overwrites another. A handler matches by library name and function name, a library by its name, an event by `name`, `application` and `attribute` |
+| M06 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | `ElementMatchKeyRegistry` falls back from `id` to `name` and `ordinalvalue` for tabs and sections, to `ordinalvalue` for cells and form columns, and to `datafieldname` for a control binding. Labels and sitemap titles have no identity key and match by position: changing the label of one language overwrites another. A handler matches by library name and function name, a library by its name, an event by `name`, `application` and `attribute` |
 | M07 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | A cell is matched within its form row, a form row by position |
 | M08 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | Matched by position |
 | M11 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | The node appears twice |
@@ -57,8 +57,8 @@ file.
 | M13 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | A node without a match is dropped with everything beneath it |
 | M14 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | `ComputeDiff` writes no ordinal |
 | M15 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | None |
-| M16 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | Children with an ordinal sort before all children without one. A section added at ordinal 1 lands before the existing section |
-| M17 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | `ordinalvalue` stays on the merged node |
+| M16 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | Children with an ordinal sort before all children without one. A section added at ordinal 1 lands before the existing section. Cells sort by the whole ordinal |
+| M17 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | `ordinalvalue` stays on the merged node. `TreeMergeEngine` lays out no form rows and reads no `colspan` or `rowspan` |
 | M18 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | The lowest solution layer is taken as whole, every other as a difference |
 | M19 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | None |
 | M20 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | A whole form without marks above the lowest solution layer changes nothing |
@@ -66,12 +66,14 @@ file.
 | M22 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | `ComputeDiff` reports an unchanged label as added and removed, and one added form row as two added and one removed |
 | M26 | [O08](design/changing/solution-operations.md#how-dataverse-does-it): the exception for merged component types | No import options |
 | M27 | [Merging](design/layering/merging.md#how-dataverse-does-it) | The order of forms is not modeled |
+| M40 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | None. `TreeMergeEngine.Merge` gives the form beneath no ordinals, so a cell of the difference sorts against cells without one (M16) |
 | T03 | [Merging](design/layering/merging.md#how-dataverse-does-it) | None |
 | T04 | [Component types](design/metadata/component-types.md#how-dataverse-does-it) | None |
 | G210 | [PR-6](design/principles.md#pr-6) | No row under "How Dataverse does it" names a recording |
 | G211 | Data package checks take coverage from the workspace ([data packages library](design/libraries/data-packages.md#checking)) | The caller sets the severity of findings on unknown metadata (`IncompleteMetadataSeverity`), and an entity without its primary key attribute counts as partial |
 | G212 | [DPK-12](design/libraries/data-packages.md#dpk-12) | `CmtSchemaBuilder.ResolveImportOrder` puts each entity after the entities it looks up, but a caller's `manualOrder` wins over a lookup |
 | G213 | [FD-10](design/layering/form-and-sitemap-differences.md#fd-10), [FD-11](design/layering/form-and-sitemap-differences.md#fd-11) | None. A difference in the lowest solution layer is read as the whole form (M18), so a difference with nothing beneath goes unreported |
+| G214 | [SL-2](design/layering/solution-layers.md#sl-2), [SL-9](design/layering/solution-layers.md#sl-9), [L22](design/layering/solution-layers.md#how-dataverse-does-it) | `Workspace.RegisterSolutionSource` loads a solution project as a managed layer when `Solution.IsManaged`, which is true for every `Managed` value but 0, and as a copy of the unmanaged layer otherwise. No projection has a target solution. Nothing reads the `ImportConfig.xml` of a PD package; the caller passes the order (G201) |
 
 ## 3. Feedback on edit
 
@@ -93,7 +95,8 @@ file.
 | G403 | [MA-1](design/serving/metadata-api.md#ma-1), in the metadata API package | None. The entity, attribute and relationship C# classes have no `MetadataId`, no `ObjectTypeCode`, no alternate keys and no managed properties |
 | G404 | [Solution messages](design/serving/solution-messages.md): import and uninstall of a solution zip | None |
 | G405 | [MA-5](design/serving/metadata-api.md#ma-5): the app module with its sitemap, forms, saved queries, control manifests and commands | None. `layoutjson` is not produced from `layoutxml`; that Dataverse's UI reads it is assumed ([A07](design/serving/metadata-api.md#how-dataverse-does-it)) |
-| G406 | [WE-3](design/changing/workspace-edits.md#we-3), [WE-5](design/changing/workspace-edits.md#we-5): a difference where a managed layer lies beneath, the whole source otherwise | No workspace edit for forms, sitemaps or app modules (G401). Nothing tells a component instance with a managed layer beneath from one that only solutions being built hold |
+| G406 | [WE-3](design/changing/workspace-edits.md#we-3), [WE-5](design/changing/workspace-edits.md#we-5): a difference where a managed layer lies beneath, the whole source otherwise | No workspace edit for forms, sitemaps or app modules (G401). Nothing tells a component instance that the target solution creates from one with a managed layer beneath |
+| G407 | [WB-4](design/loading-and-saving/writing-back.md#wb-4), [WE-6](design/changing/workspace-edits.md#we-6) | No change carries a target solution. `XmlWorkspaceWriter.Write` writes a workspace of one solution without naming it, and `WriteSolution` takes a name only where several are loaded |
 
 ## 5. Solution lifecycle
 
@@ -170,7 +173,8 @@ Defects in reading and writing that belong to no milestone.
 | G014 | [FM-3](design/loading-and-saving/formats.md#fm-3) | The writer rebuilds the root components of the manifest: it adds an omitted `behavior` XML attribute and drops XML attributes that no C# property holds. A file in another encoding is written as UTF-8 |
 | G015 | [DG-1](design/checking/diagnostics.md#dg-1), for the FetchXML of a view in every form the view file holds the query in | In escaped text the column is off by the characters that the escapes before it add (`SavedQueryValidator`) |
 | G016 | Workflows, plug-in assemblies and environment variables are stored where SolutionPackager stores them ([F05, F11, F13](design/loading-and-saving/formats.md#how-dataverse-does-it)) | `ComponentDefinitionRegistry` registers `Workflows/Workflows.xml`, `PluginAssemblies/PluginAssemblies.xml` and `EnvironmentVariables/<name>.xml`. The fixture `SampleWorkspace` uses `EnvironmentVariableDefinitions/<name>.xml` |
-| G017 | [FM-12](design/loading-and-saving/formats.md#fm-12), [WB-9](design/loading-and-saving/writing-back.md#wb-9) | The reader takes a form, an app module or a sitemap from its `_managed` file where one exists, and skips the other file. The writer writes back only the file it read |
+| G017 | [FM-12](design/loading-and-saving/formats.md#fm-12), [WB-9](design/loading-and-saving/writing-back.md#wb-9) | The reader takes a form, an app module or a sitemap from its `_managed` file where one exists, and skips the other file without a diagnostic. The writer writes back only the file it read, and writes no new form (G104) |
+| G018 | [FM-13](design/loading-and-saving/formats.md#fm-13), [F32](design/loading-and-saving/formats.md#how-dataverse-does-it) | `SolutionPackagerService.Pack` packs the kind that `SolutionPackagerOptions.Managed` gives, and passes `UseUnmanagedFileForMissingManaged` only when the caller sets it. No test packs both kinds from source files that hold forms only as `_managed` files |
 
 ## Code rules
 

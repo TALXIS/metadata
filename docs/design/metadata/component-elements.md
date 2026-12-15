@@ -10,11 +10,11 @@ merge and every other change.
 In the [support desk](../purpose.md#example), the main form of tickets has a tab "Details" with a section "Triage". Each
 part is identified within the form:
 
-| Component element | Identity keys present | Identified by |
+| Component element | Identity key | Identified by |
 |---|---|---|
-| Tab "Details" | `id`, a GUID, and `name` | Its `id` |
-| Tab "History", saved without `id` | `name` | Its `name`, `history` |
-| Section "Triage" | `id` and `name` | Its `id` |
+| Tab "Details" | `id`, a GUID | Its `id`. Its `name`, `details`, serves scripts |
+| Tab "History", saved without `id` | None | An address: the second tab of the form |
+| Section "Triage" | `id` | Its `id` |
 | The second form row of section "Triage" | None | An address: section "Triage", form row 2 |
 
 Moving section "Triage" to tab "History" keeps its identity. A script that calls `formContext.ui.tabs.get("details")`
@@ -31,14 +31,15 @@ state.
 
 ### Identity keys
 
-Each kind of component element lists its [identity keys](../../platform/glossary.md#solutions-and-metadata) in order of
-preference: an id, then a name, then whatever else the format offers. The first one present identifies the
-component element. An identity key value is unique only within its component instance: a copy of a form repeats the same
-values.
+Each kind of component element has its [identity key](../../platform/glossary.md#solutions-and-metadata): the XML
+attributes that Dataverse matches it by between solution layers
+([M06](../layering/form-and-sitemap-differences.md#how-dataverse-does-it)). Where a component element lacks it, no other
+XML attribute and no position stands in. An identity key value is unique only within its component instance: a copy of a
+form repeats the same values.
 
-A form tab has two identity keys, and both are optional in the XML schema: `id`, a GUID, and `name`
-([Form.xsd](../../../src/TALXIS.Platform.Metadata.Validation/Schemas/Form.xsd), X01). A tab without `id` is identified
-by its `name`. A tab with neither is found by its position, which gives an address only.
+A form tab's identity key is `id`, a GUID. Both `id` and `name` are optional in the XML schema
+([Form.xsd](../../../src/TALXIS.Platform.Metadata.Validation/Schemas/Form.xsd), X01). A tab without `id` has only an
+address, and its `name` serves only lookups.
 
 ### The tree of a component instance
 
@@ -49,10 +50,11 @@ reachable in it with their identity.
 
 ## Rules
 
-- <a id="ce-1"></a>CE-1 DO identify a component element by its kind and its first identity key present, preferring an
-  id, then a name
-- <a id="ce-2"></a>CE-2 DO keep identity keys that don't identify a component element usable for lookup, such as a tab's
-  `name` beside its `id`. Scripts and code components look up tabs, sections and controls by name through the
+- <a id="ce-1"></a>CE-1 DO identify a component element by its kind and its identity key
+  ([M06](../layering/form-and-sitemap-differences.md#how-dataverse-does-it)), never by a fallback to another XML
+  attribute
+- <a id="ce-2"></a>CE-2 DO keep XML attributes that are no identity key usable for lookup, such as a tab's `name`.
+  Scripts and code components look up tabs, sections and controls by name through the
   [Client API](../../platform/glossary.md#dataverse-names) (X02)
 - <a id="ce-3"></a>CE-3 DO keep the place of a component element, such as its tab, section or form row, out of its
   identity. Dataverse's own differences still write a move as a removal and an addition

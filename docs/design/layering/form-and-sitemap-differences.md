@@ -45,34 +45,36 @@ the place its ordinal gives. Uninstalling the solution removes that section and 
 | Changing a solution layer | Merges the solution layers above it onto it again (M23) |
 | Uninstalling | Removes what that solution added, and nothing else (M25) |
 | Reading an unmanaged solution | Gives the contribution that [FD-6](#fd-6) computes |
-| Reading a folder extracted as both managed and unmanaged | Takes the managed solution's forms and sitemap, each of which may be a difference, from the `_managed` files where they exist ([F19](../loading-and-saving/formats.md#how-dataverse-does-it)) |
+| Reading source files | Takes a form from its `_managed` file, which holds the whole form or its difference ([managed and unmanaged builds](../loading-and-saving/formats.md#managed-and-unmanaged-builds)) |
 
 ### Matching nodes
 
-A node moved to another parent is removed from one parent and added to the other (M03). A tab is matched by its
-[identity key](../../platform/glossary.md#solutions-and-metadata), as every
-[component element](../metadata/component-elements.md) is. A tab with neither `id` nor `name` matches only when it is
-the only tab on each side (M08).
+A node is matched by its [identity key](../../platform/glossary.md#solutions-and-metadata) alone, among the siblings of
+its XML element name, as every [component element](../metadata/component-elements.md) is (M06). A tab without `id`
+matches only when it is the only tab on each side, whatever its `name` (M08). A node moved to another parent is removed
+from one parent and added to the other (M03).
 
 ### Placing nodes
 
-Ordinals place nodes. Dataverse stamps them before it computes a difference (M14), sorts siblings by them after a merge
-(M16), and drops them from the merged form (M17). Two solutions that add a tab at the same ordinal can cause a merge
-conflict (M33).
+Ordinals place nodes. Dataverse stamps them on the form when it computes a difference (M14), and on the form beneath
+before it merges one (M40). It sorts siblings by them after the merge (M16), drops them, and lays out the cells in form
+rows again (M17). Two solutions that add a tab at the same ordinal can cause a merge conflict (M33).
 
 ### In a workspace
 
 A [solution being built](../../platform/glossary.md#solution-being-built) holds a difference where a form or a sitemap
-has a managed layer beneath in the [as-developed projection](solution-layers.md#as-developed-and-as-installed): a
-solution the workspace depends on created or changed it
-([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)). The difference stays one
-in the source files and in the managed solution zip that the build packs. An environment then merges it on import over
-the same managed layers that the workspace merges it over.
+has a managed layer beneath in its [as-developed projection](solution-layers.md#as-developed-and-as-installed). A
+solution beneath it, another solution being built included, created or changed the form
+([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)). In the
+[support desk](../purpose.md#example), `SupportDeskData` creates the main form of tickets empty, and `SupportDeskUI`
+holds the difference that adds its tabs (M39). The difference stays one in the source files and in the managed solution
+zip that the build packs. An environment then merges it on import over the same managed layers that the workspace merges
+it over.
 
 ## Rules
 
-- <a id="fd-1"></a>FD-1 DO match a node by its identity key, not its position, among the siblings of its XML element
-  name under its matched parent (M03). Positions shift between solution layers
+- <a id="fd-1"></a>FD-1 DO match a node only by its identity key (M06), among the siblings of its XML element name under
+  its matched parent (M03). Never fall back to `name` or to a position
 - <a id="fd-2"></a>FD-2 DO report a mark whose node is not in the form or sitemap beneath, and apply it to nothing
   (M02). A neighboring node would otherwise take the change
 - <a id="fd-3"></a>FD-3 DO merge the unmanaged layer of a form over its managed layers section by section (M20)
@@ -93,6 +95,8 @@ the same managed layers that the workspace merges it over.
   (M31)
 - <a id="fd-11"></a>FD-11 DO delete the file of a form whose difference becomes empty. The next export leaves the form
   out (M38)
+- <a id="fd-12"></a>FD-12 DO write a node marked `Modified` with every XML attribute it has in effect, never with only
+  its identity key and ordinal. The merge replaces the XML attributes beneath with those it carries (M09)
 
 ## How Dataverse does it
 
@@ -103,18 +107,18 @@ the same managed layers that the workspace merges it over.
 | M03 | A node is matched among the siblings of the same XML element name under a parent already matched. A node moved to another parent is removed from one and added to the other | Observed |
 | M04 | An identity key value that is a GUID matches whatever its case and braces | Observed |
 | M05 | An identity key value that is not a GUID matches exactly, with case | Observed |
-| M06 | Identity keys: tab and section `id`, then `name`; cell, form column and control binding `id`; label `languagecode`; form library `libraryUniqueId`; event handler `handlerUniqueId`; event `name`, `attribute`, `control` and `relationship` together; control description `forControl`; sitemap area, group and subarea `Id`; sitemap title and description `LCID`; query string parameter `name`; any other node `id`. Which of these XML attributes are optional is [X01](../metadata/component-elements.md#how-dataverse-does-it) and M30 | Observed |
+| M06 | Identity keys: tab, section, cell, form column and control binding `id`; label `languagecode`; form library `libraryUniqueId`; event handler `handlerUniqueId`; event `name`, `attribute`, `control` and `relationship` together; control description `forControl`; sitemap area, group and subarea `Id`; sitemap title and description `LCID`; query string parameter `name`; tab header and tab footer their XML element name; any other node `id`. A node without its identity key is matched neither by `name` nor by its position. Which of these XML attributes are optional is [X01](../metadata/component-elements.md#how-dataverse-does-it) and M30 | Observed |
 | M07 | A form row has no identity key. A cell is matched by its identity key across all form rows of its section | Observed |
 | M08 | Of several siblings of one XML element name without an identity key, none is tracked: a difference neither adds nor removes them. A single one on each side is matched | Observed |
-| M09 | A modified node carries every XML attribute of the node. An XML attribute it does not carry is removed. A node without a mark keeps the XML attributes of the node beneath | Observed |
-| M10 | A removed node carries its XML attributes and no children | Observed |
+| M09 | A node marked modified replaces the XML attributes of the node beneath with its own: one it does not carry, such as `visible`, `rowspan` or `colspan`, is lost. Children beneath that the difference does not mention are kept, and a matched child follows the same rules. A node without a mark keeps the XML attributes of the node beneath | Observed |
+| M10 | A removed node carries its XML attributes and no children. Merging it drops the node beneath with everything below it | Observed |
 | M11 | A node added where a node of the same identity exists replaces the XML attributes of that node and adds its children to it | Observed |
 | M12 | Component elements of a form that cannot be merged go to a tab that Dataverse adds, "Conflicts Tab" | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#identifying-and-resolving-form-merge-conflicts) |
 | M13 | The conflicts tab takes added sections and cells whose parent is gone. A modified node whose node beneath is gone is dropped, and its added descendants are kept. Other orphans are dropped | Observed |
 | M14 | Before Dataverse computes a difference, tabs, sections, event handlers and the component elements of a sitemap get their position among siblings as an ordinal, and a cell its place in the grid. A form column gets its position as its `id` | Observed |
 | M15 | A node whose position alone changed is marked modified | Observed |
-| M16 | After a merge, siblings are sorted by ordinal. At the same ordinal a node of the difference goes before a node without a mark | Observed |
-| M17 | The merged form carries no ordinals and no marks, and its cells are laid out in form rows again | Observed |
+| M16 | After a merge, tabs, sections and event handlers are sorted by ordinal, and cells by ordinal modulo 10000. At the same ordinal a node of the difference goes before a node without a mark | Observed |
+| M17 | The merged form carries no ordinals and no marks. Its cells are laid out in form rows again from each cell's `colspan` and `rowspan`, 1 where a cell has none | Observed |
 | M18 | A form is whole when it carries no `solutionaction` XML attribute. A form that carries one is a difference | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#full-and-differential-form-xml) |
 | M19 | An unmanaged export of a form that is managed beneath writes a difference, and an unmanaged import merges that difference into the unmanaged layer. An unmanaged import of a whole form replaces the form of the unmanaged layer | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#maintaining-unmanaged-solutions-and-customizations-for-an-existing-form-across-multiple-development-environments) |
 | M20 | The form in effect is the form of the unmanaged layer merged over the managed layers beneath it, section by section. An unmanaged change to a section conceals managed changes to that section, later updates included | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
@@ -133,12 +137,14 @@ the same managed layers that the workspace merges it over.
 | M36 | A form with no managed layer beneath, such as one created in the environment that exports it, is exported whole, as managed and as unmanaged. Every solution exported from that environment holds it whole | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#full-formxml) |
 | M37 | An unmanaged export writes a sitemap whole, with every component element of the sitemap in effect | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-navigation-sitemap-customizations) |
 | M38 | An export writes only the forms and sitemaps that have an unmanaged layer. It leaves out a form whose difference is empty, unless its activation state changed; that form carries an empty `form` XML element. The managed and the unmanaged export of a form with a managed layer beneath hold the same difference | Observed |
+| M39 | Only the solution that creates a form, with its patches and upgrades, should hold the whole form. Every other solution that changes the form should hold a difference | Documentation: [form ALM recommendations](https://learn.microsoft.com/power-platform/alm/form-alm-recommendations) |
+| M40 | Before a merge, the cells of the form beneath get ordinals from its layout: 10000 × (column + 1) + n, where n numbers the cells in order. The ordinals of the difference are taken as exported | Observed |
 
 ## Acceptance
 
 - Applying the difference of a fixture recorded from an environment gives the form or sitemap the environment shows
 - Computing the difference between the two forms of such a fixture gives the recorded difference
-- A tab without `id` is matched by its `name`. Two tabs with neither are neither added nor removed by a difference
+- A tab marked modified that carries `name` but no `id` changes nothing in a form with two tabs
 - Installing a managed solution and uninstalling it again leaves the form as it was
 - A patch whose form is whole removes a node of its parent solution's managed layer that the patch lacks. A patch whose
   form is a difference removes nothing

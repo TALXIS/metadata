@@ -57,10 +57,23 @@ The generic reader and writer serve the first two shapes and the layout of confi
 two shapes need overrides ([FM-10](#fm-10)).
 
 SolutionPackager leaves some content as it is. An XML element that it can't split stays in `Other/Customizations.xml`,
-and a file that no component type claims keeps its path (F08, F17). A folder extracted as both managed and unmanaged
-holds the managed variant in `_managed` files (F18, F19). SolutionPackager can't make a managed solution zip from an
-unmanaged one (F30), so a repository that builds managed solution zips keeps that variant in its source files. A form
-may be there only as its `_managed` file (F29). A folder may lack files that `/map` supplies when it is packed (F21).
+and a file that no component type claims keeps its path (F08, F17). A folder may lack files that `/map` supplies when it
+is packed (F21).
+
+### Managed and unmanaged builds
+
+A folder extracted as both managed and unmanaged holds a second file with the suffix `_managed` where the two exports
+differ (F18, F19). An older extract held a form with a managed layer beneath twice: a whole copy, and the difference in
+its `_managed` file (F29). A form's managed and unmanaged exports hold the same difference
+([M38](../layering/form-and-sitemap-differences.md#how-dataverse-does-it)), so one file per form is enough.
+
+| In the source files | Holds |
+|---|---|
+| `Entities/sd_ticket/FormXml/main/{form id}_managed.xml` | The main form of tickets: whole in the solution that creates it, a difference in a solution above it |
+| `Other/Solution.xml` | `Managed` 2, so SolutionPackager packs a managed solution zip from the files (F31) |
+
+The build packs from these files a managed solution zip for test and production, or an unmanaged one (F30, F32). The
+choice is a parameter of the build.
 
 ### Where SolutionPackager puts each component type
 
@@ -125,8 +138,10 @@ may be there only as its `_managed` file (F29). A folder may lack files that `/m
   differs in kind, as an entity's folder does. Every override is code to keep in step with SolutionPackager
 - <a id="fm-11"></a>FM-11 DO read every value that a file holds into its component instance, such as whether a view is
   the quick find view. A value left in the original document is lost to every check and every other format
-- <a id="fm-12"></a>FM-12 DO load a component instance from its `_managed` file where the folder holds no other file for
-  it (F29)
+- <a id="fm-12"></a>FM-12 DO load a form from its `_managed` file where one exists, and from its other file otherwise.
+  Report a form that both files hold, and load it once (F29)
+- <a id="fm-13"></a>FM-13 DO take managed or unmanaged as a parameter of the pack, and never change a source file to
+  switch between them (F30)
 
 ## How Dataverse does it
 
@@ -150,7 +165,7 @@ may be there only as its `_managed` file (F29). A folder may lack files that `/m
 | F16 | A file of its own declares on its root XML element the namespaces that `customizations.xml` declares, such as `xmlns:xsi`. Packing moves the declarations back to the root of `customizations.xml` | Assumed |
 | F17 | For an XML element of `customizations.xml` that SolutionPackager doesn't know and whose first child has a name, it makes a folder named after the XML element, with a file `<name>.meta.xml` for each child. The name is the first found of `<Name>`, `@Name`, `<SchemaName>`, `<name>`, `@name` and `<schemaName>`, where `@` marks an XML attribute, or else a hash of the child's content. An unknown XML element whose first child has no name stays in `Other/Customizations.xml` | Assumed |
 | F18 | With `/packagetype:Both`, SolutionPackager extracts the unmanaged and the managed solution zip of one solution into one folder and keeps their differences. Packing that folder makes either solution zip, or both. Packing it without `/packagetype` makes only the unmanaged solution zip | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#managed-and-unmanaged-solutions) |
-| F19 | Where the two differ, such a folder holds a second file with the suffix `_managed`, such as `Other/Solution_managed.xml` and `Other/SiteMap_managed.xml`. This happens for the solution manifest, the files of an entity, the sitemap, app modules and app module sitemaps. Packing the managed solution zip takes the `_managed` file where one exists. `pac solution pack` has an option to use the unmanaged file where there is no managed one, for forms, app modules and app module sitemaps | Documentation for the option: [pac solution pack](https://learn.microsoft.com/power-platform/developer/cli/reference/solution#pac-solution-pack); the list of `_managed` files is assumed |
+| F19 | Where the two differ, such a folder holds a second file with the suffix `_managed`, such as `Other/Solution_managed.xml` and `Other/SiteMap_managed.xml`. This happens for the solution manifest, the files of an entity, the sitemap, app modules and app module sitemaps. Packing the managed solution zip takes the `_managed` file where one exists. The option `useUnmanagedFileForMissingManaged` of `pac solution pack` packs the managed solution zip from the unmanaged file where there is no `_managed` one, for forms, app modules and app module sitemaps | Documentation for the option: [pac solution pack](https://learn.microsoft.com/power-platform/developer/cli/reference/solution#pac-solution-pack); the list of `_managed` files is assumed |
 | F20 | `/localize` writes one RESX file for each language, `Resources/<language code>/resources.<language code>.resx`, and `/sourceLoc` writes a template, `Resources/template_resources.resx`. The labels of configured component types stay in their XML files | Documentation that `/sourceLoc` writes a template: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#solutionpackager-command-line-arguments); the file names and configured component types are assumed |
 | F21 | With `/map`, packing reads each file that matches a directive from another location, such as a plug-in assembly from its build output. Extract does not write such a file, so the folder in source control lacks it. A directive maps a folder to a folder, a file to a file, or a file name pattern to a path. An earlier directive wins. A matched file found in no location fails the command | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#use-the-map-command-argument) |
 | F22 | The YAML source control format holds `solutions/<unique name>/solution.yml` in place of `Solution.xml`, and the publisher in `publishers/<unique name>/publisher.yml`. Each solution's `solutioncomponents.yml` lists the paths of its component instances, so several solutions share one folder. Folders of component types are lower case, such as `entities/<entity>/formxml`, with a file for each subcomponent, attributes included. Environment variable values are one file, `environment_variable_values.json`. SolutionPackager converts XML files to YAML and back | Documentation: [YAML source control format](https://learn.microsoft.com/power-platform/alm/solution-source-control-yaml-format) |
@@ -160,8 +175,10 @@ may be there only as its `_managed` file (F29). A folder may lack files that `/m
 | F26 | A component instance of a configured component type that a managed solution deletes is exported with only its export key values and a deleted state. A managed component instance of a protected solution is exported with its export key values only | Observed |
 | F27 | A file attribute of a configured component type writes its file to `<attribute logical name>/<file name>` in the folder of the component instance. Its XML element holds the file name and a `mimetype` XML attribute. For a one-to-one child, the file name starts with its entity's logical name. This and F06 need file scope Individual | Observed |
 | F28 | Each solution folder of the YAML format also holds `rootcomponents.yml` and `missingdependencies.yml`. Canvas apps (`.msapp`) and cloud flows exist only in this format. A component instance listed in `rootcomponents.yml` without its files is left out of the solution zip that packing makes, with only a warning | Documentation: [YAML source control format](https://learn.microsoft.com/power-platform/alm/solution-source-control-yaml-format) |
-| F29 | Source files from which managed solution zips are packed can carry `Managed` 2 in `Other/Solution.xml` and hold a form only as its `_managed` file: whole where the form has no managed layer beneath, a difference otherwise | Observed |
-| F30 | SolutionPackager can't turn an unmanaged solution zip into a managed one. Only an import into Dataverse and a managed export can | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#managed-and-unmanaged-solutions) |
+| F29 | Source files from which managed solution zips are packed can hold a form only as its `_managed` file: whole where the form has no managed layer beneath, a difference otherwise. An extract of both kinds made while an unmanaged export still wrote such a form whole holds it twice: whole in the file without the suffix, the difference in the `_managed` file | Observed |
+| F30 | SolutionPackager turns no solution zip into one of the other kind; only an import into Dataverse and an export of the other kind can. It packs either kind from one folder: `/packagetype` chooses. A solution project chooses with `SolutionPackageType`, or else by its build configuration, Debug unmanaged and Release managed | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#managed-and-unmanaged-solutions), [solution projects](https://learn.microsoft.com/power-platform/alm/component-framework#package-and-deploy-a-code-component) |
+| F31 | `Managed` in `Other/Solution.xml` is 0 for an unmanaged solution and 1 for a managed one. SolutionPackager packs a managed solution zip from source files whose `Solution.xml` says 2. With 0 it complains | Observed |
+| F32 | Whether SolutionPackager packs an unmanaged solution zip from a form that the folder holds only as its `_managed` file. Learn documents only the fallback the other way (F19) | Open: a recording decides |
 
 ## Acceptance
 
@@ -171,8 +188,8 @@ may be there only as its `_managed` file (F29). A folder may lack files that `/m
 - The same solution read from a solution zip and from a SolutionPackager folder gives equal metadata
 - A component instance created in memory is written where SolutionPackager's extract would put it, in its shape, folder
   and file name
-- A folder extracted with `/packagetype:Both` loads as the unmanaged solution, and as the managed one from its
-  `_managed` files
+- Source files with one file for each form pack into a managed and an unmanaged solution zip, with no file changed
+  between builds. Dataverse imports both
 - The component instances of one configured component type load with equal metadata from file scope None, Individual and
   Global
 

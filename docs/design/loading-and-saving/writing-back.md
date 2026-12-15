@@ -7,9 +7,11 @@ hides it in noise.
 
 ## Example
 
-In the [support desk](../purpose.md#example), a workspace edit adds the attribute `sd_priority` to the entity
-`sd_ticket`. The writer changes one file, `Entities/sd_ticket/Entity.xml`, and in it only the lines of the new
-attribute's XML element. Every other file keeps its bytes. Had the write failed halfway, no file would have changed.
+In the [support desk](../purpose.md#example), a workspace edit with the
+[target solution](../../platform/glossary.md#solutions-and-metadata) `SupportDeskData` adds the attribute `sd_priority`
+to the entity `sd_ticket`. The writer changes one file of `SupportDeskData`, `Entities/sd_ticket/Entity.xml`, and in it
+only the lines of the new attribute's XML element. Every other file keeps its bytes. Had the write failed halfway, no
+file would have changed.
 
 ## How it works
 
@@ -33,8 +35,8 @@ one fails.
   would leave a solution that does not load
 - <a id="wb-3"></a>WB-3 DO refuse a write when a file changed in its file set since the kernel read it. The write would
   otherwise overwrite a change made by a person or another tool
-- <a id="wb-4"></a>WB-4 DO require the caller to name the solution to write when a workspace holds several solutions
-  being built. A guess can put a component instance into the wrong solution
+- <a id="wb-4"></a>WB-4 DO require every workspace edit to name its target solution, even where one solution is being
+  built. Write only into that solution's source files. A guess can put a component instance into the wrong solution
 - <a id="wb-5"></a>WB-5 DO write a solution from its own [contributions](../../platform/glossary.md#contribution), never
   from the [effective metadata](../../platform/glossary.md#solutions-and-metadata), which also holds what other
   solutions contribute
@@ -44,11 +46,9 @@ one fails.
   SolutionPackager's sort puts it (B03, B04). The next extract from Dataverse would otherwise move it
 - <a id="wb-8"></a>WB-8 DO delete the files of a deleted component instance, and no others, as SolutionPackager's
   extract does (B02)
-- <a id="wb-9"></a>WB-9 DO write a change into both files of a component instance that a folder holds as unmanaged and
-  as `_managed`, each as Dataverse's export of that kind writes it: a sitemap whole in one and as a difference in the
-  other ([F19](formats.md#how-dataverse-does-it),
-  [layer merge behaviors](../layering/merging.md#layer-merge-behaviors)). The managed solution zip packed from the
-  folder would otherwise lack the change
+- <a id="wb-9"></a>WB-9 DO write a form back into the one file it was read from, and a new form into a `_managed` file.
+  Never create the form's other file, which would define the form twice
+  ([managed and unmanaged builds](formats.md#managed-and-unmanaged-builds))
 
 ## How Dataverse does it
 
