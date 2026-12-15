@@ -1,14 +1,13 @@
 # Component types
 
-A [solution](../../platform/glossary.md#solutions-and-metadata) is what Dataverse deploys: a set of entities,
-attributes, forms, views, app modules and other things. Each kind of thing is a component type. Each thing in a solution
-is a component instance of one component type. The kernel, the C# library in this repository, must handle every
-component type, including configured ones that a solution defines. Adding a component type ourselves is rare: see
-[When to add a component type](#when-to-add-a-component-type).
+A component type is a kind of thing that a [solution](../../platform/glossary.md#solutions-and-metadata) can include,
+such as entity, attribute, form or view. Each thing in a solution is a component instance of one component type. The
+kernel, the C# library in this repository, handles every component type, including configured ones that a solution
+defines. Adding a component type is rare: see [When to add a component type](#when-to-add-a-component-type).
 
 ## Example
 
-A team builds a support desk. Its solution contains these component instances:
+In the [support desk](../purpose.md#example), the solution `SupportDesk` contains these component instances:
 
 | Component instance | Its component type |
 |---|---|
@@ -20,7 +19,7 @@ A team builds a support desk. Its solution contains these component instances:
 
 All five component types are built into Dataverse and into the kernel. The tab "Details" of the main form is not a
 component instance. It is a [component element](component-elements.md): a solution can't include it alone, only the form
-that holds it. Within the form, its optional `id` attribute, a GUID, identifies it.
+that holds it. Within the form, its optional XML attribute `id`, a GUID, identifies it.
 
 The team also wants checklists that agents tick off while they triage a ticket. A checklist is not a new component type.
 Support managers change checklists in production, so they are records of an entity `sd_checklist`. If every environment
@@ -31,19 +30,18 @@ with the deployment.
 
 ### What a component type definition says
 
-Every component type has a component type definition: data that tells the kernel how to handle its component instances.
-It says:
+Every component type has a component type definition, the data that tells the kernel how to handle its
+component instances:
 
-- the name of the component type, and its parent component type if it has one, as entity is for attribute;
-- how a component instance is identified;
-- the properties of a component instance, and which of them point at other component instances, which are then its
-  dependencies;
-- whether, when several solutions change one component instance, the top
-  [solution layer](../../platform/glossary.md#layers) wins or all the changes are merged
-  ([Merging](../layering/merging.md));
-- whether an import with the option Overwrite Customizations, which discards changes made directly in an environment,
-  replaces its component instances;
-- how its component instances are stored in each file format, such as the unpacked source files of SolutionPackager.
+- its name, and its parent component type if it has one, as entity is for attribute
+- how a component instance is identified
+- the properties of a component instance, and which of them point at other component instances, its dependencies
+- its [layer merge behavior](../../platform/glossary.md#layers): whether the top
+  [solution layer](../../platform/glossary.md#layers) wins or the solution layers are merged
+  ([merging](../layering/merging.md))
+- whether Overwrite Customizations replaces its component instances
+  ([O08](../changing/solution-operations.md#how-dataverse-does-it))
+- how its component instances are stored in each file format ([formats](../loading-and-saving/formats.md))
 
 ### Built-in and configured component types
 
@@ -51,116 +49,99 @@ Two questions sort every component type: who defines it, and whether it has a C#
 
 | | A C# class of its own | The general class |
 |---|---|---|
-| Built-in: the kernel defines it, in C# code in the component type's folder | Component types that many others depend on, or whose solution layers are merged: entity, attribute, form, view, sitemap, app module | Every other component type that Dataverse defines, such as a duplicate detection rule |
+| Built-in: the kernel defines it, in C# code in the component type's folder | Entity, attribute, form, view, sitemap, app module | Every other component type that Dataverse defines, such as a duplicate detection rule |
 | Configured: a solution defines it | Never | Always |
 
-A configured component type is, in Dataverse, an entity whose records can be included in solutions. A
-`solutioncomponentconfiguration` record makes that entity a component type. The kernel reads both from wherever the
-solution comes from: source files, a solution zip, a solution nupkg or an environment. Nobody writes C# for it.
+A configured component type is, in Dataverse, an entity made solution-aware. Dataverse registers it as a component type
+and creates a `solutioncomponentconfiguration` record that says how its component instances are stored (T05, T09). The
+kernel reads both from wherever the solution comes from: source files, a solution zip, a solution nupkg or an
+environment. Nobody writes C# for it.
 
-A class of its own derives from the general class and owns the lifecycle of its component instances: how they are
-created, checked, merged and deleted, and what they depend on. The general class reads any component instance by its
+A class of its own derives from the general class. It owns the lifecycle of its component instances: creating, checking,
+merging and deleting them, and their dependencies. The general class reads any component instance by its
 component type definition: its values are the attributes of the component type's entity.
 
 ### When to add a component type
 
-Every component type adds work to each solution import, load, check and merge, in Dataverse and in the kernel. Once
-solutions contain its component instances, its shape can't change without breaking them. So a component type pays off
-only when three things hold:
-
-- its component instances are configuration that developers change only through deployments. If users or administrators
-  can change it at runtime, it is not a component type;
-- its shape is stable;
-- many workloads use it heavily.
-
-Anything else is records of an entity, even configuration that administrators maintain. Records that every environment
-needs move with a data package. When something does pass, it becomes a configured component type, not a built-in one, so
-the kernel needs no code for it.
+A component type costs time in every solution import, load, check and merge, in Dataverse and in the kernel. Its shape
+can't change once solutions contain its component instances. So most configuration is records of an entity, as the
+checklists of the [example](#example) are ([CT-11](#ct-11) to [CT-13](#ct-13)).
 
 ### One folder for each built-in component type
 
-Everything about one built-in component type is in one folder of the code: its component type definition, its class, its
-merging code and its validation rules. Each folder has one reason to change, so a change to forms cannot break views.
-The list of all built-in component types is assembled from the folders when the kernel is built, so nobody edits a list
-by hand.
+One folder of the code holds everything about one built-in component type: its component type definition, its class, its
+merging code and its validation rules. The list of built-in component types is assembled from the folders when the
+kernel is built. Adding or changing a built-in component type then touches one folder.
 
 ### The component type registry
 
-Each workspace keeps a component type registry: the list of component types it knows, built-in and configured, with
-their component type definitions. Two workspaces can know different configured component types, because their solutions
+Each workspace keeps a component type registry: the component types it knows, built-in and configured, with their
+component type definitions. Two workspaces can know different configured component types, because their solutions
 differ.
 
 ## Rules
 
-- <a id="ct-1"></a>CT-1 DO identify a component type by its name. Dataverse gives a configured component type a
-  different code in each environment
+- <a id="ct-1"></a>CT-1 DO identify a component type by its name, never by its component type code (T02)
 - <a id="ct-2"></a>CT-2 DO NOT use a component type code outside the Dataverse
-  [runtime profile](../../platform/glossary.md#solutions-and-metadata). The code is a fact about Dataverse, while the
-  rest of the metadata is the same on every runtime
+  [runtime profile](../../platform/glossary.md#solutions-and-metadata) and the format packages of Dataverse solutions,
+  whose files store it
 - <a id="ct-3"></a>CT-3 DO take component type definitions from the whole workspace, dependencies included. A
-  configured component type is usually defined in another solution than its component instances
+  configured component type and its component instances can be in different solutions
 - <a id="ct-4"></a>CT-4 DO write readers, validation rules, workspace edits and queries against the C# classes of
-  component instances, not against XML or files. They then work for every file format
-- <a id="ct-5"></a>CT-5 DO give a class of its own only to a built-in component type that many others depend on, or
-  whose solution layers are merged. Every other component type works through the general class
-- <a id="ct-6"></a>CT-6 DO keep a value that a C# class does not know, such as a property Dataverse added after the
-  class was written, and report it as a diagnostic. The general class reads it by its attribute name, so nothing is
-  lost, and the diagnostic tells us to update the class
-- <a id="ct-7"></a>CT-7 DO NOT branch on the component type outside its own class or the code of one file format, as a
-  `switch` over component types does. Adding a component type would then change code everywhere
-- <a id="ct-8"></a>CT-8 DO keep everything about one built-in component type in its folder, with the same folder name in
-  each nupkg ([CR-14](../../code-rules.md#cr-14)), so that adding or changing it changes no other folder
-- <a id="ct-9"></a>CT-9 DO pass the component type registry of a workspace as an argument, never through a static field.
-  Two workspaces in one process can know different configured component types
-- <a id="ct-10"></a>CT-10 DO NOT add a component type unless developers' deployments are the only way to change its
-  component instances, its shape is stable and many workloads use it heavily. Each one slows every solution import,
-  load, check and merge, and can't change once solutions contain it
-- <a id="ct-11"></a>CT-11 DO keep what users or administrators change at runtime as records of an entity, and move the
-  records every environment needs with a data package. A component type for it would only slow every import and check
-- <a id="ct-12"></a>CT-12 DO make a component type that passes CT-10 a configured one, not a built-in one. The solution
-  still imports into Dataverse, where its component instances are plain records, and the kernel needs no code for it
-- <a id="ct-13"></a>CT-13 DO support creating the component instances of every component type the kernel reads.
-  Otherwise a person or an AI agent could read a solution but not change it
-- <a id="ct-14"></a>CT-14 DO delete the subcomponents of a component instance with it, so that no attribute outlives its
+  component instances, never against XML or files
+- <a id="ct-5"></a>CT-5 DO give a class of its own only to a built-in component type that many depend on, or whose
+  solution layers merge
+- <a id="ct-6"></a>CT-6 DO keep a value that a C# class does not know by its attribute name, and report it as a
+  diagnostic
+- <a id="ct-7"></a>CT-7 DO let the component type definition win where a C# class disagrees, such as on an
+  attribute type, and report a diagnostic. The class can be older than the solutions it reads
+- <a id="ct-8"></a>CT-8 DO NOT branch on the component type, as a `switch` over component types does, outside its own
+  class or one format package
+- <a id="ct-9"></a>CT-9 DO keep everything about one built-in component type in its folder
+- <a id="ct-10"></a>CT-10 DO pass the component type registry of a workspace as an argument, never through a static
+  field ([PF-4](../structure/performance.md#pf-4))
+- <a id="ct-11"></a>CT-11 DO NOT add a component type unless only deployments change its component instances, its shape
+  is stable and many workloads use it heavily
+- <a id="ct-12"></a>CT-12 DO keep what users or administrators change at runtime as records of an entity. Move the
+  records every environment needs with a data package
+- <a id="ct-13"></a>CT-13 DO make a component type that passes CT-11 a configured one. The kernel then needs no code for
+  it, and Dataverse imports its component instances as records
+- <a id="ct-14"></a>CT-14 DO support creating the component instances of every component type the kernel reads
+- <a id="ct-15"></a>CT-15 DO delete the subcomponents of a component instance with it, such as the attributes of an
   entity
-- <a id="ct-15"></a>CT-15 DO merge the solution layers of a component instance as its component type definition says.
-  Dataverse merges app modules, forms and sitemaps, has rules of its own for option sets and security roles, and lets
-  the top solution layer win for every other component type (T07). The kernel must match it
-- <a id="ct-16"></a>CT-16 DO treat a [composite definition](../../platform/glossary.md#user-interface) that only
-  developers' deployments change as a component instance of a configured component type that the frontend ships in a
-  solution, and one that users or administrators change at runtime as a record (CT-11). The kernel then checks and
-  merges the first like a form, and needs no change for a new kind of control
+- <a id="ct-16"></a>CT-16 DO merge the solution layers of a component instance by the layer merge behavior its
+  component type definition names ([MG-1](../layering/merging.md#mg-1))
+- <a id="ct-17"></a>CT-17 DO hold a [composite definition](../../platform/glossary.md#user-interface) that only
+  deployments change as a component instance of a configured component type, which the frontend ships. Hold one that
+  users or administrators change at runtime as records ([CT-12](#ct-12))
 
 ## How Dataverse does it
 
-Evidence is documentation (Microsoft Learn), observed (seen in how Dataverse behaves, with a link where a public record
-exists) or assumed (not yet shown; it must be confirmed before much code depends on it).
-
-| Id | Behavior | Evidence |
+| Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
-| T01 | Every component type has a number, its component type code, in the `componenttype` choice of `solutioncomponent`. Built-in codes are fixed, for example 1 entity, 2 attribute, 26 view (`savedquery`), 60 form (`systemform`), 66 code component (`customcontrol`) and 91 plug-in assembly | Documentation: [solutioncomponent](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponent) |
-| T02 | A solution names a configured component type by its name. The environment assigns it a component type code when it is registered, so the code differs between environments | Assumed |
-| T03 | The top solution layer of a component instance of a configured component type wins | Assumed |
-| T04 | A component instance of a configured component type is identified by an alternate key of its entity, or by its primary key where the entity has none | Assumed |
-| T05 | A `solutioncomponentconfiguration` record makes an entity a configured component type. It points at the entity and says whether its component instances are stored as XML or JSON | Documentation: [solutioncomponentconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentconfiguration) |
-| T06 | A configured component type has no XML schema. Stored as XML, its root XML element is named after its entity, and the child XML elements after that entity's attributes | Assumed |
-| T07 | App modules, forms and sitemaps merge the changes of every solution layer. Option sets and security roles have rules of their own ([merging](../layering/merging.md#how-dataverse-does-it), R02 to R05). Every other component type takes its top solution layer | Documentation: [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm#merge-behavior), [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged) |
-| T08 | Overwrite Customizations does not apply to forms: an imported form is merged with the solution layers it has | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
+| T01 | Every component type has a number, its component type code, in the `componenttype` choice of `solutioncomponent`. Built-in codes are fixed, for example 1 entity, 2 attribute, 26 view (`savedquery`), 60 form (`systemform`), 66 code component (`customcontrol`), 91 plug-in assembly, 300 canvas app and 380 environment variable (`environmentvariabledefinition`) | Documentation: [solutioncomponent](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponent) |
+| T02 | A solution names a configured component type by the logical name of its entity, and an import matches it by that name. Its component type code is the `ObjectTypeCode` of the entity, which each environment assigns for itself, so the code can differ between environments | Observed: [Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/) |
+| T04 | A component instance of a configured component type is identified by the export key of its entity: an alternate key marked for export. Making an entity solution-aware adds a required unique name attribute and makes it the export key; a maker can choose another alternate key. Without an export key, the primary key identifies the component instance. An import finds the existing record by its export key values and keeps its id, or gives it a new id, so the id of one component instance can differ between environments. References between such component instances use export key values ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)) | Observed |
+| T05 | A `solutioncomponentconfiguration` record points at the entity of a configured component type and says how its component instances are stored: as XML or JSON (`fileformat`), and in which files (`filescope`, [F04](../loading-and-saving/formats.md#how-dataverse-does-it)) | Documentation: [solutioncomponentconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentconfiguration) |
+| T06 | A configured component type has no XML schema | Observed: [Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/) |
+| T09 | An entity becomes a configured component type when it is made solution-aware. Dataverse then registers a component type definition for it and creates its `solutioncomponentconfiguration`, named after the entity, with the defaults of [F05](../loading-and-saving/formats.md#how-dataverse-does-it) | Observed |
+| T10 | Dataverse imports, exports and uninstalls each component instance of a configured component type through messages of their own, so plug-ins registered on them run for every component instance. An import creates, updates or associates; an uninstall deletes, updates or disassociates; an export reads. A failure in one fails the whole import | Observed |
+| T11 | An attribute of the entity of a configured component type can be marked as not layered. Every solution layer of a component instance then shares its value, and a change to it creates no unmanaged layer | Observed |
+| T12 | A configured component type can be the child of another through a parental relationship. Its component instances are exported inside their parent's. Adding a child to a solution adds its parent as required, and adding the parent adds its children. Each association between two of them is a component instance of an intersect entity, itself a configured component type ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)) | Observed |
+| T13 | A component instance of a configured component type that carries only its export key values is a shell, and an import leaves it as it is. A deleted one is exported as [F26](../loading-and-saving/formats.md#how-dataverse-does-it) says | Observed |
+| T14 | Code components and canvas apps have files of their own outside `customizations.xml`, and import handling of their own | Assumed |
+| T15 | The component type code of a configured component type is 10000 or more, as the `ObjectTypeCode` of every custom entity is | Assumed |
 
 ## Acceptance
 
-- A configured component type with no C# class in this repository is read, checked against its
-  component type definition, merged, written, and answered through the [metadata API](../serving/metadata-api.md)
-- A configured component type whose component type definition comes from a dependency is read, checked and written
-- Two workspaces whose solutions define different configured component types load side by side in one process, and each
-  knows only its own
-- Adding a built-in component type changes no file outside its folder
+- A configured component type with no C# class is read, checked against its component type definition, merged, written
+  and answered by the [metadata API](../serving/metadata-api.md)
 
 ## Related
 
 - [Component instances](component-instances.md): values, subcomponents and where a component instance came from
 - [Component elements](component-elements.md): the parts of a component instance that a solution can't include alone
-- [Merging](../layering/merging.md): top wins and merged solution layers
+- [Merging](../layering/merging.md): layer merge behaviors, and Dataverse's rows T03 and T07
 - [Extensions](../structure/extensions.md): how another library adds checks, file formats or runtimes
 - [Formats](../loading-and-saving/formats.md): how component instances are stored in each file format
 - [Data packages](../libraries/data-packages.md): records that move with a deployment

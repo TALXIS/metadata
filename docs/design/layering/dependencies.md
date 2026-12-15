@@ -2,12 +2,11 @@
 
 A dependency is one component instance's need for another: a form needs the attributes it shows, and an attribute needs
 its global option set. The kernel derives dependencies from the references in the metadata. The dependencies show what a
-solution lacks, what may be removed and what a change affects. The kernel refuses what Dataverse would refuse for the
-same dependency.
+solution lacks, what may be removed and what a change affects.
 
 ## Example
 
-A team builds a support desk in the solution `SupportDesk`. Its component instances need each other:
+In the [support desk](../purpose.md#example), the component instances of `SupportDesk` need each other:
 
 | Component instance | Needs |
 |---|---|
@@ -31,7 +30,7 @@ references say which solutions are available. The dependencies between component
 
 A component instance depends on another when it refers to it. References are members of component instances, so the
 kernel builds the dependency graph from the [effective metadata](effective-metadata.md) and keeps it current with it.
-The kinds of dependency follow Dataverse's: internal, published and unpublished.
+The kinds of dependency follow Dataverse's: internal, published and unpublished (D01).
 
 ### Between solutions
 
@@ -64,26 +63,21 @@ the identity of the component instance, and the kernel resolves the reference ag
 - <a id="dp-1"></a>DP-1 DO build the dependency graph from the references in the metadata, never by searching text. A
   text search finds names in labels and comments, and misses references by GUID
 - <a id="dp-2"></a>DP-2 DO report as an error a component instance that needs a component instance from a solution that
-  its solution doesn't reference. Dataverse refuses the import when the target environment lacks it
-- <a id="dp-3"></a>DP-3 DO report a cycle of references between solutions as an error. No order of installation exists
-  for a cycle
-- <a id="dp-4"></a>DP-4 DO write the missing dependencies of a solution's manifest from the dependency graph. Dataverse
-  writes them on export, and an empty list hides what the target environment must already have
+  its solution doesn't reference (D04)
+- <a id="dp-3"></a>DP-3 DO report a cycle of references between solutions as an error
+- <a id="dp-4"></a>DP-4 DO write the missing dependencies of a solution's manifest from the dependency graph (D03),
+  leaving out the solution that defines a configured component type (D22)
 - <a id="dp-5"></a>DP-5 DO refuse to remove a component instance or uninstall a solution while something outside it
-  depends on it. Dataverse refuses the same, and the result would hold a reference to nothing
+  depends on it (D02)
 - <a id="dp-6"></a>DP-6 DO report a reference from outside a solution that resolves to nothing as a diagnostic at its
-  position in its document. The document would otherwise fail only when it runs
-- <a id="dp-7"></a>DP-7 DO include references from outside a solution in impact analysis and in renames. A rename would
-  otherwise break the tests and scripts that name the component instance
+  position in its document
+- <a id="dp-7"></a>DP-7 DO include references from outside a solution in impact analysis and in renames
 - <a id="dp-8"></a>DP-8 DO NOT make the kernel read the format of a document outside a solution. Each format would add a
-  parser to the kernel, which only resolves the references that code outside it finds
+  parser to the kernel
 
 ## How Dataverse does it
 
-Evidence is documentation (Microsoft Learn), observed (seen in how Dataverse behaves, with a link where a public record
-exists) or assumed (not yet shown; it must be confirmed before much code depends on it).
-
-| Id | Behavior | Evidence |
+| Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
 | D01 | Dataverse tracks dependencies between component instances, of three kinds: internal, published and unpublished | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components) |
 | D02 | A component instance can't be deleted while another depends on it | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components) |
@@ -96,21 +90,24 @@ exists) or assumed (not yet shown; it must be confirmed before much code depends
 | D09 | A ribbon and a sitemap depend on the web resources they name through `$webresource:` | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components) |
 | D10 | A process depends on its entity and on every component instance it references | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#process-workflow) |
 | D11 | A view depends on its entity | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#dashboard-or-entity-form-systemform) |
-| D12 | A view depends on the attributes it shows and filters by | Assumed |
+| D12 | A view depends on the attributes it shows and filters by | Documentation: [remove dependencies between columns and views](https://learn.microsoft.com/power-platform/alm/remove-field-view) |
 | D13 | A relationship depends on both its entities: deleting an entity deletes its relationships | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#entity-entity) |
 | D14 | A subarea of a sitemap depends on the entity it opens | Assumed |
 | D15 | Registering a plug-in for an event of an entity creates a published dependency on the entity | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#plug-in-assembly-pluginassembly) |
 | D16 | A plug-in step depends on its message and on its `plugintype`, which depends on its plug-in assembly | Assumed |
-| D17 | An app module depends on the component instances it includes | Assumed |
+| D17 | An app module depends on the component instances it includes, its sitemap among them | Documentation: [removing dependencies](https://learn.microsoft.com/power-platform/alm/removing-dependencies), [remove dependencies between tables and app modules](https://learn.microsoft.com/power-platform/alm/remove-table-app) |
+| D18 | Dataverse computes dependencies only between the top solution layers of the required and the dependent component instance. Removing a dependency can therefore take changes to several solutions, from the top down | Documentation: [removing dependencies](https://learn.microsoft.com/power-platform/alm/removing-dependencies#layers-and-dependencies) |
+| D19 | Links between web resources are not tracked as dependencies. A dashboard has no internal dependency, and an entity form has one on its entity | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components) |
+| D20 | A lookup from one record of a solution-aware entity to another is a dependency between the two component instances. The referenced one can't be deleted while the lookup holds | Observed |
+| D21 | Adding a component instance to a solution with its required component instances ([AddSolutionComponentRequest](https://learn.microsoft.com/dotnet/api/microsoft.crm.sdk.messages.addsolutioncomponentrequest)) adds those that are unmanaged, and cascades through them. A managed required component instance becomes a missing dependency | Observed |
+| D22 | A solution that holds component instances of a configured component type doesn't list the solution that defines the component type among its missing dependencies. That solution must be installed first | Observed |
 
 ## Acceptance
 
 - A solution that adds a form to the system entity account, with a lookup to another vendor's entity, validates with
   every reference resolved. The dependency graph has an edge for each reference
-- A reference that resolves to nothing is an error. One that the loaded metadata can't decide is reported as incomplete
-  coverage ([workspace](../loading-and-saving/workspace.md))
-- The kernel refuses an uninstall or a removal that an environment would refuse, for the same dependency
-- Renaming an attribute changes every reference to it, in the metadata and in documents outside the solution
+- A reference that the loaded metadata can't decide is reported as incomplete coverage
+  ([workspace](../loading-and-saving/workspace.md)), not as an error
 
 ## Related
 

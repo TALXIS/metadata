@@ -3,12 +3,11 @@
 A [solution layer](../../platform/glossary.md#layers) is what one solution says about one
 [component instance](../../platform/glossary.md#solutions-and-metadata). Several solutions can change the same entity,
 form or view. Dataverse stacks their solution layers, one stack for each component instance, and [merging](merging.md)
-turns each stack into what users see. The kernel stacks solution layers exactly as Dataverse does, so that a workspace
-shows what an environment would show.
+turns each stack into what users see.
 
 ## Example
 
-A team builds a support desk in two solutions. `SupportDesk` creates the entity `sd_ticket` and its attribute
+In the [support desk](../purpose.md#example), `SupportDesk` creates the entity `sd_ticket` and its attribute
 `sd_priority`. `SupportDeskSla`, installed later, changes that attribute. In another team's development environment both
 are installed as managed, and a developer there changes `sd_priority` directly. The attribute then has this stack:
 
@@ -24,114 +23,95 @@ optional. The entity `sd_ticket` has a stack of its own, which holds only the ma
 
 ## How it works
 
-### Kinds of solution layer, and whose they are
+### Kinds of solution layer
 
-Dataverse names a solution layer by how it was imported: managed or unmanaged. The kernel also names it by whose it is,
-seen from the [environment owner](../../platform/glossary.md#environments). The
-[glossary](../../platform/glossary.md#layers) defines both sets of names.
-
-| Position | Dataverse's kind | Whose it can be |
-|---|---|---|
-| Top | The unmanaged layer: one for all unmanaged solutions and direct changes. Dataverse shows it as Active | A customer layer, where a workload is developed |
-| Middle | One managed layer for each managed solution, a later one above an earlier one | A vendor layer, from Microsoft or an independent software vendor, or a customer layer, where a workload is installed |
-| Bottom | The system layer: what Dataverse itself defines | The runtime's own |
-
-User layers sit above the unmanaged layer. A user or a team owns each of them, and they are data, not solutions
-([user layers](user-layers.md)).
+Dataverse names a solution layer by how it was imported: managed or unmanaged (L01, L09). The kernel also names it by
+whose it is, seen from the [environment owner](../../platform/glossary.md#environments): a vendor layer or a
+customer layer ([glossary](../../platform/glossary.md#layers)). [User layers](user-layers.md) sit above the
+unmanaged layer. They are data, not solutions.
 
 ### The order of solution layers in a workspace
 
 In an environment, the order of managed layers is the history of its imports. A workspace has no history, so the kernel
-derives the order from what decides it in an environment:
+derives the order from what decides it in an environment (L18):
 
 | Input | Effect on the order |
 |---|---|
-| Dependencies | A solution sits above the solutions it depends on |
+| Dependencies | A solution sits above the solutions it depends on (L15) |
 | A [PD package](../../platform/glossary.md#code-structure) | Its solutions stack in the order it installs them |
-| An environment read as a [metadata source](../../platform/glossary.md#solutions-and-metadata) | The order it recorded |
-
-Dataverse has more inputs than import order. A patch stays with its parent solution, a pending upgrade sits above its
-base solution, and an import can ask for a place with `LayerDesiredOrder`. An order that an environment recorded already
-includes them.
+| Patches and pending upgrades | A patch stays with its parent solution. A pending upgrade sits above its base solution and its patches (L03, L04) |
+| Updates and upgrades | The managed layer of the solution stays where it is (L05) |
+| Publisher | Where the environment allows it, a solution sits directly above the top solution layer of its publisher (L18, L19) |
+| An environment read as a [metadata source](../../platform/glossary.md#solutions-and-metadata) | The order it recorded, which includes the positions that imports requested with `LayerDesiredOrder` (L06, L20) |
 
 ### As developed and as installed
 
-A solution is unmanaged where it is developed and managed where it is installed. The kernel computes both projections
-from the same contributions: what the solution's files say about each component instance.
+A solution is unmanaged where it is developed and managed where it is installed. The kernel computes both projections:
 
 | Projection | Solution layers |
 |---|---|
 | As developed | Reference solutions, which the workspace depends on but does not build, are managed layers. The solutions being built share the unmanaged layer, and each solution project keeps its own copy of its component instances |
 | As installed | Every solution is a managed layer, in import order |
 
-An environment holds one copy of each component instance in its unmanaged layer. So two solution projects whose copies
-of one component instance disagree get a [diagnostic](../../platform/glossary.md#solutions-and-metadata).
-
 ### One stack for each component instance
 
-Dataverse keeps the solution layers of each component instance apart: those of an entity, and those of each of its
-parts. The parts of an entity are its attributes, relationships, alternate keys, forms and views. A solution can include
-an entity with only some of its attributes, or with none. The kernel therefore assembles the effective entity from
-several stacks. Its own properties come from the entity's stack, and each part comes from the part's own stack.
+Dataverse keeps the solution layers of an entity apart from those of each of its parts: its attributes, relationships,
+alternate keys, forms and views (L10). A solution can include an entity with only some of its parts
+([O12](../changing/solution-operations.md#how-dataverse-does-it)).
 
 ### What a solution layer holds
 
-Each solution layer holds all properties of its component instance and marks the ones its solution changed, as
-Dataverse's view of solution layers shows them. The marks let the [effective metadata](effective-metadata.md) explain
-which solution set a value.
+In Dataverse, a component instance has one record for each of its solution layers, and the record in effect decides, a
+deletion included (L17). An unmanaged change waits in an unpublished record until it is published (L21,
+[EM-6](effective-metadata.md#em-6)).
 
 ## Rules
 
 - <a id="sl-1"></a>SL-1 DO keep one stack of solution layers for each component instance, and assemble an entity from
-  its own stack and the stacks of its parts. Otherwise a solution that includes only some attributes of an entity
-  removes the others
+  its own stack and the stacks of its parts
 - <a id="sl-2"></a>SL-2 DO put every solution being built into one shared unmanaged layer, and report copies of one
-  component instance that disagree. An environment holds only one copy, so whichever solution was imported last would
-  silently decide
-- <a id="sl-3"></a>SL-3 DO derive the order of solution layers from dependencies, from the order a PD package states and
-  from the order an environment recorded. Any other order gives effective metadata that no environment shows
+  component instance that disagree (L09). An environment holds one copy, so the solution imported last would decide
+- <a id="sl-3"></a>SL-3 DO derive the order of managed layers from the inputs that
+  [The order of solution layers in a workspace](#the-order-of-solution-layers-in-a-workspace) lists, and from nothing
+  else
 - <a id="sl-4"></a>SL-4 DO report two solutions whose order nothing fixes when the effective metadata depends on that
   order, and pick no order. A guessed order is a precedence rule that Dataverse doesn't have
-- <a id="sl-5"></a>SL-5 DO NOT let a consumer choose the solutions of a workspace or their order. A test may state them.
-  Two consumers that chose differently would see different effective metadata for the same workspace
-- <a id="sl-6"></a>SL-6 DO stack a patch with its parent solution, and a pending upgrade above its base solution and its
-  patches. Stacking by import order alone puts a late patch above solutions installed after its parent
-- <a id="sl-7"></a>SL-7 DO keep a solution's managed layer in its place when an update replaces the solution. Moving it
-  to the top would let it win over solutions installed after it
-- <a id="sl-8"></a>SL-8 DO compute the as-developed and the as-installed projections of a solution from the same
-  contributions. Two sources drift apart, and the installed solution would then differ from the one developers tested
-- <a id="sl-9"></a>SL-9 DO mark in each solution layer which properties its solution changed, beside all properties.
-  Without the marks nobody can tell which solution set a value
+- <a id="sl-5"></a>SL-5 DO NOT let a consumer choose the solutions of a workspace or their order. A test may state them
+- <a id="sl-6"></a>SL-6 DO compute the as-developed and the as-installed projections of a solution from the same
+  contributions. The installed solution would otherwise differ from the one developers tested
+- <a id="sl-7"></a>SL-7 DO mark in each solution layer which properties its solution changed, beside all properties
+  (L12). [EM-5](effective-metadata.md#em-5) explains values with these marks
+- <a id="sl-8"></a>SL-8 DO hold a deletion as a solution layer that marks the component instance deleted (L17). While
+  that solution layer is on top, the effective metadata lacks the component instance
 
 ## How Dataverse does it
 
-Evidence is documentation (Microsoft Learn), observed (seen in how Dataverse behaves, with a link where a public record
-exists) or assumed (not yet shown; it must be confirmed before much code depends on it).
-
-| Id | Behavior | Evidence |
+| Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
 | L01 | A component instance has a stack of solution layers: the system layer at the bottom, managed layers above it, one unmanaged layer on top | Documentation: [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm) |
 | L02 | A managed solution installed later sits above those installed before | Documentation: [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm) |
 | L03 | A patch sits on the solution layer of its parent solution, below solutions installed after the parent | Documentation: [layering within a managed solution](https://learn.microsoft.com/power-platform/alm/solution-layers-alm#layering-within-a-managed-solution), [patches](https://learn.microsoft.com/power-platform/alm/create-patches-simplify-solution-updates) |
 | L04 | A pending upgrade, the solution with the suffix `_Upgrade`, sits above its base solution and its patches | Documentation: [layering within a managed solution](https://learn.microsoft.com/power-platform/alm/solution-layers-alm#layering-within-a-managed-solution) |
-| L05 | An update keeps the managed layer of the solution in its place | Assumed |
+| L05 | An update or an upgrade of a solution changes its managed layer in place | Observed: [making solution imports fast](https://blog.networg.com/making-solution-imports-fast/) |
 | L06 | An import can ask for the place of its managed layer with `LayerDesiredOrder`. Learn marks it for internal use, and only allow-listed solutions and publishers may use it | Documentation: [LayerDesiredOrder](https://learn.microsoft.com/dotnet/api/microsoft.crm.sdk.messages.importsolutionrequest.layerdesiredorder), [error codes](https://learn.microsoft.com/power-apps/developer/data-platform/reference/web-service-error-codes) |
-| L07 | Whether the publisher of a solution affects the place of its managed layer | Open: not documented, and no recording |
+| L07 | The publisher of the solution that holds the lowest managed layer of a component instance, its base, owns the component instance and its managed properties. When that solution is uninstalled and a managed layer of the same publisher lies above, that managed layer becomes the base and the component instance stays. A managed layer of another publisher directly above the base blocks an uninstall or upgrade that would delete the base | Documentation: [layering within a managed solution](https://learn.microsoft.com/power-platform/alm/solution-layers-alm#layering-within-a-managed-solution), [removing dependencies](https://learn.microsoft.com/power-platform/alm/removing-dependencies#example-scenarios), [shared component instance with several publishers](https://learn.microsoft.com/troubleshoot/power-platform/dataverse/working-with-solutions/multiple-publisher-shared-component-failure) |
 | L09 | All unmanaged solutions and direct changes share one unmanaged layer | Documentation: [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm) |
 | L10 | Each component instance has its own solution layers: the attributes, forms, views and relationships of an entity have stacks of their own | Documentation: [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm) |
 | L12 | Dataverse's view of a solution layer shows the properties its solution changed, apart from all properties | Documentation: [view the solution layers](https://learn.microsoft.com/power-apps/maker/data-platform/solution-layers#view-the-solution-layers-for-a-component) |
 | L14 | Dataverse's UI shows the unmanaged layer as Active, on top of the managed layers. The Active solution holds the unmanaged changes of an environment | Documentation: [view the solution layers](https://learn.microsoft.com/power-apps/maker/data-platform/solution-layers#view-the-solution-layers-for-a-component), [missing dependencies](https://learn.microsoft.com/troubleshoot/power-platform/dataverse/working-with-solutions/missing-dependency-on-solution-import) |
 | L15 | Dependencies between managed solutions, as well as import order, influence the order of their managed layers | Documentation: [implementation guide](https://learn.microsoft.com/dynamics365/guidance/implementation-guide/application-lifecycle-management-product#customer-engagement-apps) |
-| L16 | Every solution-aware entity has the attributes `solutionid` and `overwritetime`, beside `componentstate` ([L13](../changing/solution-operations.md#how-dataverse-does-it)). Learn marks all three for internal use | Documentation: [savedquery](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/savedquery#read-only-columns-attributes) |
-| L17 | A component instance has one record for each of its solution layers, told apart by `solutionid`. The record in effect is the top one whose `componentstate` is not deleted | Assumed |
+| L16 | Every solution-aware entity has the attributes `solutionid`, `overwritetime`, `componentstate` ([L13](../changing/solution-operations.md#how-dataverse-does-it)), `componentidunique`, `ismanaged` and `supportingsolutionid`. Learn marks `overwritetime`, `componentstate`, `componentidunique` and `supportingsolutionid` for internal use | Documentation: [savedquery](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/savedquery#read-only-columns-attributes) |
+| L17 | A component instance has one record for each of its solution layers, told apart by `solutionid` and ordered by `overwritetime`. The record in effect carries a fixed minimum date, and each record beneath carries the time a solution layer above covered it. When the record in effect is marked deleted, the component instance is deleted. The alternate keys of a solution-aware entity include `componentstate` and `overwritetime`, so the records of one component instance repeat its alternate key values | Observed |
+| L18 | An import places a new managed layer by the first rule that applies. The solution's own managed layer is changed where it is. A patch or a pending upgrade goes directly above the solution layers of its parent solution. A requested position applies (L06, L20). Where the environment allows it, the managed layer goes directly above the top solution layer of a solution of the same publisher. Otherwise it goes on top of the managed layers, below the unmanaged layer | Observed |
+| L19 | Whether an environment allows the publisher rule of L18 by default | Open: a recording decides |
+| L20 | A requested position asks to go below or above named solutions, or to be the base. It can't name the unmanaged, default or basic solution, nor a solution with a pending upgrade. A request to go below can name only solutions of the same publisher | Observed |
+| L21 | An unmanaged change to a publishable component instance is held as an unpublished record above the published one until it is published ([O10](../changing/solution-operations.md#how-dataverse-does-it), L13) | Observed |
 
 ## Acceptance
 
 - The effective entity has the attributes of every solution that adds one, even when a solution above it includes the
   entity without them
-- Two solution projects that hold different copies of one form get a diagnostic that names both
-- A workspace whose effective metadata depends on the order of two unordered solutions gets a diagnostic that names both
-  solutions
+- A patch of `SupportDesk` installed after `SupportDeskSla` sits below `SupportDeskSla` in every stack
 - For the recorded fixtures, each component instance has the stack, in the order, that `msdyn_componentlayer` reports in
   the environment
 

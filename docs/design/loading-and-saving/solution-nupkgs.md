@@ -7,10 +7,10 @@ this way. With every dependency available as a solution nupkg, the kernel loads 
 
 ## Example
 
-A team builds a support desk. The entity `sd_ticket` has a lookup to the entity `kb_article` of a knowledge base, which
-another team of the organization builds in its own repository. That team publishes its solution as a full solution
-nupkg. The solution project of the support desk references it, and NuGet restore puts it in the NuGet cache. Dataverse's
-own solutions come in the same way, as reference solution nupkgs.
+In the [support desk](../purpose.md#example), the entity `sd_ticket` has a lookup to the entity `kb_article` of a
+knowledge base. Another team of the organization builds the knowledge base in its own repository. That team publishes
+its solution as a full solution nupkg. The solution project of the support desk references it, and NuGet restore puts it
+in the NuGet cache. Dataverse's own solutions come in the same way, as reference solution nupkgs.
 
 ## How it works
 
@@ -46,7 +46,6 @@ whole graph, and the build integration hands it to the kernel
 ## Acceptance
 
 - A workload whose dependencies are all solution nupkgs in the NuGet cache loads and validates with no network
-- A lookup into a part of a solution that its reference solution nupkg leaves out answers unknown
 
 ## Related
 

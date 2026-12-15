@@ -1,78 +1,83 @@
 # Validation rules
 
 A [validation rule](../../platform/glossary.md#solutions-and-metadata) is one check over the metadata of a workspace or
-an environment, such as "every control binding names an attribute of its entity". Validation rules read the
+an environment. An example: every control binding names an attribute of its entity. Validation rules read the
 [effective metadata](../../platform/glossary.md#solutions-and-metadata), report diagnostics and run again only when what
-they read changes. Rules that hold on every runtime are kept apart from those that hold only on Dataverse.
+they read changes.
 
 ## Example
 
-Three validation rules find three mistakes in the support desk:
+Three validation rules find three mistakes in the [support desk](../purpose.md#example):
 
 | Validation rule | Lives in | Finds |
 |---|---|---|
 | A control binding names an attribute of its entity | The folder of the form component type | `sd_prioirty` on the main form of tickets |
 | The FetchXML of a view is valid | The query library | A second `<entity>` in the view "Active tickets" |
-| A single line of text holds at most 4,000 characters, Dataverse's limit | The Dataverse runtime profile | `sd_summary` with a maximum length of 5,000 |
+| A single line of text holds at most 4,000 characters (Y03) | The Dataverse runtime profile | `sd_summary` with a maximum length of 5,000 |
 
 ## How it works
 
 ### Where a validation rule lives
 
-Validation rules are a role, not one nupkg. A validation rule lives in the folder of the component type it concerns
-([CT-8](../metadata/component-types.md#ct-8)), or in the nupkg it concerns, such as the query library. A validation rule
-that holds only on Dataverse lives in the Dataverse
-[runtime profile](../../platform/glossary.md#solutions-and-metadata), under diagnostic codes of its own.
+Validation rules live in several nupkgs:
+
+| A validation rule about | Lives in |
+|---|---|
+| One component type | The folder of the component type ([CT-9](../metadata/component-types.md#ct-9)) |
+| What one library reads, such as FetchXML | That library, such as the query library |
+| A limit that only Dataverse has | The Dataverse [runtime profile](../../platform/glossary.md#solutions-and-metadata) |
 
 ### What a validation rule reads
 
-A validation rule gets read-only access to the effective metadata and to the component instance it checks. It declares
-what it reads, so after a change only the validation rules whose inputs changed run again
-([metadata versions](../layering/metadata-versions.md)). A lookup that the loaded metadata does not cover answers
-unknown, and the validation rule then reports incomplete coverage
-([coverage](../loading-and-saving/workspace.md#coverage)).
+A lookup that the loaded metadata does not cover answers unknown
+([coverage](../loading-and-saving/workspace.md#coverage)). What each validation rule declares it reads decides which
+validation rules run again after a change ([metadata versions](../layering/metadata-versions.md)).
 
 ### Files the kernel does not know
 
-Dataverse adds component types over time. An XML file whose root XML element no XML schema declares gets a warning, not
-an error. A component instance of a configured component type has no XML schema
-([T06](../metadata/component-types.md#how-dataverse-does-it)), so the kernel checks it against the metadata of its
-entity.
+Dataverse adds component types over time. A configured component type has no XML schema
+([T06](../metadata/component-types.md#how-dataverse-does-it)). Inside `customizations.xml`, Microsoft's schema of that
+file doesn't declare its XML elements (Y01). Configured component types also differ in how strictly an import checks
+their values (Y02).
 
 ### The FetchXML of views
 
-Workspace validation checks the FetchXML of every view with the query library's checks. A view file may hold the query
-as nested markup, in CDATA sections or as escaped text, and all three are checked. A `<fetchxml>` XML element holds one
-FetchXML document, so text or a second XML element beside a nested `<fetch>` is TXQ001. A finding points at its line and
-column in the view file. The XML schema of views accepts any content in `<fetchxml>`, so this check alone reports
-mistakes there ([DG-7](diagnostics.md#dg-7)).
+A view file holds its query as nested markup, in CDATA sections or as escaped text. A `<fetchxml>` XML element holds one
+FetchXML document, so text or a second XML element beside a nested `<fetch>` is TXQ001. The XML schema of views accepts
+any content in `<fetchxml>`, so only the query library's checks see mistakes there ([DG-7](diagnostics.md#dg-7)).
 
 ## Rules
 
-- <a id="vr-1"></a>VR-1 DO keep validation rules neutral to the runtime, and put one that holds only on Dataverse in the
+- <a id="vr-1"></a>VR-1 DO keep validation rules neutral to the runtime. Put one that holds only on Dataverse in the
   Dataverse runtime profile, under diagnostic codes of its own. Another runtime would otherwise report Dataverse's
-  limits as its own errors
+  limits
 - <a id="vr-2"></a>VR-2 DO give a validation rule read-only access to the effective metadata and to the
-  component instance it checks. A validation rule that changes metadata makes the result depend on the order the rules
-  run in
-- <a id="vr-3"></a>VR-3 DO make a validation rule declare what it reads. After a change only the validation rules whose
-  inputs changed run again, which keeps feedback within its budget
-- <a id="vr-4"></a>VR-4 DO NOT let a validation rule pass because what it checks against is not loaded; it reports
-  incomplete coverage instead. Otherwise a broken reference goes unreported
+  component instance it checks. A validation rule that changes metadata makes the result depend on the order the
+  validation rules run in
+- <a id="vr-3"></a>VR-3 DO make a validation rule declare what it reads
+- <a id="vr-4"></a>VR-4 DO NOT let a validation rule pass because what it checks against is not loaded; report
+  incomplete coverage instead
 - <a id="vr-5"></a>VR-5 DO report an XML file whose root XML element no XML schema declares as a warning, never as an
   error. A solution that holds a component type newer than the kernel must still validate
-- <a id="vr-6"></a>VR-6 DO NOT check a component instance of a configured component type against an embedded XML schema;
-  check it against the metadata of its entity. A configured component type has no XML schema, and its entity says which
-  attributes its component instances have
+- <a id="vr-6"></a>VR-6 DO check a component instance of a configured component type against the metadata of its entity,
+  never an XML schema, also inside `customizations.xml`
+- <a id="vr-7"></a>VR-7 DO check the FetchXML of every view, in each of its three forms, with the query library's
+  checks. Report each finding at its line and column in the view file
+
+## How Dataverse does it
+
+| Id | Behavior | [Evidence](../principles.md#evidence) |
+|---|---|---|
+| Y01 | Microsoft's published XML schema of `customizations.xml` doesn't declare the XML elements of configured component types ([F25](../loading-and-saving/formats.md#how-dataverse-does-it)), associations included ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)). An exported solution that holds them inside `customizations.xml` fails that schema | Assumed |
+| Y02 | Configured component types differ in how strictly an import checks their values. Some values pass the import and fail only at run time | Observed: [Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/) |
+| Y03 | A single line of text attribute holds at most 4,000 characters | Documentation: [MaxSupportedLength](https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.metadata.stringattributemetadata.maxsupportedlength) |
 
 ## Acceptance
 
 - A workload captured from an environment is checked by the same validation rules as one loaded from source files, with
   the same diagnostics
-- After a change to one attribute, only the validation rules that read that attribute run again
-- A workspace without the Dataverse runtime profile runs no validation rule that holds only on Dataverse
 - A solution with a file of a component type the kernel does not know validates, with one warning for that file
-- A mistake inside the `<fetchxml>` of a view is reported once, at its line and column in the view file
+- A mistake inside the `<fetchxml>` of a view is reported once, by the query library's check
 
 ## Related
 

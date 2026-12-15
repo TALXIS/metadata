@@ -7,7 +7,8 @@ metadata from source files, from a live environment or from both, on a server or
 
 ## Example
 
-A team builds a support desk. The frontend asks for the options of `sd_priority` as it would ask Dataverse:
+In the [support desk](../purpose.md#example), the frontend asks for the options of `sd_priority` as it would ask
+Dataverse:
 
 ```
 GET EntityDefinitions(LogicalName='sd_ticket')/Attributes/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&$expand=OptionSet
@@ -20,8 +21,7 @@ When a developer changes the label of an option in a source file, the next answe
 
 ### What it answers
 
-The metadata API package answers from the [effective metadata](../../platform/glossary.md#solutions-and-metadata). Every
-answer carries the metadata version stamp of the metadata version it comes from.
+The metadata API package answers from the [effective metadata](../../platform/glossary.md#solutions-and-metadata).
 
 | Area | Content |
 |---|---|
@@ -29,57 +29,45 @@ answer carries the metadata version stamp of the metadata version it comes from.
 | Metadata changes | `RetrieveMetadataChanges`: a query as an `EntityQueryExpression`, and what changed since a metadata version stamp ([metadata versions](../layering/metadata-versions.md)) |
 | Component instance records | Records of the entities whose records are component instances, such as `systemform`, `savedquery`, `appmodule`, `sitemap` and `webresource`, with the attributes callers read. The metadata API package projects them, and the data API serves them |
 
-### Complete answers
-
-Dataverse fills in values that nobody sets directly, such as the target entities of a lookup attribute from its
-relationships (A06). The metadata API package fills them in the same way, so a caller never derives them itself.
-
 ### Queries
 
-The metadata API package evaluates each query over the effective metadata: OData query options on the metadata
-entity sets, and an `EntityQueryExpression`. The [query library](../libraries/query.md) parses the query, and the
-metadata API package evaluates it. The evaluator can't live in the backend, because the metadata API package also runs
-in a browser without a backend.
+The [query library](../libraries/query.md) parses a metadata query, OData query options or an `EntityQueryExpression`.
+The metadata API package evaluates it over the effective metadata.
 
 ### Where it runs
 
 The metadata API package maps a request to an answer and holds no transport. A
-[process host](../../platform/glossary.md#user-interface) supplies one:
-
-| Process host | Transport | Used by |
-|---|---|---|
-| A local environment of the backend | Dataverse's Web API, received by a protocol binding | The frontend, tools and tests |
-| A web worker in a browser | Calls from the frontend's metadata provider | The frontend, for example to apply user layers on Dataverse |
+[process host](../../platform/glossary.md#user-interface) supplies one: a local environment of the backend, or the
+frontend's metadata provider in a browser ([platform overview](../../platform/overview.md#seams)).
 
 ## Rules
 
 - <a id="ma-1"></a>MA-1 DO answer in the shapes of Dataverse's Web API: its entity set names, property names, derived
-  metadata classes and query options. A program written for Dataverse, such as the frontend's metadata provider, then
-  works unchanged
+  metadata classes and query options
 - <a id="ma-2"></a>MA-2 DO fill in the values Dataverse derives, such as `Targets` of a lookup attribute from its
-  relationships. A caller that derives them itself gets them wrong in its own way
+  relationships (A06). A caller that derives them itself gets them wrong in its own way
 - <a id="ma-3"></a>MA-3 DO evaluate metadata queries, both OData query options and `EntityQueryExpression`, in the
   metadata API package. In a browser there is no backend to evaluate them
 - <a id="ma-4"></a>MA-4 DO put on every answer the metadata version stamp of the metadata version it comes from. A
   caller that caches metadata needs the stamp to ask what changed since
 - <a id="ma-5"></a>MA-5 DO project component instances into records of their entities, with the attributes Dataverse's
-  UI reads, such as `layoutjson` of a view (A07). A front end then reads forms and views as it reads them from
-  Dataverse, and parses no solution file
+  UI reads, such as `layoutjson` of a view (A07)
+- <a id="ma-6"></a>MA-6 DO answer each label with its text in every language and with `UserLocalizedLabel` in the
+  language of the caller (A09)
 
 ## How Dataverse does it
 
-Evidence is documentation (Microsoft Learn), observed (seen in how Dataverse behaves, with a link where a public record
-exists) or assumed (not yet shown; it must be confirmed before much code depends on it).
-
-| Id | Behavior | Evidence |
+| Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
 | A01 | The Web API serves metadata as the entity sets `EntityDefinitions`, `RelationshipDefinitions` and `GlobalOptionSetDefinitions`. Attributes are reached only through their entity | Documentation: [use the Web API with metadata](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/use-web-api-metadata) |
 | A02 | A metadata query takes `$select` on any property and `$filter` on primitive and enumeration properties. It is never paged: the first answer holds every match | Documentation: [query metadata with the Web API](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/query-metadata-web-api) |
 | A03 | The properties of a derived attribute type, such as the options of an option set attribute, need a cast to that attribute type. One query casts `Attributes` to one attribute type only | Documentation: [query the schema](https://learn.microsoft.com/power-apps/developer/data-platform/query-schema-definitions#evaluate-other-options-to-retrieve-schema-definitions) |
 | A04 | `RetrieveMetadataChanges` takes its query as an `EntityQueryExpression`, an object form of the same query | Documentation: [query the schema](https://learn.microsoft.com/power-apps/developer/data-platform/query-schema-definitions#basic-retrievemetadatachanges-example) |
 | A05 | Forms, views, app modules, sitemaps and web resources are records of `systemform`, `savedquery`, `appmodule`, `sitemap` and `webresource`, read through the data API | Documentation: [systemform](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/systemform) and its neighbors in the entity reference |
-| A06 | A lookup attribute is created only with a one-to-many relationship, and its `Targets` lists the entities its relationships point to | Assumed. Learn documents only the creation: [CreateAttributeRequest](https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.messages.createattributerequest) |
-| A07 | Form and view records hold their layout twice: `formxml` and `formjson` of a form, `layoutxml` and `layoutjson` of a view. Dataverse derives the JSON from the XML, and its UI reads the JSON | Assumed. Learn lists the attributes: [systemform](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/systemform), [savedquery](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/savedquery) |
+| A06 | A lookup attribute is created only together with its one-to-many relationships: one for a simple lookup, two for a customer lookup, one for each target of a multi-table lookup. A new relationship that names an existing multi-table lookup adds a target. `Targets` lists the referenced entities of those relationships | Documentation for the creation: [CreateAttributeRequest](https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.messages.createattributerequest), [multi-table lookups](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/multitable-lookup). Assumed for `Targets` |
+| A07 | Form and view records hold their layout twice: `formxml` and `formjson` of a form, `layoutxml` and `layoutjson` of a view. Dataverse computes a view's `layoutjson` from its `layoutxml`, its `fetchxml` and the entity's metadata, for records of `savedquery` and `userquery` alike. It derives a form's `formjson` from its `formxml`, and its UI reads the JSON | Observed for views. Assumed for forms and for the UI. Learn lists the attributes: [systemform](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/systemform), [savedquery](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/savedquery) |
+| A08 | `GlobalOptionSetDefinitions` takes no `$filter`, so a global option set is read by its id or its name. `Attributes` can't be cast to `EnumAttributeMetadata`, while `RelationshipDefinitions` takes a cast to `OneToManyRelationshipMetadata`. A `$filter` reaches one level into a complex value, such as `CanCreateAttributes/Value`, and never into a `Label` | Documentation: [query metadata with the Web API](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/query-metadata-web-api) |
+| A09 | A label holds `LocalizedLabels`, a text for each language, and `UserLocalizedLabel`, the text in the caller's language. `LabelLanguages` limits the texts returned to one language | Documentation: [labels](https://learn.microsoft.com/power-apps/developer/data-platform/customize-labels-support-multiple-languages), [limit languages returned](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/query-metadata-web-api#limit-languages-returned) |
 
 ## Acceptance
 
@@ -87,15 +75,14 @@ exists) or assumed (not yet shown; it must be confirmed before much code depends
   the app module "Support desk" from them, and no front end parses a solution file
 - A changed label of `sd_priority` in a source file shows in the next answer within the budget of
   [performance](../structure/performance.md), without a restart
-- A program written against `RetrieveMetadataChanges` works against the kernel unchanged
 - In a browser with no backend, the frontend's metadata provider gets the answer to the query in the example
-- A lookup attribute whose source files leave out its target entities is answered with `Targets` filled in
 
 ## Related
 
 - [Metadata versions](../layering/metadata-versions.md): metadata version stamps and the change feed
 - [Query library](../libraries/query.md): how a query is parsed
 - [Performance and portability](../structure/performance.md): the browser build and its budgets
+- [User layers](../layering/user-layers.md#ul-8): why the kernel runs in a browser over Dataverse
 - [Workload contract](workload-contract.md): what a caller may do, beyond the metadata
 - [Data providers](https://github.com/TALXIS/base-controls/blob/master/docs/design/data/data-providers.md) in the
   frontend: the metadata provider that calls this API package

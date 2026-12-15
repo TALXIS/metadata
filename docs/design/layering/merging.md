@@ -7,8 +7,8 @@ option sets and security roles have rules of their own.
 
 ## Example
 
-A team builds a support desk. Its solutions `SupportDesk` and `SupportDeskSla`, installed in that order, both hold three
-component instances:
+In the [support desk](../purpose.md#example), the solutions `SupportDesk` and `SupportDeskSla`, installed in that order,
+both hold three component instances:
 
 | Component instance | Layer merge behavior | `SupportDesk` | `SupportDeskSla` | Effective |
 |---|---|---|---|---|
@@ -23,60 +23,49 @@ options.
 
 ### Layer merge behaviors
 
+The component type definition of each component type names its layer merge behavior
+([CT-16](../metadata/component-types.md#ct-16)).
+
 | Layer merge behavior | Component types | The effective component instance |
 |---|---|---|
-| Top wins | Every component type not listed below, configured component types included | The top solution layer that holds it |
-| Merged | Forms, sitemaps, app modules, ribbons | The solution layers combined. For forms and sitemaps, the differences of the upper solution layers are applied to the lowest ([form and sitemap differences](form-and-sitemap-differences.md)) |
-| Combined options | Option sets | Every option of every managed layer. Uninstalling a solution restores the options as they were |
-| By kind of role | Security roles | A custom security role: the imported one replaces it. A predefined one: privileges added by hand are dropped, and changed privilege levels are kept |
+| Top wins | Every component type not listed below, configured component types included (T03, T07) | The top solution layer that holds it |
+| Merged | Forms, sitemaps, app modules, ribbons | The solution layers combined. For forms and sitemaps, the differences of the upper solution layers are applied to the lowest ([form and sitemap differences](form-and-sitemap-differences.md)). For app modules, the component instances that each solution layer lists (R08) |
+| Combined options | Option sets | Every option of every managed layer (R03) |
+| By kind of role | Security roles | A custom security role: the imported one replaces it. A predefined one: the import merges it (R04, R05) |
 | By language | Labels | Each label has its own solution layers ([labels](../metadata/labels.md)) |
-
-The component type definition of each component type names its layer merge behavior
-([CT-15](../metadata/component-types.md#ct-15)). Dataverse documents top wins for every component type except forms,
-sitemaps and app modules (T07). A configured component type is assumed to be top wins (T03). Both rows are in
-[component types](../metadata/component-types.md#how-dataverse-does-it).
-
-### Overwrite Customizations
-
-An import can ask to overwrite customizations. It then removes unmanaged changes to the component instances of the
-solution ([solution operations](../changing/solution-operations.md)). Merged component instances are exempt: an imported
-form merges with every solution layer the form has, its unmanaged layer included.
 
 ## Rules
 
-- <a id="mg-1"></a>MG-1 DO use top wins for every component type that the table above doesn't list,
-  configured component types included. Dataverse documents top wins as the behavior of every other component type, and
-  another behavior would give results that no environment shows
+- <a id="mg-1"></a>MG-1 DO use top wins for every component type that [Layer merge behaviors](#layer-merge-behaviors)
+  doesn't list, configured component types included (T03, T07)
 - <a id="mg-2"></a>MG-2 DO combine the options of an option set from every managed layer, and restore the options
-  beneath when a solution is uninstalled. With top wins, installing a solution would drop options that records of other
-  solutions still hold
-- <a id="mg-3"></a>MG-3 DO let an import replace a custom security role, and merge a predefined one: drop the privileges
-  added by hand, keep the changed privilege levels. Treating both kinds alike loses either the publisher's privileges or
-  the administrator's privilege levels
-- <a id="mg-4"></a>MG-4 DO leave merged component instances out of Overwrite Customizations. Dataverse merges an
-  imported form with its unmanaged layer instead, so removing that unmanaged layer loses changes that an environment
-  keeps
+  beneath when a solution is uninstalled (R03)
+- <a id="mg-3"></a>MG-3 DO let an import replace a custom security role (R04). For a predefined one, drop the privileges
+  added by hand and keep the changed privilege levels (R05)
+- <a id="mg-4"></a>MG-4 DO leave merged component instances out of Overwrite Customizations, which removes the
+  unmanaged changes to the component instances of the imported solution
+  ([O08](../changing/solution-operations.md#how-dataverse-does-it))
+- <a id="mg-5"></a>MG-5 DO merge the solution layers of an app module by the component instances that each lists (R08)
 
 ## How Dataverse does it
 
-Evidence is documentation (Microsoft Learn), observed (seen in how Dataverse behaves, with a link where a public record
-exists) or assumed (not yet shown; it must be confirmed before much code depends on it).
-
-| Id | Behavior | Evidence |
+| Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
-| R02 | Ribbons merge too, but how ribbon differences of several solution layers combine is not documented | Open: [update](https://learn.microsoft.com/power-apps/maker/data-platform/update-solutions#overwrite-customizations-option) lists ribbons as merged, [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm#merge-behavior) names only app modules, forms and sitemaps |
+| T03 | The top solution layer of a component instance of a configured component type wins | Observed |
+| T07 | App modules, forms and sitemaps merge the changes of every solution layer, and ribbons merge too (R02). Option sets and security roles have rules of their own (R03 to R05). Every other component type takes its top solution layer | Documentation: [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm#merge-behavior), [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged) |
+| R02 | Ribbons merge. Each part of a ribbon customization, such as a custom action, a hidden action, a command, a rule or a context group, is a component instance with its own solution layers. The ribbon is recalculated from the lowest solution layer up, the unmanaged layer last. How two solution layers that change one part combine is not documented | Open: [introduction to solutions](https://learn.microsoft.com/dynamics365/customerengagement/on-premises/developer/introduction-solutions#conflict-resolution) and the ribbon component types in [solutioncomponent](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponent) |
 | R03 | Every option that a managed solution gives an option set is available. Uninstalling the solution returns the options to their original state | Documentation: [merge](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-choice-columns-options) |
 | R04 | An import replaces the privileges of a custom security role with those of the imported solution | Documentation: [merge](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#replace-behavior-for-custom-security-roles) |
 | R05 | An import of a predefined security role removes the privileges added by hand and keeps the changed privilege levels | Documentation: [merge](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-behavior-for-predefined-security-roles) |
-| R08 | How the solution layers of an app module combine. Learn says only that they merge | Open: not documented, and no recording |
-| M26 | Overwrite Customizations does not affect the component types that merge: forms, sitemaps, ribbons and app modules | Documentation: [update](https://learn.microsoft.com/power-apps/maker/data-platform/update-solutions#overwrite-customizations-option), [merge](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
+| R08 | An app module merges by the component instances it lists. A managed layer adds the component instances it lists to those of the solution layer beneath. A component instance that the solution layer beneath lists and the incoming solution lacks stays in an update, and an upgrade removes it. After a managed import, the unmanaged changes to the list are applied again on top. An unmanaged import, and the import that creates an app module, need the whole app module, not a difference | Observed |
+| M27 | The new forms of an entity are interleaved with the existing ones in its list of forms | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
 
 ## Acceptance
 
 - Installing `SupportDeskSla` over `SupportDesk` gives the effective form, view and option set of the example.
   Uninstalling it gives back those of `SupportDesk`
-- An import with Overwrite Customizations over a form that has an unmanaged change keeps the change
-- Importing a predefined security role keeps a changed privilege level and drops a privilege added by hand
+- An update of an app module keeps a component instance that the new solution version no longer lists. An upgrade
+  removes it
 - App modules and ribbons resolve as fixtures recorded from an environment say they do
 
 ## Related

@@ -1,12 +1,12 @@
 # Query library
 
-The query library reads and checks stored queries without running them. The library covers FetchXML in views, in rules
-stored in records and in the filters of data packages, and OData queries. One nupkg serves a build, an editor, the
-backend and Dataverse plug-ins, so a query gets the same diagnostics wherever it is checked.
+The query library reads and checks stored queries without running them: FetchXML in views, in rules stored in records
+and in the filters of data packages, and OData queries. The same nupkg checks a query at design time and evaluates a
+stored rule at run time ([The same result everywhere](#the-same-result-everywhere)).
 
 ## Example
 
-A team builds a support desk. The view "Active tickets" of the entity `sd_ticket` stores this condition:
+In the [support desk](../purpose.md#example), the view "Active tickets" of the entity `sd_ticket` stores this condition:
 
 ```xml
 <condition attribute="statecode" operator="equal" value="0" />
@@ -28,9 +28,8 @@ Each view carries where its XML element or XML attribute starts and ends, in lin
 caller passes. A query inside a larger file, such as the `<fetchxml>` of a view, is the format package's business. The
 format package passes the query's text and maps the positions back to its file.
 
-Reading takes untrusted text. It refuses a DTD, so nothing in the text expands or loads anything from outside. Text over
-one million characters or nested over 256 levels deep is not read. Loading XML takes time that grows with the square of
-its depth. Both limits are options.
+Reading takes untrusted text ([QY-6](#qy-6)). Text over one million characters or nested over 256 levels deep is not
+read, and both limits are options. Deep nesting can exhaust the stack of code that walks XML recursively.
 
 ### Checking FetchXML
 
@@ -87,41 +86,37 @@ it at design time. At run time, TALXIS/backend and Dataverse plug-ins evaluate s
   in a namespace of its own that uses no other language. A second language would otherwise copy FetchXML's code or
   depend on it
 - <a id="qy-3"></a>QY-3 DO reference only the core package and the .NET base library from the query library's nupkg. A
-  language that needs a third-party library, such as an OData parser, gets a nupkg of its own. Nearly every consumer
-  needs FetchXML, the way Dataverse stores queries, and must not carry a parser it doesn't use
+  language that needs a third-party library, such as an OData parser, gets a nupkg of its own. A consumer that needs
+  only FetchXML then carries no other parser
 - <a id="qy-4"></a>QY-4 DO NOT assume a file system or a build anywhere in the library, and use nothing that
-  [The same result everywhere](#the-same-result-everywhere) lists. A stored rule must give the same result in a build,
-  in the backend and in a Dataverse plug-in
+  [The same result everywhere](#the-same-result-everywhere) lists
 - <a id="qy-5"></a>QY-5 DO NOT throw an exception for a bad query: reading and checking return diagnostics. A caller
   that has to fail, such as an API, decides at its own boundary. Exceptions are for programming errors, such as a null
   argument
 - <a id="qy-6"></a>QY-6 DO read text as untrusted: refuse a DTD, and stop at the limits on length and depth. Otherwise
   one crafted query could expand without end or keep a server busy
-- <a id="qy-7"></a>QY-7 DO give a problem that any query language can have one code in `QueryDiagnosticCodes`, and a
-  problem of one language a code in its namespace. Callers then handle a problem the same way whatever the language, and
-  the message says what exactly is wrong
+- <a id="qy-7"></a>QY-7 DO give a problem common to every query language a code in `QueryDiagnosticCodes`, and a problem
+  of one language a code in its namespace. Callers then handle a problem the same way whatever the language, and the
+  message says what exactly is wrong
 - <a id="qy-8"></a>QY-8 DO take a new code from the range of its kind in [Diagnostic codes](#diagnostic-codes). Callers
   and filters select problems by range, and a code keeps its meaning forever
 
 ## How Dataverse does it
 
-Evidence is documentation (Microsoft Learn), observed (seen in how Dataverse behaves, with a link where a public record
-exists) or assumed (not yet shown; it must be confirmed before much code depends on it).
-
-| Id | Behavior | Evidence |
+| Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
 | Q01 | The FetchXML reference lists the XML elements, their XML attributes and the condition operators. `<fetch>` holds one `<entity>` | Documentation: [FetchXML reference](https://learn.microsoft.com/power-apps/developer/data-platform/fetchxml/reference/), [operators](https://learn.microsoft.com/power-apps/developer/data-platform/fetchxml/reference/operators) |
-| Q02 | Saved views hold XML attributes that the reference doesn't list, such as `build`, `addedby` and `uiname`, and Dataverse accepts them | Assumed |
-| Q03 | Dataverse reads FetchXML names and values with their letter case | Assumed |
-| Q04 | Saved queries hold placeholders such as `{0}` in values, filled in when the query runs | Assumed |
+| Q02 | The published FetchXML schema declares XML attributes that the reference pages don't list, such as `build`, `addedby`, `uiname` and `uitype` | Documentation: `Fetch.xsd` in the [schemas download](https://learn.microsoft.com/power-apps/developer/model-driven-apps/edit-customizations-xml-file-schema-validation) |
+| Q03 | Dataverse reads FetchXML names and values with their letter case | Assumed. Learn says only that comparisons of string data ignore case, which is a different question |
+| Q04 | Saved queries hold placeholders such as `{0}` in values, filled in when the query runs | Documentation that FetchXML takes `{0}` as a parameter: [hierarchical data](https://learn.microsoft.com/power-apps/developer/data-platform/query-hierarchical-data); that saved queries hold it is assumed |
 | Q05 | Plug-ins run in one transaction, and parallel or multi-threaded calls in them aren't supported | Documentation: [no parallel execution in plug-ins](https://learn.microsoft.com/power-apps/developer/data-platform/best-practices/business-logic/do-not-use-parallel-execution-in-plug-ins) |
+| Q06 | A FetchXML query holds at most 500 `<condition>` and `<link-entity>` XML elements together, or fails with `0x8004430C`. It holds at most 15 `<link-entity>` XML elements, or fails with `0x8004430D` | Documentation: [condition limits](https://learn.microsoft.com/power-apps/developer/data-platform/fetchxml/filter-rows#condition-limits), [link-entity limitations](https://learn.microsoft.com/power-apps/developer/data-platform/fetchxml/join-tables#link-entity-limitations) |
 
 ## Acceptance
 
 - A query gets the same diagnostics in a build on .NET and in a plug-in on .NET Framework 4.6.2
 - A query with a DTD, over a million characters or nested over 256 levels returns a diagnostic and no exception
 - Every saved view that Dataverse exports passes the FetchXML check
-- The query library's nupkg has no dependency but the core package
 
 ## Related
 

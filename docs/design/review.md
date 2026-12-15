@@ -7,8 +7,8 @@ repository shares, and this page adds what the kernel's documents need.
 ## Example
 
 A pull request adds a `switch` over component types to a validation rule. The reviewer writes a finding on that line: it
-cites [CT-7](metadata/component-types.md#ct-7) and suggests moving each branch into the class of its component type.
-CT-7 is a DO NOT rule, so the finding fails the check ([RVP-4](../platform/review.md#rvp-4)).
+cites [CT-8](metadata/component-types.md#ct-8) and suggests moving each branch into the class of its component type.
+CT-8 is a DO NOT rule, so the finding fails the check ([RVP-4](../platform/review.md#rvp-4)).
 
 ## Where the rules are
 
@@ -17,6 +17,7 @@ CT-7 is a DO NOT rule, so the finding fails the check ([RVP-4](../platform/revie
 | [Principles](principles.md) | The stances that hold in every part of the kernel |
 | The topic of the changed code | Its rules, and the behavior of Dataverse it must match |
 | [Code rules](../code-rules.md) | What the build checks: tiers, analyzers and the public API |
+| [Glossary](../platform/glossary.md) | One term for each concept, and the words never used alone |
 | [Contributing](../platform/contributing.md) | What holds in every TALXIS repository: terms, checks, diagnostic codes and documents |
 | [Gaps](../gaps.md) | What the code still lacks |
 
@@ -27,28 +28,23 @@ guide and doesn't answer them.
 
 | Subject | Question | Rules |
 |---|---|---|
-| Purpose | Which step of the [roadmap](../roadmap.md) does it serve, or which consumer is blocked without it? | [RV-1](#rv-1) |
-| Meaning or bytes | Does it put a fact into the metadata, or only move text between files? | [Metadata, not files](principles.md#metadata-not-files) |
+| Purpose | Which step of the [roadmap](../roadmap.md) does it serve, or which consumer is blocked without it? | [RVP-10](../platform/review.md#rvp-10) |
+| Meaning or bytes | Does it put a fact into the metadata, or only move text between files? | [Code works on metadata](principles.md#code-works-on-metadata) |
 | Every source and format | Does it work for metadata from a solution nupkg or a live environment, and for a format other than the SolutionPackager folder? | [Metadata sources](loading-and-saving/metadata-sources.md#rules), [Formats](loading-and-saving/formats.md#rules) |
 | Dataverse's behavior | Does every claim about Dataverse that the code relies on have its row and evidence? | [PR-4](principles.md#pr-4) to [PR-6](principles.md#pr-6) |
 | Whole workload | Does it hold for a component instance from a solution the workspace depends on, and tell "does not exist" from "not loaded"? | [Workspace](loading-and-saving/workspace.md#rules) |
-| Runtime | Is each line true on a runtime other than Dataverse? A line that isn't belongs in the Dataverse runtime profile or in a format package | [CT-2](metadata/component-types.md#ct-2), [Nupkgs](structure/nupkgs.md#rules) |
+| Runtime | Is each line true on a runtime other than Dataverse? A Dataverse fact belongs in the Dataverse runtime profile, and a fact about Dataverse's files in their format package | [CT-2](metadata/component-types.md#ct-2), [NP-5](structure/nupkgs.md#np-5), [NP-6](structure/nupkgs.md#np-6) |
 | Every channel | Does behavior it adds hold for a caller that never opens a form? | [Workload contract](serving/workload-contract.md#rules) |
 | User layers | Does it assume the same effective metadata for everyone, or a fixed set of scopes? | [User layers](layering/user-layers.md#rules) |
-| Core | Does the core package gain a nupkg dependency, file access, reflection, static state or a member for each component type? | [Nupkgs](structure/nupkgs.md#rules), [CT-7](metadata/component-types.md#ct-7), [CT-9](metadata/component-types.md#ct-9) |
+| Core | Does the core package gain a nupkg dependency, file access, reflection, static state or a member for each component type? | [Nupkgs](structure/nupkgs.md#rules), [CT-8](metadata/component-types.md#ct-8), [CT-10](metadata/component-types.md#ct-10) |
 | Cost | What does it do to load time, to the time from a change to its diagnostics, and to the size of the core package? | [Performance and portability](structure/performance.md#rules) |
 | Seams and consumers | Does it belong on the other side of a seam? Which code of a consumer does it let be deleted? | [PR-9](principles.md#pr-9) to [PR-11](principles.md#pr-11) |
-| Duplicates | Does anything it adds already exist, in the kernel or in a consumer? | [CN-11](../platform/contributing.md#cn-11) |
-| Checks | What fails when a code rule or a tier boundary that it adds is broken? | [Code rules](../code-rules.md#enforcement) |
-| Breaking changes | Does it break a consumer of the public API, and does the matching change for that consumer come with it? | [Code rules](../code-rules.md#public-api) |
+| Duplicates | Does anything it adds already exist, in the kernel or in a consumer? | [CN-15](../platform/contributing.md#cn-15) |
+| Checks | What fails when a code rule or a tier boundary that it adds is broken? | [CN-10](../platform/contributing.md#cn-10), [Code rules](../code-rules.md#enforcement) |
+| Breaking changes | Does it break a consumer of the public API, and does the matching change for that consumer come with it? | [CN-16](../platform/contributing.md#cn-16), [Code rules](../code-rules.md#public-api) |
+| Confidentiality | Does it add a customer name, a project code, a customer's solution, or text from a source that isn't public? | [CN-33](../platform/contributing.md#cn-33), [CN-34](../platform/contributing.md#cn-34) |
 | Agents | Can an agent in an offline container use it and check the result? | [PR-13](principles.md#pr-13) to [PR-16](principles.md#pr-16) |
-| Documents | Does it remove the rows of the gaps it closes? | [CN-21](../platform/contributing.md#cn-21) |
-
-## Rules
-
-- <a id="rv-1"></a>RV-1 DO report a broken rule even when a consumer is blocked without the change, and say whether the
-  description names what will replace it. People may still approve it, but without a named replacement the exception
-  stays for good
+| Documents | Does it remove the rows of the gaps it closes? | [CN-25](../platform/contributing.md#cn-25) |
 
 ## Related
 

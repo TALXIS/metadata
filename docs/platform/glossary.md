@@ -1,7 +1,7 @@
 # Glossary
 
 The terms of the documents and of the code of this repository, of TALXIS/backend and of
-[TALXIS/base-controls](https://github.com/TALXIS/base-controls). One term, one meaning, one identifier.
+[TALXIS/base-controls](https://github.com/TALXIS/base-controls).
 
 ## Solutions and metadata
 
@@ -14,15 +14,15 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="built-in-component-type"></a>Built-in component type | A component type whose component type definition ships with the kernel, such as entity, form or app module | | A configured component type |
 | <a id="configured-component-type"></a>Configured component type | A component type that a component type definition in solution metadata adds, as a record of Dataverse's `solutioncomponentconfiguration` does. The record may come from a project's source files or from an environment | | A built-in component type |
 | <a id="meta-model"></a>Meta model | The component types the kernel works with, built-in and configured, and their component type definitions | | A data model |
-| <a id="component-instance"></a>Component instance | One instance of a component type in a solution: one form, one entity. Dataverse stores it as a `solutioncomponent`. In prose never shortened to "component" | `Component` as a prefix, as in Dataverse's `solutioncomponent` and `msdyn_componentlayer`: `ComponentIdentity`, `ComponentLayer`, `ComponentState` | A UI component, a component type |
+| <a id="component-instance"></a>Component instance | One instance of a component type in a solution: one form, one entity. Dataverse records that a solution includes it in a `solutioncomponent` record. In prose never shortened to "component" | `Component` as a prefix, as in Dataverse's `solutioncomponent` and `msdyn_componentlayer`: `ComponentIdentity`, `ComponentLayer`, `ComponentState` | A UI component, a component type |
 | <a id="identity-key"></a>Identity key | The XML attribute that identifies a component element within its component instance, such as `id` of a form tab | | An alternate key |
 | <a id="component-instance-id"></a>Component instance id | The value that identifies a component instance within its component type, as `solutioncomponent.objectid` does | `ComponentId` | An alternate key |
 | <a id="root-component"></a>Root component | A component instance that a solution's manifest lists as included, with or without its subcomponents | `RootComponent` | |
-| <a id="subcomponent"></a>Subcomponent | A component instance that belongs to another and has a component instance id of its own, so a solution can include it without its parent: an attribute, a relationship or an alternate key of an entity, and the forms, views and charts that SolutionPackager stores under their entity | `Subcomponent` | A component element |
+| <a id="subcomponent"></a>Subcomponent | A component instance that belongs to another and has a component instance id of its own. A solution can include it without its parent. Examples: an attribute, a relationship or an alternate key of an entity, and the forms, views and charts that SolutionPackager stores under their entity | `Subcomponent` | A component element |
 | <a id="component-element"></a>Component element | A piece of a component instance without a component instance id of its own: a tab, a section or a cell of a form; an area, a group or a subarea of a sitemap. An identity key names it within its component instance | `ComponentElement` | A subcomponent, a UI part, an XML element |
 | <a id="solution-version"></a>Solution version | The four-part version of a solution, in its manifest | | A metadata version, a package version |
 | <a id="effective-metadata"></a>Effective metadata | The metadata that results when the solution layers of every component instance in a workspace or an environment are resolved | `EffectiveMetadata` | |
-| <a id="deployed-metadata"></a>Deployed metadata | Effective metadata without user layers: the same for everyone, and changed only through a deployment | | |
+| <a id="deployed-metadata"></a>Deployed metadata | Effective metadata without user layers, the same for everyone | | |
 | <a id="metadata-version"></a>Metadata version | One published state of the effective metadata. Every change publishes a new one | | A solution version, a package version |
 | <a id="metadata-delta"></a>Metadata delta | The component instances added, changed or removed between two metadata versions | `MetadataDelta` | An OData change set |
 | <a id="metadata-snapshot"></a>Metadata snapshot | The effective metadata of one metadata version, written as files in a format the kernel already reads, so programs load it from static storage | `MetadataSnapshot` | An environment snapshot |
@@ -31,7 +31,7 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="solution-operation"></a>Solution operation | Import, upgrade, update, stage for upgrade, patch, uninstall or export of a solution in an environment | | A workspace edit |
 | <a id="metadata-source"></a>Metadata source | A loader of metadata into a workspace: a folder, a solution zip, a solution nupkg, a live environment | `…Source` | Source files |
 | <a id="format"></a>Format | A file layout that metadata is read from and written to, such as the SolutionPackager folder | `…Format` | |
-| <a id="runtime-profile"></a>Runtime profile | The facts that belong to one runtime rather than to the meta model: component type codes, system entities and attributes, a base language. The Dataverse runtime profile is a nupkg of the kernel | `TALXIS.Platform.Metadata.Dataverse` | A protocol binding, a control binding, a connection profile of the command line |
+| <a id="runtime-profile"></a>Runtime profile | The facts that belong to one runtime rather than to the meta model, such as component type codes and the base language. The runtime's system entities and attributes come from its own solutions, loaded as reference solutions. The Dataverse runtime profile is a nupkg of the kernel | `TALXIS.Platform.Metadata.Dataverse` | A protocol binding, a control binding, a connection profile of the command line |
 | <a id="diagnostic"></a>Diagnostic | A problem the kernel reports, with a code, a severity, the component instance it concerns and a position in a file | `Diagnostic` | |
 | <a id="validation-rule"></a>Validation rule | A check the kernel runs. Its diagnostics have the prefix `TXM` | | A business rule, a lint rule |
 | <a id="data-model"></a>Data model | The entities, attributes and relationships of a workload | | A database schema, an XML or JSON schema, the meta model |
@@ -46,7 +46,7 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="capture"></a>Capture | Metadata loaded from a live environment, with what it covers and whether it holds solution layers | | A metadata snapshot, an environment snapshot |
 | <a id="drift"></a>Drift | A difference between an environment and the source files it was deployed from, made directly in the environment | | A difference |
 | <a id="partial-entity"></a>Partial entity | An entity that a solution includes without all its attributes, as root component behavior 1 or 2 allows | | |
-| <a id="holding-solution"></a>Holding solution | Dataverse's newer solution version, imported beside the installed one until the upgrade is applied | | A patch |
+| <a id="holding-solution"></a>Holding solution | Dataverse's newer solution version, imported beside the installed one until the upgrade is applied. Its unique name is the installed solution's with the suffix `_Upgrade` | | A patch |
 
 ## Dataverse names
 
@@ -74,8 +74,8 @@ row.
 
 ## Layers
 
-Dataverse names a solution layer by how it was imported: managed or unmanaged. The terms below name a layer by whose
-it is, seen from the environment owner. In the order they stack:
+Dataverse names a solution layer by how it was imported: managed or unmanaged. The terms below name a layer by whose it
+is, seen from the environment owner. In the order they stack:
 
 | Term | Meaning | In code | Not to be confused with |
 |---|---|---|---|
@@ -83,9 +83,9 @@ it is, seen from the environment owner. In the order they stack:
 | <a id="system-layer"></a>System layer | The lowest solution layer: what the runtime builds in, such as Dataverse's system solution with its system entities | `SystemLayer` | |
 | <a id="vendor-layer"></a>Vendor layer | A solution layer from someone other than the environment owner: a first-party product of Microsoft, such as Dynamics 365 Sales, or the product of an independent software vendor | `VendorLayer` | A publisher, which every solution has |
 | <a id="customer-layer"></a>Customer layer | A solution layer of the environment owner's workloads, managed or unmanaged | `CustomerLayer` | A Customer attribute |
-| <a id="user-layer"></a>User layer | A layer above the solution layers, owned by a user or a team, as Dataverse's user-owned `userquery` and `userform` records are. It is data, not a solution, and holds a difference against what lies beneath | `UserLayer` | |
+| <a id="user-layer"></a>User layer | A layer above the solution layers, owned by a user or a team, as Dataverse's user-owned `userquery` records (personal views) and `userform` records (personal dashboards) are. It is data, not a solution, and holds a difference against what lies beneath | `UserLayer` | |
 | <a id="managed-layer"></a><a id="unmanaged-layer"></a><a id="active-layer"></a>Managed layer, unmanaged layer, active layer | Dataverse's kinds of solution layer: how a layer was imported, not whose it is. The active layer is the unmanaged layer, which Dataverse shows as Active on top of the managed layers | | A vendor layer, a customer layer |
-| <a id="layer-merge-behavior"></a>Layer merge behavior | How the solution layers of one component instance combine, decided by its component type: the top solution layer wins, or the solution layers are merged | `LayerMergeBehavior` | |
+| <a id="layer-merge-behavior"></a>Layer merge behavior | How the solution layers of one component instance combine, decided by its component type. The top solution layer wins, the solution layers are merged, or the component type has a rule of its own, as option sets and security roles do | `LayerMergeBehavior` | |
 
 ## Workloads and apps
 
@@ -147,7 +147,7 @@ These follow the Power Platform admin center.
 | <a id="field-control"></a>Field control | A control for one attribute | | |
 | <a id="field"></a>Field | One attribute of one record in the frontend: its value, whether it is visible, disabled or required, and its validation | `IField` | |
 | <a id="composite"></a>Composite | A UI component made of others: a form, a grid, a gantt, a map | | |
-| <a id="composite-definition"></a>Composite definition | The data that configures a composite: its structure, its switches (options that turn behavior on or off), the entities, attributes and views it shows, and the names of the code it uses. It has a JSON schema. It is carried by a component instance of Dataverse such as a form, by the parameters of a control binding, or by a component instance of a configured component type | `I<Composite>Definition` | A component type definition |
+| <a id="composite-definition"></a>Composite definition | The data that configures a composite: its structure, its switches (options that turn behavior on or off), the entities, attributes and views it shows, and the names of the code it uses. It has a JSON schema. It is carried by a component instance of Dataverse such as a form, or by the parameters of a control binding. One that only deployments change can be a component instance of a configured component type, and one that users or administrators change at runtime is a record | `I<Composite>Definition` | A component type definition |
 | <a id="strict-mode"></a><a id="free-mode"></a>Strict mode, free mode | The two ways a composite is used: the strict mode takes a composite definition and nothing else; the free mode exposes the UI components the composite is made of, for code to compose | | A tier |
 | <a id="ui-part"></a>UI part | A named piece of a composite that a caller can replace | `parts` | A component element |
 | <a id="data-provider"></a>Data provider | What reads and writes records for the frontend over one protocol, such as the Web API, or from one data source | `…Provider` | An entity provider |

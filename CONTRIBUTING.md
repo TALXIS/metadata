@@ -17,5 +17,5 @@ dotnet test
 ```
 
 Continuous integration runs both commands on every pull request. Every check runs in them, offline
-([CR-1](docs/code-rules.md#cr-1)). The build also holds C# type names and the documents to the
-[glossary](docs/platform/glossary.md) (TXA001 to TXA003).
+([CN-11](docs/platform/contributing.md#cn-11)). The build also checks C# type names and documents against the
+[glossary](docs/platform/glossary.md) ([code rules](docs/code-rules.md#enforcement)).
