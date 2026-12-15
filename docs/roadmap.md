@@ -55,6 +55,9 @@ Exit criteria:
 <!-- K651 -->
 ## 6. Metadata as a service
 
+Last in this milestone: [metadata snapshots](design/loading-and-saving/metadata-snapshots.md) published as JSON files
+to a content-addressed store, which the frontend reads in place of the metadata API.
+
 Exit criteria:
 
 <!-- K655 -->

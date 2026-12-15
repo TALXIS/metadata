@@ -148,6 +148,7 @@ in the conformance table, one behavior to a row; a row here points to that row a
 | G601 | A change feed that a data service and a program that caches metadata rely on | None |
 | G602 | Metadata snapshots for fast start | None |
 | G603 | The browser build answers the metadata API | Core and `TALXIS.Platform.Metadata.Serialization.Xml` run in a browser. The reader takes only a path |
+| G604 | Metadata snapshots published to a content-addressed store that the frontend reads ([metadata snapshots](design/loading-and-saving/metadata-snapshots.md)) | None |
 
 ## 7. Workload contract
 

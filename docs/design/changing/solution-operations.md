@@ -70,8 +70,8 @@ files.
 - <a id="so-1"></a>SO-1 DO refuse, with a diagnostic, an operation that the kernel can't reproduce faithfully, and never
   approximate it. An approximation leaves effective metadata that no Dataverse environment would have
 - <a id="so-2"></a>SO-2 DO refuse an import for the causes Dataverse refuses it, such as a required component instance
-  that neither the solution nor the environment holds, or a patch without its parent solution. A deployment the kernel
-  let through would otherwise fail on Dataverse ([DP-5](../layering/dependencies.md#dp-5) covers uninstall)
+  in neither the solution nor the environment, or a patch without its parent. A deployment the kernel let through would
+  otherwise fail on Dataverse ([DP-5](../layering/dependencies.md#dp-5) covers uninstall)
 - <a id="so-3"></a>SO-3 DO keep, for each environment, the state that the next solution operation needs, as a value that
   a process host saves and loads. Without the content a solution was installed from, an upgrade can't tell what to
   delete

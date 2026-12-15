@@ -27,7 +27,7 @@ and of [TALXIS/base-controls](https://github.com/TALXIS/base-controls). One term
 | Deployed metadata | Effective metadata without user layers, the same for everyone | | |
 | Metadata version | One published state of the effective metadata. Every change publishes a new one | | A solution version, a package version |
 | Metadata delta | The component instances added, changed or removed between two metadata versions | `MetadataDelta` | An OData change set |
-| Metadata snapshot | The effective metadata of one metadata version, stored so that it loads fast | `MetadataSnapshot` | An environment snapshot |
+| Metadata snapshot | The effective metadata of one metadata version, saved as JSON files that load fast and can be published to static storage | `MetadataSnapshot` | An environment snapshot |
 | Workspace | The source of a workload: the solutions a repository builds, loaded together with the solutions they depend on | `Workspace` | A workload, an environment |
 | Workspace edit | One named change to a workspace, such as adding an attribute, that the kernel performs and writes back to the source files. The command line offers them as `txc workspace` commands | | A solution operation |
 | Solution operation | Import, upgrade, update, stage for upgrade, patch, uninstall or export of a solution in an environment | | A workspace edit |
