@@ -29,6 +29,9 @@ User layers go above the unmanaged layer, the top solution layer, each owned by 
 its resolution context, who asks and in which app module, and gets the user layers that apply
 ([effective metadata](effective-metadata.md)). Resolving without user layers gives exactly Dataverse's result.
 
+The team user layers stack in the order of a priority set for each team, and the person's own user layer goes on top of
+them all. So a person's change wins over a team default.
+
 ### What a user layer may change
 
 A user layer changes presentation only. The [data model](../../platform/glossary.md#solutions-and-metadata), security
@@ -91,6 +94,9 @@ knows nothing of them.
   one app module can see different forms and views, so a result cached for one is wrong for the other
 - <a id="ul-10"></a>UL-10 DO NOT hard-code the scopes of user layers, team and user, in resolution. A new scope, such as
   a business unit, would then change the code of resolution
+- <a id="ul-11"></a>UL-11 DO stack the person's own user layer above the user layers of their teams, and the teams'
+  user layers by the priority set for each team. A person's change then wins over a team default, and two teams'
+  defaults combine in an order that anyone can predict
 
 ## How Dataverse does it
 
@@ -109,6 +115,8 @@ recording must confirm it before much code depends on it).
 ## Acceptance
 
 - A person's change to a form, a view, navigation or commands is seen by that person only
+- When a person and one of their teams change the same form, the person's change wins; two teams' changes combine in the
+  order of the teams' priorities
 - A property or a component element that deployed metadata enforces cannot be changed by a user layer, and the attempt
   is reported
 - A deployment that changes the component instance beneath keeps the personal change where it still applies, and reports
