@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Xml;
+using System.Xml.Linq;
 
 namespace TALXIS.Platform.Metadata.Packaging;
 
@@ -7,6 +8,7 @@ namespace TALXIS.Platform.Metadata.Packaging;
 // components are always reported as missing even when they were packed:
 // - an entity form, nested under Entities/Entity/FormXml
 // - an AI Builder model (root component type 401), stored inline under AIModels
+// - an entity or attribute image configuration (types 432 and 431), keyed by logical names instead of an id
 internal static class PackedRootComponentFilter
 {
     // Element path of each component's id in customizations.xml, by the type name the packager reports.
@@ -15,6 +17,20 @@ internal static class PackedRootComponentFilter
         ["SystemForm"] = ["ImportExportXml", "Entities", "Entity", "FormXml", "forms", "systemform", "formid"],
         ["AIModel"] = ["ImportExportXml", "AIModels", "AIModel", "msdyn_aimodelid"],
     };
+
+    // Element path of components the packager reports as "<Type>-<schema name>", with the schema name built from the element.
+    private static readonly IReadOnlyDictionary<string, (string[] Path, Func<XElement, string?> SchemaName)> SchemaNamePaths =
+        new Dictionary<string, (string[], Func<XElement, string?>)>
+        {
+            ["EntityImageConfiguration"] = (
+                ["ImportExportXml", "EntityImageConfigs", "EntityImageConfig"],
+                element => Child(element, "parententitylogicalname")),
+            ["AttributeImageConfiguration"] = (
+                ["ImportExportXml", "AttributeImageConfigs", "AttributeImageConfig"],
+                element => Child(element, "parententitylogicalname") is { } entity && Child(element, "attributelogicalname") is { } attribute
+                    ? $"{entity} {attribute}"
+                    : null),
+        };
 
     public static SolutionPackagerResult Apply(SolutionPackagerResult result, string zipPath)
     {
@@ -95,7 +111,16 @@ internal static class PackedRootComponentFilter
                 continue;
             }
 
-            if (!IdPaths.Values.Any(idPath => idPath.Length > path.Count && idPath.Take(path.Count).SequenceEqual(path)))
+            var schemaNameType = SchemaNamePaths.FirstOrDefault(entry => entry.Value.Path.SequenceEqual(path)).Key;
+            if (schemaNameType is not null)
+            {
+                var schemaName = SchemaNamePaths[schemaNameType].SchemaName((XElement)XNode.ReadFrom(reader));
+                if (!string.IsNullOrEmpty(schemaName)) ids.Add((schemaNameType, $"{schemaNameType}-{schemaName}"));
+                continue;
+            }
+
+            if (!IdPaths.Values.Concat(SchemaNamePaths.Values.Select(entry => entry.Path))
+                    .Any(idPath => idPath.Length > path.Count && idPath.Take(path.Count).SequenceEqual(path)))
             {
                 reader.Skip();
                 continue;
@@ -105,6 +130,12 @@ internal static class PackedRootComponentFilter
         }
 
         return ids;
+    }
+
+    private static string? Child(XElement element, string name)
+    {
+        var value = element.Elements().FirstOrDefault(child => child.Name.LocalName == name)?.Value.Trim();
+        return string.IsNullOrEmpty(value) ? null : value;
     }
 
     // A root component declared with schemaName="{guid}" instead of id is reported as "<Type>-{guid}".

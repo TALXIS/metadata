@@ -201,6 +201,54 @@ public class PackedRootComponentFilterTests
         Assert.Equal([warning], result.MissingRootComponentWarnings);
     }
 
+    [Fact]
+    public void Apply_PackedImageConfigurations_RemovesWarning()
+    {
+        // Image configurations are root components keyed by logical names: "<entity>" and "<entity> <attribute>".
+        var warning = MissingRootWarning(
+            ("EntityImageConfiguration", "EntityImageConfiguration-talxis_candidate"),
+            ("AttributeImageConfiguration", "AttributeImageConfiguration-talxis_candidate talxis_image"));
+
+        var result = ApplyWithZip(ImageConfigs("talxis_candidate", "talxis_image"), warning);
+
+        Assert.False(result.HasMissingRootComponents);
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    public void Apply_ImageConfigurationOfOtherEntityOrAttribute_KeepsIt()
+    {
+        var warning = MissingRootWarning(
+            ("EntityImageConfiguration", "EntityImageConfiguration-talxis_vehicle"),
+            ("AttributeImageConfiguration", "AttributeImageConfiguration-talxis_candidate talxis_photo"));
+
+        var result = ApplyWithZip(ImageConfigs("talxis_candidate", "talxis_image"), warning);
+
+        Assert.Equal([warning], result.MissingRootComponentWarnings);
+    }
+
+    private static string ImageConfigs(string entity, string attribute)
+    {
+        return $"""
+            <ImportExportXml>
+              <Entities />
+              <EntityImageConfigs>
+                <EntityImageConfig>
+                  <parententitylogicalname>{entity}</parententitylogicalname>
+                  <primaryimageattribute>{attribute}</primaryimageattribute>
+                </EntityImageConfig>
+              </EntityImageConfigs>
+              <AttributeImageConfigs>
+                <AttributeImageConfig>
+                  <attributelogicalname>{attribute}</attributelogicalname>
+                  <parententitylogicalname>{entity}</parententitylogicalname>
+                  <canstorefullimage>1</canstorefullimage>
+                </AttributeImageConfig>
+              </AttributeImageConfigs>
+            </ImportExportXml>
+            """;
+    }
+
     private static string AIModels(string modelId)
     {
         return $"""
