@@ -3,25 +3,29 @@
 A [solution](../../platform/glossary.md#solutions-and-metadata) is what Dataverse deploys: a set of entities,
 attributes, forms, views, app modules and other things. Each kind of thing is a component type. Each thing in a solution
 is a component instance of one component type. The kernel, the C# library in this repository, must handle every
-component type, including new ones that a solution defines for itself.
+component type, including configured ones that a solution defines. Adding a component type ourselves is rare: see
+[When to add a component type](#when-to-add-a-component-type).
 
 ## Example
 
-Contoso builds a support desk. Its base solution defines a new kind of thing, a checklist, as a
-configured component type. The support desk solution depends on the base solution and contains these
-component instances:
+A team builds a support desk. Its solution contains these component instances:
 
-| Component instance | Its component type | Where the kernel learns about the component type |
-|---|---|---|
-| The entity `contoso_ticket` | Entity | Built into the kernel |
-| The attribute `contoso_priority` of tickets | Attribute, a [subcomponent](../../platform/glossary.md#solutions-and-metadata) of an entity | Built into the kernel |
-| The main form of tickets | Form | Built into the kernel |
-| The checklist "Ticket triage", a record of the entity `contoso_checklist` | Checklist, configured | From the base solution, which defines it |
+| Component instance | Its component type |
+|---|---|
+| The entity `sd_ticket` | Entity |
+| The attribute `sd_priority` of tickets | Attribute, a [subcomponent](../../platform/glossary.md#solutions-and-metadata) of an entity |
+| The main form of tickets | Form |
+| The view "Active tickets" | View |
+| The app module "Support desk" | App module |
 
-The checklist is a component instance because a solution can include and deploy it, and several solutions can change it,
-as with a form. The tab "Details" of the main form is not. It is a [component element](component-elements.md): a
-solution can't include it alone, only the form that holds it. Within the form, its optional `id` attribute, a GUID,
-identifies it.
+All five component types are built into Dataverse and into the kernel. The tab "Details" of the main form is not a
+component instance. It is a [component element](component-elements.md): a solution can't include it alone, only the form
+that holds it. Within the form, its optional `id` attribute, a GUID, identifies it.
+
+The team also wants checklists that agents tick off while they triage a ticket. A checklist is not a new component type.
+Support managers change checklists in production, so they are records of an entity `sd_checklist`. If every environment
+must start with the same checklists, a [data package](../../platform/glossary.md#code-structure) moves those records
+with the deployment.
 
 ## How it works
 
@@ -58,6 +62,20 @@ A class of its own derives from the general class and owns the lifecycle of its 
 created, checked, merged and deleted, and what they depend on. The general class reads any component instance by its
 component type definition: its values are the attributes of the component type's entity.
 
+### When to add a component type
+
+Every component type adds work to each solution import, load, check and merge, in Dataverse and in the kernel. Once
+solutions contain its component instances, its shape can't change without breaking them. So a component type pays off
+only when three things hold:
+
+- its component instances are configuration that moves between environments with deployments, not data that users change
+  in production;
+- its shape is stable;
+- many workloads use it heavily.
+
+Anything else is records of an entity. Records that every environment needs move with a data package. When something
+does pass, it becomes a configured component type, not a built-in one, so the kernel needs no code for it.
+
 ### One folder for each built-in component type
 
 Everything about one built-in component type is in one folder of the code: its component type definition, its class, its
@@ -93,16 +111,21 @@ differ.
   it changes no other folder
 - <a id="ct-9"></a>CT-9 DO pass the component type registry of a workspace as an argument, never through a static field.
   Two workspaces in one process can know different configured component types
-- <a id="ct-10"></a>CT-10 DO introduce a new concept as a configured component type, not a built-in one. The solution
-  still imports into Dataverse, where its component instances are plain records
-- <a id="ct-11"></a>CT-11 DO support creating the component instances of every component type the kernel reads.
+- <a id="ct-10"></a>CT-10 DO NOT add a component type unless its component instances are configuration that moves with
+  deployments, its shape is stable and many workloads use it heavily. Each one slows every solution import, load, check
+  and merge, and can't change once solutions contain it
+- <a id="ct-11"></a>CT-11 DO keep what users change in production as records of an entity, and move the records every
+  environment needs with a data package. A component type for it would only slow every import and check
+- <a id="ct-12"></a>CT-12 DO make a component type that passes CT-10 a configured one, not a built-in one. The solution
+  still imports into Dataverse, where its component instances are plain records, and the kernel needs no code for it
+- <a id="ct-13"></a>CT-13 DO support creating the component instances of every component type the kernel reads.
   Otherwise a person or an AI agent could read a solution but not change it
-- <a id="ct-12"></a>CT-12 DO delete the subcomponents of a component instance with it, so that no attribute outlives its
+- <a id="ct-14"></a>CT-14 DO delete the subcomponents of a component instance with it, so that no attribute outlives its
   entity
-- <a id="ct-13"></a>CT-13 DO merge the solution layers of a component instance as its component type definition says.
+- <a id="ct-15"></a>CT-15 DO merge the solution layers of a component instance as its component type definition says.
   Dataverse merges app modules, forms and sitemaps and lets the top solution layer win for every other component type
   (T07), and the kernel must match it
-- <a id="ct-14"></a>CT-14 DO treat a [composite definition](../../platform/glossary.md#user-interface), such as the
+- <a id="ct-16"></a>CT-16 DO treat a [composite definition](../../platform/glossary.md#user-interface), such as the
   composite definition of a map control, as a component instance of a configured component type that its front end ships
   in a solution. The kernel then checks and merges it like a form, and needs no change for a new kind of control
 
@@ -134,9 +157,10 @@ recording must confirm it before much code depends on it).
 ## Related
 
 - [Component instances](component-instances.md): values, subcomponents and where a component instance came from
-- [Component elements](component-elements.md): the parts of a component instance that have no id of their own
+- [Component elements](component-elements.md): the parts of a component instance that a solution can't include alone
 - [Merging](../layering/merging.md): top wins and merged solution layers
 - [Extensions](../structure/extensions.md): how another library adds component types
 - [Formats](../loading-and-saving/formats.md): how component instances are stored in each file format
+- [Data packages](../libraries/data-packages.md): records that move with a deployment
 - [Composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md)
   in the frontend: the configured component types it ships
