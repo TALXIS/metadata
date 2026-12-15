@@ -1,79 +1,119 @@
 # Data packages library
 
-How the data packages of the Configuration Migration tool are read and checked against the effective metadata.
-
-<!-- K738 -->
-`TALXIS.Platform.Metadata.DataMigration` represents the file format of Microsoft's
-[Configuration Migration tool (CMT)](https://learn.microsoft.com/power-platform/admin/manage-configuration-data), the
-`data_schema.xml` and `data.xml` pair that `pac data` and Package Deployer import and export. The runtime does not load
-it.
-
-<!-- K739 -->
-The `data_schema.xml` declares tables, columns and how records are matched; the `data.xml` holds the records. The library loads a data package into C# types, saves changes back without reformatting the files, and validates it. It does not connect to Dataverse or search for data packages: the caller passes the paths.
+A [data package](../../platform/glossary.md#code-structure) is the pair of files that Dataverse's Configuration
+Migration tool imports and exports. `data_schema.xml` declares the entities, their attributes and how a record is
+matched; `data.xml` holds the records. Records that every environment needs move with a deployment in a data package
+([CT-11](../metadata/component-types.md#ct-11)). The data packages library reads, writes and checks data packages, so a
+mistake shows in the build, not halfway through an import.
 
 ## Example
 
+A team builds a support desk. It ships its default checklists as records of the entity `sd_checklist` in a data package,
+with five records that have fixed ids. A developer renames the attribute `sd_order` to `sd_sequence` in the solution.
+The check against the effective metadata then reports TXM028, an error: the data package still declares `sd_order`,
+which `sd_checklist` no longer has.
+
 ## How it works
 
-<!-- K755 -->
-- A table that several solutions hold is checked as the environment sees it, with the columns of every copy, so the order of `LoadMany` sources does not matter.
+### Reading and writing
 
-<!-- K756 -->
-- Solutions often hold only part of what the data package uses: tables from other solutions or the platform, and tables added as a shell without all their columns (recognised by a missing primary id column). Findings that may only mean "the metadata does not cover this" take `IncompleteMetadataSeverity`. Keep it at `Error` only when the metadata covers every table the data package declares and points to, as a full live environment does; lower it to `Warning` against solutions.
-- On a shell table, the fields that aren't columns are reported once for the table, leaving out its primary id and the system attributes every table has. Lookup targets and N:1 entries there are reported with a note that the metadata may not know them all.
+The library reads a data package into C# classes and writes it back. The caller passes the files. Writing changes only
+what changed and keeps XML attributes that the library has no property for. Some of them are read by the TALXIS
+importer, such as `guidswap`. The TALXIS importer imports data packages as the tool does, with a few additions to its
+format.
 
-<!-- K758 -->
-- The system entities every export points to (`systemuser`, `team`, `businessunit`, `transactioncurrency`, `organization`) are treated as present.
+The library can make the schema entry of an entity from the effective metadata. Several data packages can be merged into
+one, such as the data of several solutions for one deployment.
+
+### Checking
+
+The checks follow what the Configuration Migration tool does on import. The schema and the data are checked on their own
+with TXM006 to TXM026, and against the [effective metadata](../layering/effective-metadata.md) of the workspace the
+data package is imported into with TXM027 to TXM036.
+
+The checks against the effective metadata read the following:
+
+| Situation | How the checks treat it |
+|---|---|
+| The workspace doesn't cover an entity | A finding that may only mean the metadata lacks it is a warning of incomplete [coverage](../loading-and-saving/workspace.md#coverage). It is an error only where coverage is complete, as with a live environment |
+| A solution includes an entity without all its attributes: a partial entity | The attributes the metadata lacks are reported once for the entity, leaving out its primary key and the system attributes every entity has |
+| System entities that every export points to, such as `systemuser`, `team` and `businessunit` | They come from Dataverse's [reference solution nupkgs](../loading-and-saving/solution-nupkgs.md), like any other entity |
+| Data the schema doesn't declare | Reported once as dropped (TXM012), and not checked further, since the import skips it (C07) |
+| The FetchXML filter of a schema entity | The [query library's](query.md) checks, with its codes, as warnings |
+
+| Code | Severity | Reports |
+|---|---|---|
+| TXM027 | Incomplete coverage; an error when the entity accepts no import | A schema entity that the metadata lacks, or one the tool hides because it can't be imported |
+| TXM028 | Error; incomplete coverage on a partial entity | A schema field that is not an attribute of its entity |
+| TXM029 | Error | A field whose attribute type differs from the one the tool uses for the attribute, including any attribute type on an attribute the tool exports as `unknown` (C09) |
+| TXM030 | Error; incomplete coverage when no relationship matches on a partial entity | A many-to-many entry not on the first entity of its relationship, named after the relationship instead of its intersect entity, or spelling that name in other letter case (C08) |
+| TXM031 | Warning | A `primaryidfield` or `primarynamefield` that names another attribute than the entity's primary ones |
+| TXM032 | Warning | A `lookupType` entity that the lookup attribute can't point to |
+| TXM033 | Warning | An N:1 entry that the metadata lacks, or has on another entity or with other attributes |
+| TXM034 | Warning | An attribute whose values the import drops: valid neither for create nor for update, or computed by Dataverse. Importers set `createdby` and `modifiedby`, so those pass |
+| TXM035 | Warning | A value in `data.xml` that is not an option of its option set, state or status attribute |
+| TXM036 | Incomplete coverage | A lookup in `data.xml` to an entity that neither the metadata nor the data package holds |
 
 ## Rules
 
-<!-- K741 -->
-- `Save` writes only what changed and keeps everything else in the files as it was. It returns `false` when nothing changed. `SaveSchema` and `SaveData` write one file to a path of your choice.
-
-<!-- K742 -->
-- Attributes the library has no property for, such as the TALXIS importer's `guidswap`, are kept in `OtherAttributes` on each XML element and written back, also when a data package is merged or written from scratch.
-
-<!-- K749 -->
-- `AddOrReplaceEntity` keeps fields that are already declared, so hand edits survive a refresh.
-
-<!-- K750 -->
-- `MergeEntity` (schema) and `CmtDataBuilder.MergeEntity` (data) combine several data packages. The first data package wins, and `warnings` lists every difference the import would notice: entity attributes, field and relationship declarations, field values (including lookup names, file names and attendees), `newId`, and associations that name another target table.
-
-<!-- K753 -->
-The rules follow what Microsoft CMT does on import.
-
-<!-- K760 -->
-| Rule | Severity | What it reports |
-|---|---|---|
-| `CmtEntityNotInMetadata` | incomplete metadata; `Error` when the table does not accept imports | a schema table that is not in the metadata, or one CMT hides because it is not importable |
-| `CmtFieldNotInMetadata` | `Error`; incomplete metadata on a shell table | a schema field that is not a column of its table |
-| `CmtFieldTypeMismatch` | `Error` | a field's attribute type that is not the attribute type CMT uses for the column, including any importable attribute type on a column CMT exports as `unknown` (virtual, managed property, calendar rules); attribute types outside CMT's vocabulary are left to `CmtDataSchemaValidator` |
-| `CmtManyToManyNotInMetadata` | `Error`; incomplete metadata when no relationship matches on a shell table | a many-to-many entry that is not on the first table (`FirstEntityName`) of its relationship, is named after the relationship instead of its intersect entity, or spells the intersect entity in other letter case (CMT compares it exactly) |
-| `CmtPrimaryFieldMismatch` | `Warning` | `primaryidfield` or `primarynamefield` naming another column than the table's primary ones |
-| `CmtLookupTargetNotAllowed` | `Warning` | a `lookupType` table the lookup attribute cannot point to |
-| `CmtRelationshipNotInMetadata` | `Warning` | an N:1 entry the metadata does not have, on another table, or with other columns or tables |
-| `CmtFieldNotWritable` | `Warning` | a column whose values are dropped: valid neither for create nor for update (except `createdby` and `modifiedby`, which the importers set), or computed by Dataverse (calculated, rollup, formula, `_base`) |
-| `CmtDataOptionValueUnknown` | `Warning` | a choice, state or status value in `data.xml` that is not an option of the column |
-| `CmtDataLookupEntityUnknown` | incomplete metadata | a `data.xml` lookup to a table that is neither in the metadata nor in the data package |
+- <a id="dpk-1"></a>DPK-1 DO check a data package as the Configuration Migration tool imports it: report what the import
+  would reject, drop or change, and nothing it takes as written. A finding the import would never hit is noise, and a
+  missed one fails the deployment
+- <a id="dpk-2"></a>DPK-2 DO NOT search for data packages or connect to an environment in the library. The caller passes
+  the files, so the same library serves a build, an editor and the backend
+- <a id="dpk-3"></a>DPK-3 DO write back only what changed in a data package, and keep the rest of its files byte for
+  byte. A diff then shows only the change
+- <a id="dpk-4"></a>DPK-4 DO keep the XML attributes that the library has no property for, and write them back, also in
+  a merged or a new data package. Other importers read them, and dropping one silently changes what they import
+- <a id="dpk-5"></a>DPK-5 DO keep the fields an entity's schema entry already declares when the entry is made again from
+  the metadata. Hand edits would otherwise be lost at every refresh
+- <a id="dpk-6"></a>DPK-6 DO NOT put an attribute that the tool can't migrate, such as a bigint attribute, into a schema
+  made from the metadata, and report why it was left out. The import would fail on it (C06)
+- <a id="dpk-7"></a>DPK-7 DO let the first data package win when several are merged, and report every difference the
+  import would notice: entity and field declarations, relationships, field values, `newId` and associations. A
+  difference reported nowhere shows up only as a changed record after the import
+- <a id="dpk-8"></a>DPK-8 DO give every record a fixed id, set both on the record and in its primary key field. The
+  import takes the id from that field (C05), and a new id on every build creates the records again instead of updating
+  them
+- <a id="dpk-9"></a>DPK-9 DO NOT check an attribute that Dataverse derives from another one, whose `AttributeOf` is set.
+  Solutions leave such attributes out (C10), so every lookup would raise a false finding
+- <a id="dpk-10"></a>DPK-10 DO NOT check the values of an entity marked `renderliquid="true"`. They may be Liquid
+  templates, which the TALXIS importer renders only at import
+- <a id="dpk-11"></a>DPK-11 DO report a finding on a schema's FetchXML filter as a warning. The tool reads the filter
+  only when it exports (C03, C04), so a mistake there doesn't fail an import
 
 ## How Dataverse does it
 
-<!-- K726 -->
-A CMT data schema's filter gets the same checks with the same codes, as warnings, because CMT uses the filter only when
-exporting data.
+Evidence is documentation (Microsoft Learn), observed (a recording from an environment) or assumed (not yet shown; a
+recording must confirm it before much code depends on it).
 
-<!-- K744 -->
-Use fixed record ids, not `Guid.NewGuid()`, and set the id both on the record and in its primary key field: CMT takes the record id from that field and creates a new id without it. Re-importing the data package then updates the same records instead of creating new ones.
-
-<!-- K748 -->
-- Columns CMT cannot migrate, such as bigint, are left out, and `warnings` says why. File columns are declared as `filedata`; exporting them needs file export to be on (`txc data package export --export-files`).
-
-<!-- K757 -->
-- Columns Dataverse derives and solutions leave out are not reported as missing: a rollup's `_state` and `_date`, and a lookup's `name`, `yominame` and `type`. Columns with `AttributeOf` set are not checked at all.
-
-<!-- K759 -->
-- Data the schema doesn't declare and tables with `renderliquid="true"` are not checked, since CMT skips the first and the second may hold Liquid templates until the TALXIS importer renders them.
+| Id | Behavior | Evidence |
+|---|---|---|
+| C01 | `pac data` exports and imports data packages, and Package Deployer imports them together with solution zips | Documentation: [pac data](https://learn.microsoft.com/power-platform/developer/cli/reference/data), [Configuration Migration tool](https://learn.microsoft.com/power-platform/admin/manage-configuration-data) |
+| C02 | The schema names, for each entity, the attributes that match an imported record with an existing one. A match is updated; otherwise a record is created | Documentation: [Configuration Migration tool](https://learn.microsoft.com/power-platform/admin/manage-configuration-data) |
+| C03 | A schema entity can carry a FetchXML filter, which selects the records an export takes | Documentation: [filter records](https://learn.microsoft.com/dynamics365/customer-service/administer/use-fetchxml-filter-records) |
+| C04 | The import doesn't read the filter | Assumed |
+| C05 | The import takes a record's id from its primary key field in `data.xml`, and creates a new id when the field is empty | Assumed |
+| C06 | The tool can't migrate bigint attributes, and declares file attributes as `filedata` | Assumed |
+| C07 | The import skips data that the schema doesn't declare | Assumed |
+| C08 | The tool compares the name of the intersect entity in a many-to-many entry exactly, letter case included | Assumed |
+| C09 | The tool exports virtual, managed property and calendar rules attributes as `unknown` | Assumed |
+| C10 | Dataverse adds attributes that extend another one, such as a lookup's `…name` and `…yominame` and a rollup's `…_date` and `…_state`. Their `AttributeOf` names the attribute they extend. Solutions don't contain them, nor a lookup's `…type` | Documentation: [AttributeOf](https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.metadata.attributemetadata.attributeof), [rollup attributes](https://learn.microsoft.com/power-apps/developer/data-platform/specialized-columns#rollup-columns). That solutions leave them out is assumed |
 
 ## Acceptance
 
+- A data package read and written back with no change has no changed byte
+- An XML attribute that the library doesn't know survives a merge and a write
+- Against a workspace whose solution includes `sd_ticket` without all its attributes, a data package gets no error for
+  an attribute of `sd_ticket` that the workspace doesn't cover
+- The order in which the solutions of a workspace are loaded doesn't change any finding
+- Checked against fixtures recorded from imports into Dataverse, each finding matches a rejected, dropped or changed
+  value of the import, and the import shows none that the checks missed
+
 ## Related
+
+- [Component types](../metadata/component-types.md): what is records of an entity rather than a component type
+- [Workspace](../loading-and-saving/workspace.md): coverage and reference solution nupkgs
+- [Effective metadata](../layering/effective-metadata.md): the metadata the checks read
+- [Query library](query.md): the checks of FetchXML filters
+- [Validation rules](../checking/validation-rules.md): how the checks run in workspace validation

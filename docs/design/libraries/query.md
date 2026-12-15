@@ -1,111 +1,132 @@
 # Query library
 
-The rules every part of the query library follows when it reads, checks and rewrites FetchXML and OData queries.
-
-<!-- K712 -->
-`TALXIS.Platform.Metadata.Query` works with stored queries (FetchXML in views, rules and filters) without running
-them: reading them, checking them and analysing them. It grows one piece at a time. This note records the rules every
-piece follows. The public API itself is described by the XML documentation and tracked in
-`src/TALXIS.Platform.Metadata.Query/PublicAPI.*.txt`.
+The query library reads and checks stored queries without running them: the FetchXML of views, of rules stored in
+records and of the filters in data packages, and OData queries. One nupkg serves a build, an editor, the backend and
+Dataverse plug-ins, so a query gets the same diagnostics wherever it is checked.
 
 ## Example
 
+A team builds a support desk. The view "Active tickets" of the entity `sd_ticket` stores this condition:
+
+```xml
+<condition attribute="statecode" operator="equal" value="0" />
+```
+
+Reading succeeds and returns the XML elements and XML attributes as written. The FetchXML check then reports TXQ024, an
+unknown operator, because FetchXML spells it `eq`. The finding points at the line and column of `operator` in the view's
+file.
+
 ## How it works
 
-<!-- K720 -->
-Positions are lines and columns of the text or XML element read, with the file path passed in options. Positions mark where
-an XML element or XML attribute starts; they are not ranges. Where a query sits inside a larger file, such as a CDATA section
-of a view, is the file format's business: `TALXIS.Platform.Metadata.Serialization.Xml` reads what a saved query's
-`<fetchxml>` holds and maps positions in it back to the file.
+### Reading
 
-<!-- K722 -->
-The views describe XML, not FetchXML: whether an XML element, XML attribute, operator or value is valid FetchXML is checked
-separately.
+Reading turns text, or an XML element already loaded, into read-only views of the XML elements and XML attributes as
+written. The views describe XML, not FetchXML. Whether a name, an operator or a value is valid FetchXML is a separate
+check, so an editor still gets the structure of a query that is not valid yet.
 
-<!-- K723 -->
-`FetchXmlSyntaxValidator.Validate` checks a read document against the FetchXML vocabulary and reports every problem
-with a code from `FetchXmlDiagnosticCodes`:
+Each view carries its position: the lines and columns where its XML element or XML attribute starts and ends, and the
+file path the caller passes. A query inside a larger file, such as the `<fetchxml>` of a view, is the format package's business: it passes
+the query's text and maps the positions back to its file.
 
-- each XML element is an XML element of FetchXML in a place it is allowed, and `<fetch>` has exactly one `<entity>`;
-- each XML attribute is defined for its XML element, and the XML attributes an XML element needs are there: `name` on
-  `<entity>`, `<link-entity>` and `<attribute>`; `operator` and the column or aggregate it tests (`attribute`, `column`
-  or `alias`) on `<condition>`; the column or aggregate it sorts by (`attribute` or `alias`) on `<order>`;
-- values are one of the allowed choices (`link-type`, filter `type`, aggregates, date grouping, booleans as `true`,
-  `false`, `1` or `0`), whole numbers (`count`, `page`, `top`, `aggregatelimit`), or a condition operator;
-- only `<value>` contains text; a finding about other text points at its first character and quotes it.
+Reading takes untrusted text. It refuses a DTD, so nothing in the text expands or loads anything from outside. Text over
+one million characters or nested over 256 levels deep is not read, because loading XML takes time that grows with the
+square of its depth. Both limits are options.
+
+### Checking FetchXML
+
+The FetchXML check compares a query with FetchXML's vocabulary (Q01, Q02). Its findings have FetchXML's own codes.
+
+| Part | What the check requires |
+|---|---|
+| XML elements | Each is FetchXML's and stands where FetchXML allows it; `<fetch>` holds exactly one `<entity>` |
+| XML attributes | Each is defined for its XML element. `<entity>`, `<link-entity>` and `<attribute>` have `name`; `<condition>` has `operator` and what it tests (`attribute`, `column` or `alias`); `<order>` has what it sorts by (`attribute` or `alias`) |
+| Values | Each is one of the allowed choices, a whole number or a condition operator. Booleans are `true`, `false`, `1` or `0` |
+| Text | Only `<value>` holds text. A finding about other text points at its first character and quotes it |
+
+Names and values are compared with their letter case, as XML does (Q03). Values with placeholders such as `{0}` are not
+checked (Q04). Entity and attribute names need metadata, so the checks against it have a range of their own.
+
+FetchXML uses "attribute" in two senses. The XML element `<attribute>` selects an attribute, and the XML attribute
+`attribute` of `<condition>` and `<order>` names one. Code and documents say "XML attribute" for markup such as
+`name="account"`, as the [glossary](../../platform/glossary.md#dataverse-names) does.
+
+### Diagnostic codes
+
+Reading and checking report each problem as a [diagnostic](../checking/diagnostics.md) with a `TXQ` code.
+
+| Codes | Problems |
+|---|---|
+| TXQ001–TXQ019 | Reading a query, in any language: invalid syntax (TXQ001), empty (TXQ002), over a limit (TXQ003), not supported (TXQ004) |
+| TXQ020–TXQ099 | A language's vocabulary; FetchXML's codes start at TXQ020 |
+| TXQ100–TXQ149 | Mapping FetchXML to the [query model](../../platform/glossary.md#behind-the-apis) |
+| TXQ150–TXQ199 | Semantic checks |
+| TXQ200–TXQ299 | Profile checks: what a given engine supports |
+| TXQ300–TXQ399 | Checks against entity and attribute metadata |
+| TXQ600–TXQ619 | Rewriting a query for a check on the server |
+
+### The same result everywhere
+
+The nupkg targets netstandard2.0 and net462 ([NP-9](../structure/nupkgs.md#np-9)). A build, a tool or an editor uses it
+at design time. At run time, TALXIS/backend and Dataverse plug-ins evaluate stored rules with it.
+
+| The library doesn't use | Because |
+|---|---|
+| Code generated at run time, or assemblies loaded at run time | The plug-in sandbox and ahead-of-time compilation don't allow it |
+| Files, the network, the console or environment variables | Callers pass text and options; a plug-in can't rely on a file system |
+| The current time, the local time zone, random numbers or generated ids | The same query would give different results on two runs |
+| String operations that depend on the current culture | The same query would give different results on two machines |
+| A regular expression without a timeout | One slow pattern would hold the plug-in's transaction |
+| Threads of its own | Dataverse doesn't support parallel execution in plug-ins (Q05) |
 
 ## Rules
 
-<!-- K714 -->
-- **Reuse the core package.** Query code uses the core's table, column, relationship, position and diagnostic C# types,
-  and looks tables up through the core's `IEntityMetadataProvider`. When it needs more, the core gains it.
-
-<!-- K715 -->
-- **One namespace per language, one language-neutral namespace.** Anything every language needs goes into `.Query`,
-  not into a language's namespace, and language code never depends on another language.
-
-<!-- K716 -->
-- **One nupkg while the languages need only the base library.** FetchXML is how Dataverse stores queries, so nearly
-  every consumer needs it. A language that needs a third-party library, such as a SQL or OData parser, gets its own
-  nupkg so FetchXML users don't carry that library.
-
-<!-- K717 -->
-- The nupkg references only the core and the base library, which
-  `FetchXmlDocumentTests.QueryPackage_ReferencesOnlyTheBaseLibraryAndTheMetadataCore` checks.
-
-<!-- K718 -->
-- The same nupkg serves design time (build validation, tools, an editor) and run time (TALXIS/backend
-  evaluating stored rules, including in the plug-in sandbox). Nothing in it assumes a file system or a build.
-
-<!-- K719 -->
-Reading never throws on bad input.
-
-<!-- K721 -->
-Reading is safe for untrusted text. DTDs are refused, so entities never expand and nothing
-outside the text is loaded. Text longer than one million characters or nested more than 256 levels deep is not read,
-because loading XML takes time that grows with the square of its depth. Both limits are options.
-
-<!-- K729 -->
-- **Codes are language-neutral.** A problem any query language can have gets one code in `QueryDiagnosticCodes`, and
-  every language reports it with that code: invalid syntax (TXQ001), empty (TXQ002), over a limit (TXQ003), not
-  supported (TXQ004). The message says what exactly is wrong. A problem that exists in only one language gets a code
-  registered in that language's namespace.
-
-<!-- K730 -->
-- **No exceptions for bad queries.** Reading and checking return diagnostics. A caller that has to fail, such as an
-  API, decides that at its own boundary.
-
-<!-- K731 -->
-| Codes | Problems |
-|---|---|
-| TXQ001–019 | reading a query: syntax, empty, limits, unsupported constructs (shared) |
-| TXQ020–099 | a language's vocabulary; FetchXML uses TXQ020–026 (`FetchXmlDiagnosticCodes`) |
-| TXQ100–149 | mapping FetchXML to the query model |
-| TXQ150–199 | semantic checks |
-| TXQ200–299 | profile checks: what a given engine supports |
-| TXQ300–399 | checks against table and column metadata |
-| TXQ600–619 | rewriting a query for a server-side check |
-
-<!-- K732 -->
-### Runs in the plug-in sandbox
-
-The nupkg targets `netstandard2.0` and `net462`, the framework of the Dataverse plug-in sandbox, and must
-behave the same everywhere it runs. The build enforces it:
-
-<!-- K734 -->
-- **"Attribute" means two things in FetchXML.** Code and docs say **XML attribute** for markup such as `name="account"`
-  (`FetchXmlAttribute`, `FetchXmlElement.Attributes`, the `…XmlAttribute` codes) and **column** for a Dataverse
-  attribute, as the core package's `AttributeMetadata` is. FetchXML's own names keep the old word: the `<attribute>`
-  XML element selects a column, and the `attribute` XML attribute of `<condition>` and `<order>` names one.
+- <a id="qy-1"></a>QY-1 DO use the core package's C# types for entities, attributes, relationships, positions and
+  diagnostics, and look entities up through the core package. When the query library needs more, the core package gains
+  it. A second representation of entities would drift from the core's
+- <a id="qy-2"></a>QY-2 DO put what every query language needs in the language-neutral namespace
+  `TALXIS.Platform.Metadata.Query`, and give each language a namespace of its own that uses no other language. A second
+  language would otherwise copy FetchXML's code or depend on it
+- <a id="qy-3"></a>QY-3 DO reference only the core package and the .NET base library from the query library's nupkg. A
+  language that needs a third-party library, such as an OData parser, gets a nupkg of its own. Nearly every consumer
+  needs FetchXML, the way Dataverse stores queries, and must not carry a parser it doesn't use
+- <a id="qy-4"></a>QY-4 DO NOT assume a file system or a build anywhere in the library, and use nothing that
+  [The same result everywhere](#the-same-result-everywhere) lists. A stored rule must give the same result in a build,
+  in the backend and in a Dataverse plug-in
+- <a id="qy-5"></a>QY-5 DO NOT throw an exception for a bad query: reading and checking return diagnostics. A caller
+  that has to fail, such as an API, decides at its own boundary. Exceptions are for programming errors, such as a null
+  argument
+- <a id="qy-6"></a>QY-6 DO read text as untrusted: refuse a DTD, and stop at the limits on length and depth. Otherwise
+  one crafted query could expand without end or keep a server busy
+- <a id="qy-7"></a>QY-7 DO give a problem that any query language can have one code in `QueryDiagnosticCodes`, which
+  every language reports, and register a problem of one language in that language's namespace. Callers then handle a
+  problem the same way whatever the language, and the message says what exactly is wrong
+- <a id="qy-8"></a>QY-8 DO take a new code from the range of its kind in [Diagnostic codes](#diagnostic-codes). Callers
+  and filters select problems by range, and a code keeps its meaning forever
 
 ## How Dataverse does it
 
-<!-- K724 -->
-The vocabulary is the FetchXML reference on Microsoft Learn plus the XML attributes Dataverse writes into saved views
-(such as `build`, `addedby` and `uiname`), so queries Dataverse accepts or exports pass. Names and values are case-sensitive,
-as in XML. Values with placeholders such as `{0}` are not checked. Table and column names need metadata and are
-checked later (TXQ300–399). The operator names live in the vocabulary until the operator catalogue takes them over.
+Evidence is documentation (Microsoft Learn), observed (a recording from an environment) or assumed (not yet shown; a
+recording must confirm it before much code depends on it).
+
+| Id | Behavior | Evidence |
+|---|---|---|
+| Q01 | The FetchXML reference lists the XML elements, their XML attributes and the condition operators. `<fetch>` holds one `<entity>` | Documentation: [FetchXML reference](https://learn.microsoft.com/power-apps/developer/data-platform/fetchxml/reference/), [operators](https://learn.microsoft.com/power-apps/developer/data-platform/fetchxml/reference/operators) |
+| Q02 | Saved views hold XML attributes that the reference doesn't list, such as `build`, `addedby` and `uiname`, and Dataverse accepts them | Assumed |
+| Q03 | Dataverse reads FetchXML names and values with their letter case | Assumed |
+| Q04 | Saved queries hold placeholders such as `{0}` in values, filled in when the query runs | Assumed |
+| Q05 | Plug-ins run in one transaction, and parallel or multi-threaded calls in them aren't supported | Documentation: [no parallel execution in plug-ins](https://learn.microsoft.com/power-apps/developer/data-platform/best-practices/business-logic/do-not-use-parallel-execution-in-plug-ins) |
 
 ## Acceptance
 
+- A query gets the same diagnostics in a build on .NET and in a plug-in on .NET Framework 4.6.2
+- A query with a DTD, over a million characters or nested over 256 levels returns a diagnostic and no exception
+- Every saved view that Dataverse exports passes the FetchXML check
+- The query library's nupkg has no dependency but the core package
+
 ## Related
+
+- [Data packages library](data-packages.md): FetchXML filters of data packages
+- [Validation rules](../checking/validation-rules.md): the check of saved queries in workspace validation
+- [Diagnostics](../checking/diagnostics.md): how a problem is reported
+- [Nupkgs](../structure/nupkgs.md): target frameworks and libraries beside the tiers
+- [Contributing](../../platform/contributing.md): diagnostic code prefixes
