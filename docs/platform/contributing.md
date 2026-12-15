@@ -204,7 +204,7 @@ section, and wherever a format, a protocol or an identifier has to be exact.
 
 <!-- F081 -->
 - DO use the existing name for an existing thing in code and in the public API: the names of the code component
-  contract, of the client API and of the reference platform's entities and messages. A new name needs a reason
+  contract, of the client API and of Dataverse's entities and messages. A new name needs a reason
 
 <!-- F402 -->
 - DO reach every milestone through a thin slice first: one entity with one form and one view, through every tier,

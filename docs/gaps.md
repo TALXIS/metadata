@@ -3,9 +3,8 @@
 
 This document lists what the design asks for and the code does not do, by milestone of the [roadmap](roadmap.md).
 
-This document and [conformance.md](design/README.md) say where the code stands against the design. The design documents
-carry no status, and the usage and nupkg pages document the public API of the nupkgs as it is. Behavior of Dataverse is
-in the conformance table, one behavior to a row; a row here points to that row and does not repeat it.
+The design documents carry no status. Dataverse's behavior is in the section "How Dataverse does it" of each topic, one
+behavior to a row; a row here points to that row and does not repeat it.
 
 ## Rules
 
@@ -80,9 +79,10 @@ in the conformance table, one behavior to a row; a row here points to that row a
 | M24 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | None |
 | M26 | [Merging](design/layering/merging.md#how-dataverse-does-it) | No import options |
 | M27 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | The order of forms is not modeled |
-| T03 | [Merging](design/layering/merging.md#how-dataverse-does-it) | None |
+| T03 | [Component types](design/metadata/component-types.md#how-dataverse-does-it) | None |
 | T04 | [Component types](design/metadata/component-types.md#how-dataverse-does-it) | None |
 | G210 | Dataverse's behavior is established by fixtures recorded from an environment | No conformance row names a fixture |
+| G211 | Data package checks take coverage from the workspace ([data packages](design/libraries/data-packages.md#checking)) | The caller sets the severity of findings on unknown metadata (`IncompleteMetadataSeverity`), and an entity without its primary key attribute counts as partial |
 
 ## 3. Feedback on edit
 
@@ -94,6 +94,7 @@ in the conformance table, one behavior to a row; a row here points to that row a
 | G303 | API package for language features | None |
 | G304 | Workspace edits are described as data and return text edits | None |
 | G305 | From a change to its diagnostics within the budget | Validation compiles the set of XML schemas on every call and opens each file several times |
+| G306 | Positions of the query library are ranges ([query library](design/libraries/query.md#reading)) | A position marks only where an XML element or XML attribute starts |
 
 ## 4. Offline loop
 
@@ -104,7 +105,7 @@ in the conformance table, one behavior to a row; a row here points to that row a
 | G402 | C# and TypeScript types generated from the effective metadata | None |
 | G403 | Metadata API package | None. The entity, attribute and relationship C# classes have no `MetadataId`, no `ObjectTypeCode`, no alternate keys and no managed properties |
 | G404 | Solution messages: import and uninstall of a solution zip | None |
-| G405 | The data API serves what a front end reads as records of their entities, projected from the effective metadata: the app module with its sitemap, forms, saved queries, control manifests, commands | None. `layoutjson`, which Dataverse's UI reads, is not produced from `layoutxml` |
+| G405 | The data API serves what a front end reads as records of their entities, projected from the effective metadata: the app module with its sitemap, forms, saved queries, control manifests, commands | None. `layoutjson` is not produced from `layoutxml`; that Dataverse's UI reads it is assumed ([A07](design/serving/metadata-api.md#how-dataverse-does-it)) |
 
 ## 5. Solution lifecycle
 
@@ -173,6 +174,7 @@ in the conformance table, one behavior to a row; a row here points to that row a
 | Id | Design | Code |
 |---|---|---|
 | G901 | A second format and a runtime profile for a second runtime are added without a change to core | Blocked by G101 to G104 |
+| G902 | Extensions register through one entry point that a source generator finds ([EX-1](design/structure/extensions.md#ex-1), [EX-2](design/structure/extensions.md#ex-2)) | No entry point and no generator: the validation rules, formats and component type definitions are fixed in code |
 
 ## SolutionPackager format
 
@@ -186,6 +188,7 @@ Defects in reading and writing that belong to no milestone.
 | G012 | The reader reads the flags of a view | `IsQuickFindQuery` and `IsPrivate` are C# properties of the view class. Nothing sets them |
 | G013 | A lookup attribute knows its target entities | `Targets` is a C# property of the lookup attribute class and the reader does not set it. A resolver from relationships exists inside `TALXIS.Platform.Metadata.DataMigration` only |
 | G014 | An unchanged solution is written back byte for byte | The writer rebuilds the root components of the manifest: it adds an omitted `behavior` XML attribute and drops XML attributes that no C# property holds. A file in another encoding is written as UTF-8 |
+| G015 | A finding in the FetchXML of a view points at its exact line and column, in every form the view file holds the query in | In escaped text the column is off by the characters that the escapes before it add (`SavedQueryValidator`) |
 
 ## Code rules
 
@@ -194,3 +197,5 @@ Defects in reading and writing that belong to no milestone.
 |---|---|---|
 | G001 | The build checks tiers, banned dependencies and duplication ([code rules](code-rules.md)) | `TALXIS.Platform.Metadata.Query` has a banned symbol list. No tier check, no duplication check, no architecture test |
 | G002 | The public API is recorded and a change to it is visible in review | Recorded for `TALXIS.Platform.Metadata.Query` only |
+| G003 | Every nupkg targets netstandard2.0 ([NP-9](design/structure/nupkgs.md#np-9)) | `TALXIS.Platform.Metadata.Packaging` targets net10.0 only; it runs the SolutionPackager tool (G202) |
+| G004 | No tier references the query library or the data packages library; their validation rules join as an extension's do ([nupkgs](design/structure/nupkgs.md#libraries-beside-the-tiers)) | `TALXIS.Platform.Metadata.Validation` references both and holds `SavedQueryValidator` and the CMT validators |

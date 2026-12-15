@@ -143,7 +143,7 @@ precedence.
 | Repository | Location | Subject |
 |---|---|---|
 | Kernel | [TALXIS/metadata](https://github.com/TALXIS/metadata) | What solutions mean: component instances, solution layers, effective metadata, validation |
-| Backend | [TALXIS/backend](https://github.com/TALXIS/backend) | The data API and the metadata API over the wire, compatible with the reference platform |
+| Backend | [TALXIS/backend](https://github.com/TALXIS/backend) | The data API and the metadata API over the wire, compatible with Dataverse |
 | Frontend | this repository | Rendering a workload from its metadata, and the UI components for what the metadata cannot express |
 
 <!-- F008 -->
@@ -170,7 +170,7 @@ control is its controller.
 | The TALXIS host: shell, pages and host services assembled into one static website | frontend |
 | Forms, views, sitemaps, app modules, commands and themes as component instances; their validation, layering and merge | kernel |
 | Declared rules that hold for every caller, and the workload contract | kernel declares, back end enforces |
-| The data API, the metadata API over the wire, security, sign-in, files | back end: the reference platform or the backend |
+| The data API, the metadata API over the wire, security, sign-in, files | back end: Dataverse or the backend |
 | One deployment of a host: its addresses, identity provider and tenant settings | the workload that deploys it |
 | Scaffolding, command line, design and prototype tools | their own repositories |
 | Acceptance test step bindings | [TALXIS/testkit](https://github.com/TALXIS/testkit) |

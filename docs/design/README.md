@@ -130,8 +130,8 @@ How is the code organized?
 
 - [Nupkgs](structure/nupkgs.md): how the code of the kernel is split into nupkgs, and what each nupkg may know and
   depend on.
-- [Extensions](structure/extensions.md): how another library adds formats, validation rules and C# classes for
-  configured component types, without a change to the kernel.
+- [Extensions](structure/extensions.md): how another library adds checks, file formats or support for another
+  runtime, without a change to the kernel.
 - [Performance and portability](structure/performance.md): the budgets the kernel meets, and the runtimes it runs on,
   from .NET Framework to WebAssembly in a browser.
 

@@ -161,7 +161,7 @@ recording must confirm it before much code depends on it).
 - [Component instances](component-instances.md): values, subcomponents and where a component instance came from
 - [Component elements](component-elements.md): the parts of a component instance that a solution can't include alone
 - [Merging](../layering/merging.md): top wins and merged solution layers
-- [Extensions](../structure/extensions.md): how another library adds component types
+- [Extensions](../structure/extensions.md): how another library adds checks, file formats or runtimes
 - [Formats](../loading-and-saving/formats.md): how component instances are stored in each file format
 - [Data packages](../libraries/data-packages.md): records that move with a deployment
 - [Composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md)

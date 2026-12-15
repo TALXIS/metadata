@@ -77,6 +77,7 @@ recording must confirm it before much code depends on it).
   Uninstalling it gives back those of `SupportDesk`
 - An import with Overwrite Customizations over a form that has an unmanaged change keeps the change
 - Importing a predefined security role keeps a changed privilege level and drops a privilege added by hand
+- App modules and ribbons resolve as fixtures recorded from an environment say they do
 
 ## Related
 

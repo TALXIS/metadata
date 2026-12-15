@@ -29,7 +29,8 @@ declarations, field values, `newId` and associations.
 ### Checking
 
 The checks follow what the Configuration Migration tool does on import. Checks of the schema and the data on their own
-have the codes TXM006 to TXM026. Checks against the [effective metadata](../layering/effective-metadata.md) of the
+have the codes TXM006 to TXM026. The data, `data.xml`, is checked against the schema, `data_schema.xml`, after the
+schema has been checked on its own. Checks against the [effective metadata](../layering/effective-metadata.md) of the
 workspace the data package goes into have TXM027 to TXM036.
 
 The checks against the effective metadata handle these situations:
@@ -39,7 +40,7 @@ The checks against the effective metadata handle these situations:
 | The workspace doesn't cover an entity | A finding that may only mean the metadata lacks it is a warning of incomplete [coverage](../loading-and-saving/workspace.md#coverage). It is an error only where coverage is complete, as with a live environment |
 | A solution includes an entity without all its attributes: a partial entity | The attributes the metadata lacks are reported once for the entity, leaving out its primary key and the system attributes every entity has |
 | System entities that every export points to, such as `systemuser`, `team` and `businessunit` | They come from Dataverse's [reference solution nupkgs](../loading-and-saving/solution-nupkgs.md), like any other entity |
-| Data the schema doesn't declare | Reported once as dropped (TXM012), and not checked further, since the import skips it (C07) |
+| Data the schema doesn't declare | Reported once as dropped (TXM012), and not checked further, since the import skips it (CM07) |
 | The FetchXML filter of a schema entity | The [query library's](query.md) checks, with its codes, as warnings |
 
 Each check against the effective metadata has a code of its own:
@@ -48,8 +49,8 @@ Each check against the effective metadata has a code of its own:
 |---|---|---|
 | TXM027 | Incomplete coverage; an error when the entity accepts no import | A schema entity that the metadata lacks, or one the tool hides because it can't be imported |
 | TXM028 | Error; incomplete coverage on a partial entity | A schema field that is not an attribute of its entity |
-| TXM029 | Error | A field whose attribute type differs from the tool's for the attribute. On an attribute the tool exports as `unknown`, every attribute type differs (C09) |
-| TXM030 | Error; incomplete coverage when no relationship matches on a partial entity | A many-to-many entry on another entity than the first of its relationship, or not named exactly as its intersect entity, letter case included (C08) |
+| TXM029 | Error | A field whose attribute type differs from the tool's for the attribute. On an attribute the tool exports as `unknown`, every attribute type differs (CM09) |
+| TXM030 | Error; incomplete coverage when no relationship matches on a partial entity | A many-to-many entry on another entity than the first of its relationship, or not named exactly as its intersect entity, letter case included (CM08) |
 | TXM031 | Warning | A `primaryidfield` or `primarynamefield` that names another attribute than the entity's primary ones |
 | TXM032 | Warning | A `lookupType` entity that the lookup attribute can't point to |
 | TXM033 | Warning | An N:1 entry that the metadata lacks, or has on another entity or with other attributes |
@@ -71,18 +72,18 @@ Each check against the effective metadata has a code of its own:
 - <a id="dpk-5"></a>DPK-5 DO keep the fields an entity's schema entry already declares when the entry is made again from
   the metadata. Hand edits would otherwise be lost at every refresh
 - <a id="dpk-6"></a>DPK-6 DO leave out of a schema made from the metadata each attribute the tool can't migrate, such as
-  a bigint attribute, and say why. The import would fail on it (C06)
+  a bigint attribute, and say why. The import would fail on it (CM06)
 - <a id="dpk-7"></a>DPK-7 DO let the first data package win in a merge, and report every difference that the import
   would notice. A difference reported nowhere shows up only as a changed record after the import
 - <a id="dpk-8"></a>DPK-8 DO give every record a fixed id, set both on the record and in its primary key field. The
-  import takes the id from that field (C05), and a new id on every build creates the records again instead of updating
+  import takes the id from that field (CM05), and a new id on every build creates the records again instead of updating
   them
 - <a id="dpk-9"></a>DPK-9 DO NOT check an attribute that Dataverse derives from another one, whose `AttributeOf` is set.
-  Solutions leave such attributes out (C10), so every lookup would raise a false finding
+  Solutions leave such attributes out (CM10), so every lookup would raise a false finding
 - <a id="dpk-10"></a>DPK-10 DO NOT check the values of an entity marked `renderliquid="true"`. They may be Liquid
   templates, which the TALXIS importer renders only at import
 - <a id="dpk-11"></a>DPK-11 DO report a finding on a schema's FetchXML filter as a warning. The tool reads the filter
-  only when it exports (C03, C04), so a mistake there doesn't fail an import
+  only when it exports (CM03, CM04), so a mistake there doesn't fail an import
 
 ## How Dataverse does it
 
@@ -91,16 +92,16 @@ recording must confirm it before much code depends on it).
 
 | Id | Behavior | Evidence |
 |---|---|---|
-| C01 | `pac data` exports and imports data packages, and Package Deployer imports them together with solution zips | Documentation: [pac data](https://learn.microsoft.com/power-platform/developer/cli/reference/data), [Configuration Migration tool](https://learn.microsoft.com/power-platform/admin/manage-configuration-data) |
-| C02 | The schema names, for each entity, the attributes that match an imported record with an existing one. A match is updated; otherwise a record is created | Documentation: [Configuration Migration tool](https://learn.microsoft.com/power-platform/admin/manage-configuration-data) |
-| C03 | A schema entity can carry a FetchXML filter, which selects the records an export takes | Documentation: [filter records](https://learn.microsoft.com/dynamics365/customer-service/administer/use-fetchxml-filter-records) |
-| C04 | The import doesn't read the filter | Assumed |
-| C05 | The import takes a record's id from its primary key field in `data.xml`, and creates a new id when the field is empty | Assumed |
-| C06 | The tool can't migrate bigint attributes, and declares file attributes as `filedata` | Assumed |
-| C07 | The import skips data that the schema doesn't declare | Assumed |
-| C08 | The tool compares the name of the intersect entity in a many-to-many entry exactly, letter case included | Assumed |
-| C09 | The tool exports virtual, managed property and calendar rules attributes as `unknown` | Assumed |
-| C10 | Dataverse adds attributes that extend another one, such as a lookup's `…name` and `…yominame` and a rollup's `…_date` and `…_state`. Their `AttributeOf` names the attribute they extend. Solutions don't contain them, nor a lookup's `…type` | Documentation: [AttributeOf](https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.metadata.attributemetadata.attributeof), [rollup attributes](https://learn.microsoft.com/power-apps/developer/data-platform/specialized-columns#rollup-columns). That solutions leave them out is assumed |
+| CM01 | `pac data` exports and imports data packages, and Package Deployer imports them together with solution zips | Documentation: [pac data](https://learn.microsoft.com/power-platform/developer/cli/reference/data), [Configuration Migration tool](https://learn.microsoft.com/power-platform/admin/manage-configuration-data) |
+| CM02 | The schema names, for each entity, the attributes that match an imported record with an existing one. A match is updated; otherwise a record is created | Documentation: [Configuration Migration tool](https://learn.microsoft.com/power-platform/admin/manage-configuration-data) |
+| CM03 | A schema entity can carry a FetchXML filter, which selects the records an export takes | Documentation: [filter records](https://learn.microsoft.com/dynamics365/customer-service/administer/use-fetchxml-filter-records) |
+| CM04 | The import doesn't read the filter | Assumed |
+| CM05 | The import takes a record's id from its primary key field in `data.xml`, and creates a new id when the field is empty | Assumed |
+| CM06 | The tool can't migrate bigint attributes, and declares file attributes as `filedata` | Assumed |
+| CM07 | The import skips data that the schema doesn't declare | Assumed |
+| CM08 | The tool compares the name of the intersect entity in a many-to-many entry exactly, letter case included | Assumed |
+| CM09 | The tool exports virtual, managed property and calendar rules attributes as `unknown` | Assumed |
+| CM10 | Dataverse adds attributes that extend another one, such as a lookup's `…name` and `…yominame` and a rollup's `…_date` and `…_state`. Their `AttributeOf` names the attribute they extend. Solutions don't contain them, nor a lookup's `…type` | Documentation: [AttributeOf](https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.metadata.attributemetadata.attributeof), [rollup attributes](https://learn.microsoft.com/power-apps/developer/data-platform/specialized-columns#rollup-columns). That solutions leave them out is assumed |
 
 ## Acceptance
 
