@@ -64,7 +64,7 @@ Each capability is usable without the others.
 | [Existing workloads](loading-and-saving/metadata-sources.md) | A workload never kept in source control, loaded from its live environment the same way as from source files |
 | [State comparison](layering/metadata-versions.md) | Any two states of a workload, such as a commit and an environment, compared by component instance, so that only the difference is deployed |
 | [Typed code](serving/code-generation.md) | C# and TypeScript types from the [effective metadata](../platform/glossary.md#solutions-and-metadata), so that a compiler checks plug-ins, scripts, controls and tests |
-| [Open meta model](structure/extensions.md) | Configured component types, formats and validation rules that work without a change to the kernel. A new component type is rare: [CT-10](metadata/component-types.md#ct-10) |
+| [Open meta model](metadata/component-types.md) | Configured component types, and formats and validation rules from [extensions](structure/extensions.md), that work without a change to the kernel. A new component type is rare: [CT-10](metadata/component-types.md#ct-10) |
 
 ## Out of scope
 

@@ -1,52 +1,48 @@
-<!-- K547 -->
 # Gaps
 
-This document lists what the design asks for and the code does not do, by milestone of the [roadmap](roadmap.md).
+Gaps are what the design asks for and the code doesn't do, by milestone of the [roadmap](roadmap.md). The design
+documents carry no status, so this is the one document that describes the code as it is.
 
-The design documents carry no status. Dataverse's behavior is in the section "How Dataverse does it" of each topic, one
-behavior to a row; a row here points to that row and does not repeat it.
+Each row links the rule it misses, or a row under "How Dataverse does it" in a topic, and doesn't repeat it. The Code
+column says what the code does instead.
 
 ## Rules
 
-<!-- K548 -->
-- DO remove a row in the pull request that closes its gap. This document gets shorter
-<!-- K549 -->
-- DO add a row when the design gains something the code lacks, in the pull request that changes the design
-<!-- K550 -->
-- DO say what the code does, with the C# type or member that does it. A row that only says "missing" names nothing to
-  change
-<!-- K551 -->
-- DO NOT write here who works on a gap or when. That is in the issue tracker; an issue names the row
-<!-- K552 -->
-- DO refer to a row by its id, such as G101. An id is not reused
+- <a id="gp-1"></a>GP-1 DO remove a row in the pull request that closes its gap. A row left behind sends the next reader
+  to fix what works
+- <a id="gp-2"></a>GP-2 DO add a row in the pull request that gives the design something the code lacks. Otherwise the
+  next review reports the gap again as a broken rule
+- <a id="gp-3"></a>GP-3 DO name in the Code column the C# type or member that does it differently, or write "None". A
+  row that names no code gives nobody anything to change
+- <a id="gp-4"></a>GP-4 DO NOT write here who works on a gap, or when. That is in the issue tracker, where an issue
+  names the row's id
+- <a id="gp-5"></a>GP-5 DO NOT reuse a row's id. Issues and pull requests that name it would then point at another gap
 
 ## 1. Metadata without files
 
-<!-- K553 K554 K555 K556 K557 K558 K559 -->
 | Id | Design | Code |
 |---|---|---|
-| G101 | A component type is identified by name. The registry of component types belongs to the workspace | A component type is identified by a Dataverse component type code. `ComponentDefinitionRegistry` is static; the reader and the writer do not consult it |
-| G102 | The workspace is in core and holds no path | `Workspace` is in `TALXIS.Platform.Metadata.Serialization.Xml` and holds the original documents and a root path |
-| G103 | Readers and writers work on file sets, one of them in memory | One way in: `XmlWorkspaceReader.Load(path)`, from disk |
-| G104 | A component instance is written from the metadata alone | The writer needs the original documents. It does not write a form, view, workflow, app module or sitemap created in memory, and it drops an attribute added to a loaded entity |
-| G105 | Only what changed is written | Every file is written on save |
-| G106 | The body of a form, sitemap, app module or ribbon is a tree of component elements with identities | An untyped tree of nodes. No identity and no address for a component element |
-| G107 | Public C# type names follow the glossary: `ComponentTypeDefinition` and its registry, `ComponentTypeCode` in the Dataverse runtime profile, `ComponentContribution`, `MetadataDelta`, `Diagnostic` for every result of a check | `ComponentDefinition`, `ComponentDefinitionRegistry`, `ComponentSourceSnapshot` and `LayerComponentDescriptor` are in `eng/GlossaryBaseline.txt`. The enum `ComponentType` holds component type codes. Checks return `ValidationResult`, `FlowDiagnostic` and `CmtFindings` beside `Diagnostic`. The component instance id is `ComponentIdentity.ObjectId`, not `ComponentId`. `DataverseSystemColumns` and `CmtSystemTables` use the UI's names for system attributes and system entities |
+| G101 | [CT-1](design/metadata/component-types.md#ct-1), [CT-9](design/metadata/component-types.md#ct-9) | A component type is identified by a Dataverse component type code. `ComponentDefinitionRegistry` is static; the reader and the writer do not consult it |
+| G102 | The workspace is in the core package; [NP-6](design/structure/nupkgs.md#np-6), [FM-2](design/loading-and-saving/formats.md#fm-2) | `Workspace` is in `TALXIS.Platform.Metadata.Serialization.Xml` and holds the original documents and a root path |
+| G103 | [FM-6](design/loading-and-saving/formats.md#fm-6) | One way in: `XmlWorkspaceReader.Load(path)`, from disk |
+| G104 | [FM-1](design/loading-and-saving/formats.md#fm-1) | The writer needs the original documents. It does not write a form, view, workflow, app module or sitemap created in memory, and it drops an attribute added to a loaded entity |
+| G105 | [WB-1](design/loading-and-saving/writing-back.md#wb-1) | Every file is written on save |
+| G106 | Forms, sitemaps, app modules and ribbons: [CE-1](design/metadata/component-elements.md#ce-1), [CE-4](design/metadata/component-elements.md#ce-4), [CI-4](design/metadata/component-instances.md#ci-4) | An untyped tree of nodes. No identity and no address for a component element |
+| G107 | Public C# type names as the [glossary](platform/glossary.md) gives them: `ComponentTypeDefinition` and its registry, `ComponentTypeCode` in the Dataverse runtime profile ([CT-2](design/metadata/component-types.md#ct-2)), `ComponentContribution`, `MetadataDelta`, and `Diagnostic` for every result of a check ([DG-2](design/checking/diagnostics.md#dg-2)) | `ComponentDefinition`, `ComponentDefinitionRegistry`, `ComponentSourceSnapshot` and `LayerComponentDescriptor` are in `eng/GlossaryBaseline.txt`. The enum `ComponentType` holds component type codes. Checks return `ValidationResult`, `FlowDiagnostic` and `CmtFindings` beside `Diagnostic`. The component instance id is `ComponentIdentity.ObjectId`, not `ComponentId`. `DataverseSystemColumns` and `CmtSystemTables` use the UI's names for system attributes and system entities |
 
 ## 2. Whole-workload workspace
 
-<!-- K560 K561 K562 K563 K564 K565 K566 K567 K568 K569 -->
 | Id | Design | Code |
 |---|---|---|
-| G201 | The dependency closure comes from references to projects and solution nupkgs | `LoadMany` takes folders and an order chosen by the caller |
-| G202 | The solution zip is a format | `Packaging` runs the SolutionPackager tool. No reader of its own |
-| G203 | Dataverse's own solutions come in as reference solution nupkgs | Hard-coded lists of system entities and attributes |
-| G204 | A live environment is a metadata source | None |
-| G205 | A consumer that asks what the workload amounts to reads one effective metadata. An export still writes what the named solution owns | No shared effective metadata. Validation combines the copies of an entity in the internal `WorkspaceEntityMetadataProvider`, the component instance lists keep the copy loaded last, and `SolutionLayerManager.Resolve` has no caller |
-| G206 | Effective metadata is read-only, versioned, explains where a value comes from and says what it covers | None of the four |
-| G207 | References between component instances form a graph, and a validation rule reports what does not resolve | The kernel extracts no reference. A control binding to an attribute that does not exist passes validation |
-| G208 | The kernel reads a configured component type from its component type definition and checks its component instances against it | Files of component instances of such component types pass validation, and the writer writes them back as text |
-| G209 | Solution layers, resolution and merge as Dataverse has them | [conformance](design/layering/solution-layers.md#how-dataverse-does-it): solution layers, resolution by component type, form and sitemap differences |
+| G201 | [WS-1](design/loading-and-saving/workspace.md#ws-1), [SL-5](design/layering/solution-layers.md#sl-5) | `LoadMany` takes folders and an order chosen by the caller |
+| G202 | The solution zip is a [format](design/loading-and-saving/formats.md#the-formats) | `Packaging` runs the SolutionPackager tool. No reader of its own |
+| G203 | [WS-7](design/loading-and-saving/workspace.md#ws-7) | Hard-coded lists of system entities and attributes |
+| G204 | [SRC-2](design/loading-and-saving/metadata-sources.md#src-2) | None |
+| G205 | [EM-1](design/layering/effective-metadata.md#em-1), [WB-5](design/loading-and-saving/writing-back.md#wb-5) | No shared effective metadata. Validation combines the copies of an entity in the internal `WorkspaceEntityMetadataProvider`, the component instance lists keep the copy loaded last, and `SolutionLayerManager.Resolve` has no caller |
+| G206 | Read-only ([EM-4](design/layering/effective-metadata.md#em-4)), versioned ([MV-1](design/layering/metadata-versions.md#mv-1)), explained ([EM-5](design/layering/effective-metadata.md#em-5)) and covered ([WS-5](design/loading-and-saving/workspace.md#ws-5)) | None of the four |
+| G207 | [DP-1](design/layering/dependencies.md#dp-1); a validation rule reports each reference that resolves to nothing | The kernel extracts no reference. A control binding to an attribute that does not exist passes validation |
+| G208 | [FM-9](design/loading-and-saving/formats.md#fm-9), [VR-6](design/checking/validation-rules.md#vr-6) | Files of component instances of a configured component type pass validation, and the writer writes them back as text |
+| G209 | [PR-1](design/principles.md#pr-1): solution layers and merging as Dataverse does them | Each row below names a behavior under "How Dataverse does it" in [Solution layers](design/layering/solution-layers.md#how-dataverse-does-it), [Merging](design/layering/merging.md#how-dataverse-does-it), [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) or another topic |
 | L03 | [Solution layers](design/layering/solution-layers.md#how-dataverse-does-it) | No notion of a patch |
 | L04 | [Solution layers](design/layering/solution-layers.md#how-dataverse-does-it) | No notion of a pending upgrade |
 | L05 | [Solution layers](design/layering/solution-layers.md#how-dataverse-does-it) | A second import adds a second solution layer, at the order number the caller passes |
@@ -81,38 +77,35 @@ behavior to a row; a row here points to that row and does not repeat it.
 | M27 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | The order of forms is not modeled |
 | T03 | [Component types](design/metadata/component-types.md#how-dataverse-does-it) | None |
 | T04 | [Component types](design/metadata/component-types.md#how-dataverse-does-it) | None |
-| G210 | Dataverse's behavior is established by fixtures recorded from an environment | No conformance row names a fixture |
-| G211 | Data package checks take coverage from the workspace ([data packages](design/libraries/data-packages.md#checking)) | The caller sets the severity of findings on unknown metadata (`IncompleteMetadataSeverity`), and an entity without its primary key attribute counts as partial |
+| G210 | [PR-6](design/principles.md#pr-6) | No row under "How Dataverse does it" names a recording |
+| G211 | Data package checks take coverage from the workspace ([data packages library](design/libraries/data-packages.md#checking)) | The caller sets the severity of findings on unknown metadata (`IncompleteMetadataSeverity`), and an entity without its primary key attribute counts as partial |
 
 ## 3. Feedback on edit
 
-<!-- K570 K571 K572 K573 K574 -->
 | Id | Design | Code |
 |---|---|---|
-| G301 | A change produces a metadata version and a metadata delta, and the kernel recomputes only what the change affects | Mutable metadata, full reload, linear lookups, no change tracking |
-| G302 | Any two states can be compared, and the difference delivered to an environment | None |
-| G303 | API package for language features | None |
-| G304 | Workspace edits are described as data and return text edits | None |
-| G305 | From a change to its diagnostics within the budget | Validation compiles the set of XML schemas on every call and opens each file several times |
-| G306 | Positions of the query library are ranges ([query library](design/libraries/query.md#reading)) | A position marks only where an XML element or XML attribute starts |
+| G301 | [MV-1](design/layering/metadata-versions.md#mv-1), [MV-2](design/layering/metadata-versions.md#mv-2) | Mutable metadata, full reload, linear lookups, no change tracking |
+| G302 | [MV-9](design/layering/metadata-versions.md#mv-9), [MV-10](design/layering/metadata-versions.md#mv-10) | None |
+| G303 | The API package for language features ([language server](design/serving/language-server.md)) | None |
+| G304 | [WE-1](design/changing/workspace-edits.md#we-1), [LS-3](design/serving/language-server.md#ls-3) | None |
+| G305 | [PF-1](design/structure/performance.md#pf-1), [PF-5](design/structure/performance.md#pf-5), [PF-6](design/structure/performance.md#pf-6): from a change to its diagnostics within the budget | Validation compiles the set of XML schemas on every call and opens each file several times |
+| G306 | [DG-1](design/checking/diagnostics.md#dg-1) in the [query library](design/libraries/query.md#reading) | A position marks only where an XML element or XML attribute starts |
 
 ## 4. Offline loop
 
-<!-- K575 K576 K577 K578 K579 -->
 | Id | Design | Code |
 |---|---|---|
-| G401 | Workspace edits for the component instances a workload consists of | `Add*` and `Remove*` on the workspace and a few helpers. No workspace edit for forms, views, app modules, sitemaps, security roles or plug-in steps |
-| G402 | C# and TypeScript types generated from the effective metadata | None |
-| G403 | Metadata API package | None. The entity, attribute and relationship C# classes have no `MetadataId`, no `ObjectTypeCode`, no alternate keys and no managed properties |
-| G404 | Solution messages: import and uninstall of a solution zip | None |
-| G405 | The data API serves what a front end reads as records of their entities, projected from the effective metadata: the app module with its sitemap, forms, saved queries, control manifests, commands | None. `layoutjson` is not produced from `layoutxml`; that Dataverse's UI reads it is assumed ([A07](design/serving/metadata-api.md#how-dataverse-does-it)) |
+| G401 | [CT-13](design/metadata/component-types.md#ct-13), for the component instances a workload consists of | `Add*` and `Remove*` on the workspace and a few helpers. No workspace edit for forms, views, app modules, sitemaps, security roles or plug-in steps |
+| G402 | [CG-1](design/serving/code-generation.md#cg-1) | None |
+| G403 | [MA-1](design/serving/metadata-api.md#ma-1), in the metadata API package | None. The entity, attribute and relationship C# classes have no `MetadataId`, no `ObjectTypeCode`, no alternate keys and no managed properties |
+| G404 | [Solution messages](design/serving/solution-messages.md): import and uninstall of a solution zip | None |
+| G405 | [MA-5](design/serving/metadata-api.md#ma-5): the app module with its sitemap, forms, saved queries, control manifests and commands | None. `layoutjson` is not produced from `layoutxml`; that Dataverse's UI reads it is assumed ([A07](design/serving/metadata-api.md#how-dataverse-does-it)) |
 
 ## 5. Solution lifecycle
 
-<!-- K580 K581 K582 K583 -->
 | Id | Design | Code |
 |---|---|---|
-| G501 | Managed properties, install, update, upgrade, patch, uninstall | [conformance](design/changing/solution-operations.md#how-dataverse-does-it): managed properties, solution operations, dependencies |
+| G501 | [PR-1](design/principles.md#pr-1): managed properties, install, update, upgrade, patch and uninstall as Dataverse does them | Each row below names a behavior under "How Dataverse does it" in [Managed properties](design/layering/managed-properties.md#how-dataverse-does-it), [Solution operations](design/changing/solution-operations.md#how-dataverse-does-it) or [Dependencies](design/layering/dependencies.md#how-dataverse-does-it) |
 | P01 | [Managed properties](design/layering/managed-properties.md#how-dataverse-does-it) | The format package reads `IsCustomizable` for some component types and writes it back. Nothing applies it |
 | P03 | [Managed properties](design/layering/managed-properties.md#how-dataverse-does-it) | None |
 | P04 | [Managed properties](design/layering/managed-properties.md#how-dataverse-does-it) | None |
@@ -137,65 +130,60 @@ behavior to a row; a row here points to that row and does not repeat it.
 | D08 | [Dependencies](design/layering/dependencies.md#how-dataverse-does-it) | None |
 | D09 | [Dependencies](design/layering/dependencies.md#how-dataverse-does-it) | None |
 | D10 | [Dependencies](design/layering/dependencies.md#how-dataverse-does-it) | None |
-| G502 | The difference between two solution versions of the same solution | None |
-| G503 | The full set of solution messages with Dataverse's results and refusals, and export | None |
-| G504 | A PD package as a sequence of messages | The data package of a deployment is read, checked and built ([data migration](design/libraries/data-packages.md)). Nothing represents the sequence |
+| G502 | The difference between two solution versions of the same solution ([solution operations](design/changing/solution-operations.md#what-each-operation-does)) | None |
+| G503 | [SM-1](design/serving/solution-messages.md#sm-1), [SM-2](design/serving/solution-messages.md#sm-2), [SM-4](design/serving/solution-messages.md#sm-4): the full set of solution messages, and export | None |
+| G504 | [SM-3](design/serving/solution-messages.md#sm-3) | The data package of a deployment is read, checked and built ([data packages library](design/libraries/data-packages.md)). Nothing represents the sequence of messages |
 
 ## 6. Metadata as a service
 
-<!-- K584 K585 K586 -->
 | Id | Design | Code |
 |---|---|---|
-| G601 | A change feed that a data service and a program that caches metadata rely on | None |
-| G602 | Metadata snapshots for fast start | None |
-| G603 | The browser build answers the metadata API | Core and `TALXIS.Platform.Metadata.Serialization.Xml` run in a browser. The reader takes only a path |
-| G604 | Metadata snapshots published to a content-addressed store that the frontend reads ([metadata snapshots](design/loading-and-saving/metadata-snapshots.md)) | None |
+| G601 | A [change feed](design/layering/metadata-versions.md#the-change-feed) that the backend's data service and a program that caches metadata rely on ([MV-1](design/layering/metadata-versions.md#mv-1)) | None |
+| G602 | [Metadata snapshots](design/loading-and-saving/metadata-snapshots.md) for a fast start | None |
+| G603 | [MA-3](design/serving/metadata-api.md#ma-3): the browser build answers the metadata API | Core and `TALXIS.Platform.Metadata.Serialization.Xml` run in a browser. The reader takes only a path |
+| G604 | Metadata snapshots in static storage, read by the kernel in the browser, progressively or completely ([metadata snapshots](design/loading-and-saving/metadata-snapshots.md)) | None |
 
 ## 7. Workload contract
 
-<!-- K587 K588 K589 -->
 | Id | Design | Code |
 |---|---|---|
-| G701 | Declarative business rules with one meaning for every caller | Nothing represents them |
-| G702 | Behavior told apart from presentation in forms, views and commands | Nothing represents it |
-| G703 | API package for the workload contract | None |
+| G701 | [WC-2](design/serving/workload-contract.md#wc-2): declarative business rules with one meaning for every caller | Nothing represents a declarative business rule |
+| G702 | [CI-5](design/metadata/component-instances.md#ci-5): behavior told apart from presentation in forms, views and commands | Nothing tells behavior from presentation |
+| G703 | The API package for the [workload contract](design/serving/workload-contract.md) | None |
 
 ## 8. Deployed metadata and user layers
 
-<!-- K590 K591 -->
 | Id | Design | Code |
 |---|---|---|
-| G801 | User layers above the solution layers, each owned by a user or a team, rather than a fixed set | `SolutionLayerKind` is an enumeration of four kinds |
-| G802 | What a user layer may change is declared in deployed metadata | None |
+| G801 | [UL-8](design/layering/user-layers.md#ul-8), [UL-10](design/layering/user-layers.md#ul-10) | `SolutionLayerKind` is an enumeration of four kinds |
+| G802 | [UL-3](design/layering/user-layers.md#ul-3) | None |
 
 ## 9. Additional formats and runtimes
 
-<!-- K592 -->
 | Id | Design | Code |
 |---|---|---|
-| G901 | A second format and a runtime profile for a second runtime are added without a change to core | Blocked by G101 to G104 |
-| G902 | Extensions register through one entry point that a source generator finds ([EX-1](design/structure/extensions.md#ex-1), [EX-2](design/structure/extensions.md#ex-2)) | No entry point and no generator: the validation rules, formats and component type definitions are fixed in code |
+| G901 | [PR-7](design/principles.md#pr-7), [PR-8](design/principles.md#pr-8): a second format and a runtime profile for a second runtime, added without a change to the core package | Blocked by G101 to G104 |
+| G902 | [EX-1](design/structure/extensions.md#ex-1), [EX-2](design/structure/extensions.md#ex-2) | No entry point and no generator: the validation rules, formats and component type definitions are fixed in code |
 
 ## SolutionPackager format
 
-<!-- K593 -->
 Defects in reading and writing that belong to no milestone.
 
-<!-- K594 K595 K596 K597 -->
 | Id | Design | Code |
 |---|---|---|
 | G011 | The date and time behavior of an attribute is read as exported solutions number it: 1 user local, 2 date only, 3 time zone independent (observed) | The reader takes 1 as date only, 2 as time zone independent and 3 as user local. The writer mirrors it |
 | G012 | The reader reads the flags of a view | `IsQuickFindQuery` and `IsPrivate` are C# properties of the view class. Nothing sets them |
-| G013 | A lookup attribute knows its target entities | `Targets` is a C# property of the lookup attribute class and the reader does not set it. A resolver from relationships exists inside `TALXIS.Platform.Metadata.DataMigration` only |
-| G014 | An unchanged solution is written back byte for byte | The writer rebuilds the root components of the manifest: it adds an omitted `behavior` XML attribute and drops XML attributes that no C# property holds. A file in another encoding is written as UTF-8 |
-| G015 | A finding in the FetchXML of a view points at its exact line and column, in every form the view file holds the query in | In escaped text the column is off by the characters that the escapes before it add (`SavedQueryValidator`) |
+| G013 | [MA-2](design/serving/metadata-api.md#ma-2): a lookup attribute knows its target entities | `Targets` is a C# property of the lookup attribute class and the reader does not set it. A resolver from relationships exists inside `TALXIS.Platform.Metadata.DataMigration` only |
+| G014 | [FM-3](design/loading-and-saving/formats.md#fm-3) | The writer rebuilds the root components of the manifest: it adds an omitted `behavior` XML attribute and drops XML attributes that no C# property holds. A file in another encoding is written as UTF-8 |
+| G015 | [DG-1](design/checking/diagnostics.md#dg-1), for the FetchXML of a view in every form the view file holds the query in | In escaped text the column is off by the characters that the escapes before it add (`SavedQueryValidator`) |
 
 ## Code rules
 
-<!-- K598 K599 -->
+Checks of the build that belong to no milestone.
+
 | Id | Design | Code |
 |---|---|---|
 | G001 | The build checks tiers, banned dependencies and duplication ([code rules](code-rules.md)) | `TALXIS.Platform.Metadata.Query` has a banned symbol list. No tier check, no duplication check, no architecture test |
-| G002 | The public API is recorded and a change to it is visible in review | Recorded for `TALXIS.Platform.Metadata.Query` only |
-| G003 | Every nupkg targets netstandard2.0 ([NP-9](design/structure/nupkgs.md#np-9)) | `TALXIS.Platform.Metadata.Packaging` targets net10.0 only; it runs the SolutionPackager tool (G202) |
-| G004 | No tier references the query library or the data packages library; their validation rules join as an extension's do ([nupkgs](design/structure/nupkgs.md#libraries-beside-the-tiers)) | `TALXIS.Platform.Metadata.Validation` references both and holds `SavedQueryValidator` and the CMT validators |
+| G002 | The public API is recorded and a change to it is visible in review ([code rules](code-rules.md#public-api)) | Recorded for `TALXIS.Platform.Metadata.Query` only |
+| G003 | [NP-9](design/structure/nupkgs.md#np-9) | `TALXIS.Platform.Metadata.Packaging` targets net10.0 only; it runs the SolutionPackager tool (G202) |
+| G004 | [PR-12](design/principles.md#pr-12): no tier references the query library or the data packages library, and their validation rules join as an extension's do ([nupkgs](design/structure/nupkgs.md#libraries-beside-the-tiers)) | `TALXIS.Platform.Metadata.Validation` references both and holds `SavedQueryValidator` and the CMT validators |
