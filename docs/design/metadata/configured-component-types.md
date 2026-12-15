@@ -16,7 +16,7 @@ Its author chose:
 
 | Setting | Choice |
 |---|---|
-| Export key | The unique name attribute `talxis_uniquename`, which the entity got when it was made solution-aware |
+| Export key | The unique name attribute `talxis_uniquename`, in an alternate key marked for export |
 | File format and file scope | XML, Individual |
 | `talxis_definition`, the plan as JSON | Exported as a file with the extension `.json`, in UTF-8 |
 | `talxis_lastrun`, which a service sets | Not exported, not layered |
@@ -53,7 +53,7 @@ exports and uninstalls the component instances of every configured component typ
 |---|---|---|---|
 | File format | `fileformat` | XML | Whether the file of a component instance is XML or JSON |
 | [File scope](../../platform/glossary.md#file-scope) | `filescope` | Individual | Where an export writes the component instances ([formats](../loading-and-saving/formats.md#configured-component-types)) |
-| Export key | The entity's alternate keys | The unique name attribute | Identity, folder names and references across environments ([T04](component-types.md#how-dataverse-does-it), CC03, CC04) |
+| Export key | The entity's alternate keys | None: the author defines it | Identity, folder names and references across environments ([T04](component-types.md#how-dataverse-does-it), CC03, CC04) |
 | Exported | `isexportdisabled` | Exported | An attribute left out of every export keeps its value in each environment (F06) |
 | Exported as a file | `isexportedasfile`, `fileextension`, `encodingformat` | In the record | A multiline text attribute in a file of its own (F06, [F27](../loading-and-saving/formats.md#how-dataverse-does-it)) |
 | Not layered | A flag in the attribute's metadata | Layered | Every solution layer shares one value ([T11](component-types.md#how-dataverse-does-it)) |
@@ -108,7 +108,8 @@ The lifecycle messages are private, so plug-in registration tools don't offer th
   the entity has no export key
 - <a id="cct-3"></a>CCT-3 DO resolve a lookup from one such component instance to another by the export key values of
   the one it points at ([F07](../loading-and-saving/formats.md#how-dataverse-does-it))
-- <a id="cct-4"></a>CCT-4 DO keep the export key that the entity got when it was made solution-aware, a unique name
+- <a id="cct-4"></a>CCT-4 DO define the export key on a unique name attribute before the first release. Dataverse makes
+  its attributes required and not valid for update for good (CC03)
 - <a id="cct-5"></a>CCT-5 DO start each export key value with the prefix of the publisher of its solution (CC04)
 - <a id="cct-6"></a>CCT-6 DO keep the file format XML and the file scope Individual. One file for each
   component instance gives a diff for each, and the XML shape is the one recorded
@@ -140,7 +141,7 @@ The lifecycle messages are private, so plug-in registration tools don't offer th
 |---|---|---|
 | CC01 | Dataverse creates a `solutioncomponentdefinition` record for an entity made solution-aware, and the Web API returns it. It holds the component type's `name`, its component type code (`objecttypecode`), its primary entity, and the path `<entity set>/<logical name>` of its XML elements in `customizations.xml`. It marks the component type as not merged | Observed: [Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/) for the Web API, `name` and `objecttypecode`; the rest is observed |
 | CC02 | A solution carries a configured component type as its entity, with `IsSolutionAware` 1 and its export key marked `IsExportKey` 1 in `Entity.xml`, and as its `solutioncomponentconfiguration` records. Those records are component instances themselves, in `Assets/solutioncomponentconfigurations.xml`. The solution holds no `solutioncomponentdefinition` record; the environment creates one when the import creates the entity | Observed: fixture `tests/TALXIS.Platform.Metadata.Tests/TestData/SolutionAwareDataWorkspace` for the files; the rest is observed |
-| CC03 | An export key has at most two attributes. Dataverse refuses an export key value that ends in a dot. Whether Dataverse makes the attributes of an export key `SystemRequired` and not valid for update is open: the default unique name attribute of the fixture is `required` and valid for update | Observed for the first two sentences. Open for the third, against the fixture `tests/TALXIS.Platform.Metadata.Tests/TestData/SolutionAwareDataWorkspace` |
+| CC03 | An export key has at most two attributes of its own. Defining the first alternate key of a solution-aware entity, an export key or not, makes Dataverse add `componentstate` and `overwritetime` to that alternate key, and make its attributes `SystemRequired` and not valid for update. Deleting the alternate key doesn't undo that. An attribute of such an alternate key must be valid for create, so it can't name `componentstate` itself. Dataverse refuses an export key value that ends in a dot | Observed; the alternate keys and required levels: recording of 9.2.26112, 2026-12 |
 | CC04 | `allowexportkeywithoutprefix` of a `solutioncomponentconfiguration` allows export key values without a publisher's prefix. Without it, a value starts with the prefix of the publisher of its solution | Documentation for the attribute: [solutioncomponentconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentconfiguration#allowexportkeywithoutprefix); the prefix is assumed from the fixture's value |
 | CC05 | Besides `primaryentitydependencytype` and `secondaryentitydependencytype` ([D23](../layering/dependencies.md#how-dataverse-does-it)), a `solutioncomponentrelationshipconfiguration` has `addrelatedcomponents` (default yes), `cascaderemovecomponents`, `forceaddingmanagedrelatedcomponents`, `respectparentrootcomponentbehavior` and `nomissingdependencyforapimanagedsolution` (default no). The last leaves a relationship to a component instance of an API-managed solution out of the missing dependencies | Documentation: [solutioncomponentrelationshipconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentrelationshipconfiguration#writable-columns-attributes); what the other four do is assumed |
 | CC06 | The three lifecycle messages of [T10](component-types.md#how-dataverse-does-it), `ImportComponent`, `ExportComponent` and `UninstallComponent`, are private (`isprivate` of `sdkmessage`), so plug-in registration tools don't list them. No supported way lets a third party register a plug-in on them in Dataverse online | Documentation for `isprivate`: [sdkmessage](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/sdkmessage#writable-columns-attributes). Observed that they exist and are private: recording of 9.2.26112, 2026-12. Assumed for Dataverse online |
