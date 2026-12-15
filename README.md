@@ -1,12 +1,12 @@
 # TALXIS Platform Metadata
 
-The Dataverse solution framework as a library, on your own machine.
+The kernel of the TALXIS platform: Dataverse's [solution framework](docs/platform/glossary.md#solutions-and-metadata) as
+a C# library, on your own machine.
 
 A Dataverse solution is a set of declarative facts: entities, attributes, forms, views, app modules, security roles,
-plug-in steps. This library reads those facts from the source files in source control, checks them and writes them
-back. It needs no environment, no sign-in and no network. It is the kernel shared by the
-[TALXIS CLI](https://github.com/TALXIS/cli), the [build SDK](https://github.com/TALXIS/sdk) and the
-[templates](https://github.com/TALXIS/templates).
+plug-in steps. The kernel reads the solutions of a [workload](docs/platform/glossary.md#workloads-and-apps) from their
+source files, resolves their [solution layers](docs/platform/glossary.md#layers), checks them and writes them back. It
+needs no environment, no sign-in and no network. The TALXIS command line, the build SDK and the backend use it.
 
 ## Try it
 
@@ -14,13 +14,14 @@ Check a solution from the command line:
 
 ```bash
 dotnet tool install --global TALXIS.CLI
-txc workspace validate src/Solutions.Sales
+txc workspace validate src/Solutions.SupportDesk
 ```
 
-## Contributing
+## Documents
 
-Read [docs/design/README.md](docs/design/README.md) and [docs/code-rules.md](docs/code-rules.md) first, then
-[CONTRIBUTING.md](CONTRIBUTING.md).
+- [Design](docs/design/README.md): where the kernel is going, topic by topic, with the rules a review checks.
+- [Platform overview](docs/platform/overview.md): the TALXIS repositories and how they work together.
+- [Contributing](CONTRIBUTING.md): how to build, test and propose a change.
 
 ## License
 

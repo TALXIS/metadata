@@ -1,34 +1,21 @@
 # Contributing
 
-Read [docs/design/README.md](docs/design/README.md) first. It says what this repository is for and how reviewers judge a
-change. [docs/roadmap.md](docs/roadmap.md) gives the order of milestones. The design documents, which
-[AGENTS.md](AGENTS.md) lists, describe the intended design. Where the code stands is in [docs/gaps.md](docs/gaps.md),
-and a pull request that changes where the code stands changes the matching row there. Who works on what belongs in
-issues and pull requests.
+The rules every TALXIS repository shares are in [Contributing across repositories](docs/platform/contributing.md). This
+page adds how to build and test the kernel.
 
-## Development Setup
+Read [docs/design/README.md](docs/design/README.md) first: the design documents are the target the code converges on.
+[docs/code-rules.md](docs/code-rules.md) holds the code rules and their checks. What the code still lacks is in
+[docs/gaps.md](docs/gaps.md), and the order of work is in [docs/roadmap.md](docs/roadmap.md).
 
-### Prerequisites
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (for building and running tests)
-- Git
-
-### Build
-```sh
-dotnet build
-```
-
-### Test
-```sh
-dotnet test
-```
-
-<!-- K037 -->
 ## Build and test
 
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Git.
+
 ```sh
 dotnet build
 dotnet test
 ```
 
-Requires the .NET 10 SDK. Continuous integration runs both commands on every pull request. The build also holds
-C# type names and the documents to `docs/platform/glossary.md` (TXA001 to TXA003).
+Continuous integration runs both commands on every pull request. Every check runs in them, offline
+([CR-1](docs/code-rules.md#cr-1)). The build also holds C# type names and the documents to the
+[glossary](docs/platform/glossary.md) (TXA001 to TXA003).
