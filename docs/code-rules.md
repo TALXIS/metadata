@@ -37,7 +37,7 @@ The rules below live in their topics or in [Contributing](platform/contributing.
 | [NP-1](design/structure/nupkgs.md#np-1): a nupkg depends only on lower tiers | Project references; a build check on the reference graph |
 | [NP-2](design/structure/nupkgs.md#np-2): no dependency of the core package flows on to its consumers | A build check on the core package's dependencies |
 | [NP-3](design/structure/nupkgs.md#np-3): the core package uses `System.*` only, without XML, files, network, console, process environment, clock or random source | Banned symbols for the core package |
-| [NP-5](design/structure/nupkgs.md#np-5), [CT-2](design/metadata/component-types.md#ct-2): Dataverse facts and component type codes only in the Dataverse runtime profile | An analyzer |
+| [NP-5](design/structure/nupkgs.md#np-5), [CT-2](design/metadata/component-types.md#ct-2): Dataverse facts only in the Dataverse runtime profile, and component type codes also in the format packages of Dataverse solutions | An analyzer |
 | [NP-6](design/structure/nupkgs.md#np-6): paths, file names and folder layouts only in the format package that owns them | Banned symbols outside format packages; an analyzer for path parameters in public APIs |
 | [NP-7](design/structure/nupkgs.md#np-7): no reference to MSBuild, HTTP, a transport or a particular front end | The reference graph check; banned namespaces |
 | [PR-12](design/principles.md#pr-12): no dependency of the kernel on a library for a neighboring concern | The reference graph check |
@@ -69,8 +69,8 @@ Duplication is the main defect in this repository's code: an agent that can't fi
 
 ## Classes and folders
 
-- <a id="cr-6"></a>CR-6 DO give a class one job for one component type: it reads, writes or checks. Limits on the
-  size, complexity and coupling of a C# type and a method check it
+- <a id="cr-6"></a>CR-6 DO give a class one job for one component type: it reads, writes or checks. Limits on the size,
+  complexity and coupling of a C# type and a method check it
 - <a id="cr-7"></a>CR-7 DO keep interfaces small: what only some component types have, such as merging or
   component elements, is an interface of its own
 - <a id="cr-8"></a>CR-8 DO define in the core package the C# types that formats, metadata sources and runtime profiles
@@ -96,7 +96,10 @@ Duplication is the main defect in this repository's code: an agent that can't fi
 - <a id="cr-18"></a>CR-18 DO make a C# type sealed and read-only unless it holds options. Unsealing it or adding a
   setter later is compatible, while the reverse breaks consumers
 - <a id="cr-19"></a>CR-19 DO NOT remove or renumber a value of an enum; only add values
-- <a id="cr-20"></a>CR-20 DO NOT let a production assembly see the internals of another. What one nupkg needs from
+- <a id="cr-20"></a>CR-20 DO define in the core package the C# types that formats, metadata sources and runtime profiles
+  implement, and pass their implementations in; never create or look one up. The reference graph check keeps the
+  core package from depending on any of them
+- <a id="cr-21"></a>CR-21 DO NOT let a production assembly see the internals of another. What one nupkg needs from
   another is public API, the same that an extension gets. A test over `InternalsVisibleTo` checks it
 
 ## Related

@@ -5,8 +5,8 @@ first.
 
 ## Required reading
 
-Read the [design documents](docs/design/README.md) first: their index lists what to read next. Use the terms of the
-[glossary](docs/platform/glossary.md).
+Read the [design documents](docs/design/README.md), the [code rules](docs/code-rules.md) and
+[contributing](docs/platform/contributing.md) first. Use the terms of the [glossary](docs/platform/glossary.md).
 
 ## Checks
 

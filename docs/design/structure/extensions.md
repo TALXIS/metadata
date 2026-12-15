@@ -27,9 +27,9 @@ No file of the kernel changed.
 | A [metadata source](../../platform/glossary.md#solutions-and-metadata) | Metadata loaded from another kind of store |
 | A [runtime profile](../../platform/glossary.md#solutions-and-metadata) | The facts of a runtime other than Dataverse, such as its component type codes and base language |
 
-A solution defines a configured component type, and the kernel reads it without code
-([CT-13](../metadata/component-types.md#ct-13)). An extension can add validation rules for it. Its diagnostics carry a
-diagnostic code prefix of the extension ([CN-19](../../platform/contributing.md#cn-19)).
+An extension adds no component type. A solution defines a configured component type, and the kernel reads it without
+code ([CT-13](../metadata/component-types.md#ct-13)). An extension can add validation rules for it. Its diagnostics
+carry a diagnostic code prefix of the extension ([CN-19](../../platform/contributing.md#cn-19)).
 
 ### How an extension is found
 

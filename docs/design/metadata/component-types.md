@@ -112,8 +112,9 @@ differ.
 - <a id="ct-16"></a>CT-16 DO merge the solution layers of a component instance by the layer merge behavior its
   component type definition names ([MG-1](../layering/merging.md#mg-1))
 - <a id="ct-17"></a>CT-17 DO hold a [composite definition](../../platform/glossary.md#user-interface) that only
-  deployments change as a component instance of a configured component type, which the frontend ships. Hold one that
-  users or administrators change at runtime as records ([CT-12](#ct-12))
+  deployments change as a component instance of a configured component type, which the frontend ships, and check the
+  entities, attributes and views it names. Hold one that users or administrators change at runtime as records
+  ([CT-12](#ct-12))
 
 ## How Dataverse does it
 

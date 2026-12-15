@@ -74,6 +74,8 @@ the identity of the component instance, and the kernel resolves the reference ag
 - <a id="dp-7"></a>DP-7 DO include references from outside a solution in impact analysis and in renames
 - <a id="dp-8"></a>DP-8 DO NOT make the kernel read the format of a document outside a solution. Each format would add a
   parser to the kernel
+- <a id="dp-9"></a>DP-9 DO report a reference that resolves to nothing as an error, and one that the loaded metadata
+  can't decide as incomplete coverage ([workspace](../loading-and-saving/workspace.md))
 
 ## How Dataverse does it
 
@@ -106,8 +108,6 @@ the identity of the component instance, and the kernel resolves the reference ag
 
 - A solution that adds a form to the system entity account, with a lookup to another vendor's entity, validates with
   every reference resolved. The dependency graph has an edge for each reference
-- A reference that the loaded metadata can't decide is reported as incomplete coverage
-  ([workspace](../loading-and-saving/workspace.md)), not as an error
 
 ## Related
 

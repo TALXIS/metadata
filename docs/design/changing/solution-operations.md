@@ -84,7 +84,7 @@ component instances that changed, as Dataverse does for managed solutions (O15).
 | O14 | An import runs in one transaction. A failure leaves nothing behind | Observed: [making solution imports fast](https://blog.networg.com/making-solution-imports-fast/) |
 | O15 | An update or an upgrade of a managed solution compares the incoming solution with the copy of the previous solution version that the environment keeps. It processes only the component instances that are new or changed; an upgrade still deletes what the new solution version lacks. A first install, the import of a holding solution and every unmanaged import skip the comparison. Overwrite Customizations turns it off, as do texts in a language that the environment has and the previous import lacked, and a kept copy that is missing or of another solution version. Configured component types are always compared; Dataverse enables the comparison of built-in component types one by one | Observed: [making solution imports fast](https://blog.networg.com/making-solution-imports-fast/) |
 | O17 | The unique names of solutions match without regard to case | Assumed |
-| O19 | A solution that has patches can't be updated directly, and an update is refused while a holding solution of the solution exists | Observed |
+| O19 | A solution that has patches can't be updated directly. While a holding solution of the solution exists, a new update, upgrade or patch is refused | Documentation for the holding solution: [upgrade fails due to a pending upgrade](https://learn.microsoft.com/troubleshoot/power-platform/dataverse/working-with-solutions/upgrade-fails-pending-upgrade); observed for patches |
 
 ## Acceptance
 

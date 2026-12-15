@@ -58,7 +58,11 @@ serves the files.
   reads
 - <a id="ms-7"></a>MS-7 DO NOT put [user layers](../layering/user-layers.md) in a metadata snapshot. A published file
   would show one user's changes to everybody
-- <a id="ms-8"></a>MS-8 DO NOT treat a metadata snapshot as a source of truth, or change one in place. It is rebuilt
+- <a id="ms-8"></a>MS-8 DO keep the files of a metadata version immutable, and change only the file that names the
+  metadata version an environment runs. A CDN and a browser then cache the rest forever
+- <a id="ms-9"></a>MS-9 DO NOT let a host serve a metadata snapshot to a caller who may not read that environment's
+  metadata. Entity names, attributes and forms describe a customer's business
+- <a id="ms-10"></a>MS-10 DO NOT treat a metadata snapshot as a source of truth, or change one in place. It is rebuilt
   from its metadata sources, so a change made only in it is lost
 
 ## Acceptance

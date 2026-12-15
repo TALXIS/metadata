@@ -4,7 +4,8 @@ The kernel is the C# library in this repository that implements Dataverse's
 [solution framework](../platform/glossary.md#solutions-and-metadata) without an environment. The solution framework is
 what Dataverse defines about solutions: what they hold, how their [solution layers](../platform/glossary.md#layers)
 stack and what depends on what. Dataverse's behavior is its specification
-([principles](principles.md#dataverses-behavior-is-the-specification)).
+([principles](principles.md#dataverses-behavior-is-the-specification)). A component instance, such as the attribute
+`sd_priority`, is a few declarative facts, and tools check them without running anything.
 
 The kernel reads the solutions of a [workload](../platform/glossary.md#workloads-and-apps), resolves their
 solution layers, checks them and works out what a change would do. It runs on one machine and offline, within the
