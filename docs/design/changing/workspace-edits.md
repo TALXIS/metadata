@@ -61,7 +61,7 @@ environment it depends the same way on whether the component instance is managed
 ## Acceptance
 
 - A workspace edit that the language server offers changes the workspace and returns text edits that touch only the
-  files it must
+  files and lines it must
 - In one process, workspace edits create a solution with an entity, its attributes, a relationship, a form and a view.
   Further workspace edits add a security role, a plug-in step and an app module with a sitemap entry
 - After the workspace edits of the example, the customer's workspace shows the effective main form of tickets that an

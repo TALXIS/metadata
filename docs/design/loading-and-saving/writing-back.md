@@ -8,8 +8,8 @@ hides it in noise.
 ## Example
 
 In the [support desk](../purpose.md#example), a workspace edit adds the attribute `sd_priority` to the entity
-`sd_ticket`. The writer changes one file, `Entities/sd_ticket/Entity.xml`, and in it only the XML element of the new
-attribute. Every other file keeps its bytes. Had the write failed halfway, no file would have changed.
+`sd_ticket`. The writer changes one file, `Entities/sd_ticket/Entity.xml`, and in it only the lines of the new
+attribute's XML element. Every other file keeps its bytes. Had the write failed halfway, no file would have changed.
 
 ## How it works
 
@@ -27,8 +27,8 @@ one fails.
 
 ## Rules
 
-- <a id="wb-1"></a>WB-1 DO write only the component instances that changed, and touch only the files they require.
-  Rewriting other files adds noise to the diff
+- <a id="wb-1"></a>WB-1 DO write only the component instances that changed, and in each file only the lines that change.
+  A hot reload rebuilds and redraws from what changed, and a diff then shows only the change
 - <a id="wb-2"></a>WB-2 DO write the files of one workspace edit through a transactional file set. A failure halfway
   would leave a solution that does not load
 - <a id="wb-3"></a>WB-3 DO refuse a write when a file changed in its file set since the kernel read it. The write would
