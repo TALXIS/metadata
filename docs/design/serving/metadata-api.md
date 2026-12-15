@@ -1,44 +1,101 @@
 # Metadata API
 
-How the kernel answers Dataverse's metadata requests from source files, a live environment or both, on a server or in a
-browser.
-
-<!-- K362 -->
-### Metadata API
-
-The metadata API package answers requests in the shapes of Dataverse's Web API from the effective metadata. It maps a
-request to a response; a local process, a web service or a web worker in a browser supplies the transport.
+The [metadata API](../../platform/glossary.md#behind-the-apis) is the set of requests about entities, attributes,
+relationships and option sets, such as `EntityDefinitions` in Dataverse's Web API. The kernel answers them in an
+[API package](../../platform/glossary.md#behind-the-apis) of its own. A program written for Dataverse then reads
+metadata from source files, from a live environment or from both, on a server or in a browser.
 
 ## Example
 
+A team builds a support desk. The frontend asks for the options of `sd_priority` as it would ask Dataverse:
+
+```
+GET EntityDefinitions(LogicalName='sd_ticket')/Attributes/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&$expand=OptionSet
+```
+
+The metadata API package answers from the source files of the workspace, in Dataverse's shape. Nothing was imported.
+When a developer changes the label of an option in a source file, the next answer shows the new label.
+
 ## How it works
 
-<!-- K321 -->
-| Property | Meaning |
-|---|---|
-| Complete for the metadata API | Values that Dataverse derives are filled in, such as a lookup's targets from its relationships |
+### What it answers
 
-<!-- K363 -->
+The metadata API package answers from the [effective metadata](../../platform/glossary.md#solutions-and-metadata). Every
+answer carries the metadata version stamp of the metadata version it comes from.
+
 | Area | Content |
 |---|---|
-| Metadata | `EntityDefinitions` with attributes, alternate keys and relationships, `RelationshipDefinitions`, `GlobalOptionSetDefinitions`, with Dataverse's property names, derived metadata classes such as the subclasses of `AttributeMetadata`, and query options |
-| Component instance records | The records of the entities whose records are component instances, such as `systemform`, `savedquery`, `appmodule`, `sitemap`, `webresource`, with the attributes that calling programs read. The data API serves them, projected from the effective metadata |
-| Metadata versions | A metadata version stamp on every answer, and "what changed since" |
+| Metadata entity sets | `EntityDefinitions` with attributes, alternate keys and relationships, `RelationshipDefinitions` and `GlobalOptionSetDefinitions`. Dataverse's property names, the derived metadata classes such as the subclasses of `AttributeMetadata`, and the query options Dataverse accepts on them |
+| Metadata changes | `RetrieveMetadataChanges`: a query as an `EntityQueryExpression`, and what changed since a metadata version stamp ([metadata versions](../layering/metadata-versions.md)) |
+| Component instance records | Records of the entities whose records are component instances, such as `systemform`, `savedquery`, `appmodule`, `sitemap` and `webresource`, with the attributes callers read. The metadata API package projects them, and the data API serves them |
+
+### Complete answers
+
+Dataverse fills in values that nobody sets directly, such as the target entities of a lookup attribute from its
+relationships (A06). The metadata API package fills them in the same way, so a caller never derives them itself.
+
+### Queries
+
+The metadata API package evaluates each query over the effective metadata: OData query options on the metadata
+entity sets, and an `EntityQueryExpression`. The [query library](../libraries/query.md) parses the query, and the
+metadata API package evaluates it. The evaluator can't live in the backend, because the metadata API package also runs
+in a browser without a backend.
+
+### Where it runs
+
+The metadata API package maps a request to an answer and holds no transport. A
+[process host](../../platform/glossary.md#user-interface) supplies one:
+
+| Process host | Transport | Used by |
+|---|---|---|
+| A local environment of the backend | Dataverse's Web API, received by a protocol binding | The frontend, tools and tests |
+| A web worker in a browser | Calls from the frontend's metadata provider | The frontend, for example to apply user layers on Dataverse |
 
 ## Rules
 
+- <a id="ma-1"></a>MA-1 DO answer in the shapes of Dataverse's Web API: its entity set names, property names, derived
+  metadata classes and query options. A program written for Dataverse, such as the frontend's metadata provider, then
+  works unchanged
+- <a id="ma-2"></a>MA-2 DO fill in the values Dataverse derives, such as `Targets` of a lookup attribute from its
+  relationships. A caller that derives them itself gets them wrong in its own way
+- <a id="ma-3"></a>MA-3 DO evaluate metadata queries, both OData query options and `EntityQueryExpression`, in the
+  metadata API package. In a browser there is no backend to evaluate them
+- <a id="ma-4"></a>MA-4 DO put on every answer the metadata version stamp of the metadata version it comes from. A
+  caller that caches metadata needs the stamp to ask what changed since
+- <a id="ma-5"></a>MA-5 DO project component instances into records of their entities, with the attributes Dataverse's
+  UI reads, such as `layoutjson` of a view (A07). A front end then reads forms and views as it reads them from
+  Dataverse, and parses no solution file
+
 ## How Dataverse does it
+
+Evidence is documentation (Microsoft Learn), observed (a recording from an environment) or assumed (not yet shown; a
+recording must confirm it before much code depends on it).
+
+| Id | Behavior | Evidence |
+|---|---|---|
+| A01 | The Web API serves metadata as the entity sets `EntityDefinitions`, `RelationshipDefinitions` and `GlobalOptionSetDefinitions`. Attributes are reached only through their entity | Documentation: [use the Web API with metadata](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/use-web-api-metadata) |
+| A02 | A metadata query takes `$select` on any property and `$filter` on primitive and enumeration properties. It is never paged: the first answer holds every match | Documentation: [query metadata with the Web API](https://learn.microsoft.com/power-apps/developer/data-platform/webapi/query-metadata-web-api) |
+| A03 | The properties of a derived attribute type, such as the options of an option set attribute, need a cast to that attribute type. One query casts `Attributes` to one attribute type only | Documentation: [query the schema](https://learn.microsoft.com/power-apps/developer/data-platform/query-schema-definitions#evaluate-other-options-to-retrieve-schema-definitions) |
+| A04 | `RetrieveMetadataChanges` takes its query as an `EntityQueryExpression`, an object form of the same query | Documentation: [query the schema](https://learn.microsoft.com/power-apps/developer/data-platform/query-schema-definitions#basic-retrievemetadatachanges-example) |
+| A05 | Forms, views, app modules, sitemaps and web resources are records of `systemform`, `savedquery`, `appmodule`, `sitemap` and `webresource`, read through the data API | Documentation: [systemform](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/systemform) and its neighbors in the entity reference |
+| A06 | A lookup attribute is created only with a one-to-many relationship, and its `Targets` lists the entities its relationships point to | Assumed. Learn documents only the creation: [CreateAttributeRequest](https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.messages.createattributerequest) |
+| A07 | Form and view records hold their layout twice: `formxml` and `formjson` of a form, `layoutxml` and `layoutjson` of a view. Dataverse derives the JSON from the XML, and its UI reads the JSON | Assumed. Learn lists the attributes: [systemform](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/systemform), [savedquery](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/savedquery) |
 
 ## Acceptance
 
-<!-- K638 -->
-4. a local process answers the metadata API and the data API from the workspace and a front end renders the
-   app module from them, with no front end parsing solution files itself
-
-<!-- K639 -->
-5. a changed attribute label in a source file shows through the metadata API within the budget, without a restart
-
-<!-- K652 -->
-- a program written against Dataverse's metadata refresh (`RetrieveMetadataChanges`) works against the kernel unchanged
+- A local environment answers the metadata API and the data API from the support desk's workspace. The frontend renders
+  the app module "Support desk" from them, and no front end parses a solution file
+- A changed label of `sd_priority` in a source file shows in the next answer within the budget of
+  [performance](../structure/performance.md), without a restart
+- A program written against `RetrieveMetadataChanges` works against the kernel unchanged
+- In a browser with no backend, the frontend's metadata provider gets the answer to the query in the example
+- A lookup attribute whose source files leave out its target entities is answered with `Targets` filled in
 
 ## Related
+
+- [Metadata versions](../layering/metadata-versions.md): metadata version stamps and the change feed
+- [Query library](../libraries/query.md): how a query is parsed
+- [Performance and portability](../structure/performance.md): the browser build and its budgets
+- [Workload contract](workload-contract.md): what a caller may do, beyond the metadata
+- [Data providers](https://github.com/TALXIS/base-controls/blob/master/docs/design/data/data-providers.md) in the
+  frontend: the metadata provider that calls this API package

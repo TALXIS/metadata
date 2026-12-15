@@ -126,9 +126,10 @@ differ.
 - <a id="ct-15"></a>CT-15 DO merge the solution layers of a component instance as its component type definition says.
   Dataverse merges app modules, forms and sitemaps and lets the top solution layer win for every other component type
   (T07), and the kernel must match it
-- <a id="ct-16"></a>CT-16 DO treat a [composite definition](../../platform/glossary.md#user-interface), such as the
-  composite definition of a map control, as a component instance of a configured component type that its front end ships
-  in a solution. The kernel then checks and merges it like a form, and needs no change for a new kind of control
+- <a id="ct-16"></a>CT-16 DO treat a [composite definition](../../platform/glossary.md#user-interface) that only
+  developers' deployments change as a component instance of a configured component type that the frontend ships in a
+  solution, and one that users or administrators change at runtime as a record (CT-11). The kernel then checks and
+  merges the first like a form, and needs no change for a new kind of control
 
 ## How Dataverse does it
 
