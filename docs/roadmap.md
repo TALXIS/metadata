@@ -80,7 +80,7 @@ This milestone and milestones of two other repositories need each other:
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Purpose](design/purpose.md) | The agent of the example, offline |
+| [Purpose](design/purpose.md) | The coding agent of the example, offline |
 | [Workspace edits](design/changing/workspace-edits.md) | Entities, attributes, forms, views, app modules, sitemaps, security roles and plug-in steps |
 | [Command line and build](design/serving/command-line-and-build.md) | All |
 | [Code generation](design/serving/code-generation.md) | All |

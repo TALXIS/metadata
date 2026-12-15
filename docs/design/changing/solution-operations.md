@@ -13,7 +13,7 @@ environment. Its next solution version, 1.1.0.0, no longer contains the view "Ol
 | Operation with 1.1.0.0 | The view "Old tickets" afterwards |
 |---|---|
 | Update | Stays |
-| Upgrade | Deleted, unless something else depends on it |
+| Upgrade | Deleted. If something else needs it, the upgrade fails (O20) |
 | Stage for upgrade | Stays until the upgrade is applied, then deleted |
 
 A patch SupportDesk 1.0.1.0 can add the attribute `sd_priority` to tickets, but can't delete the view.
@@ -26,12 +26,12 @@ A patch SupportDesk 1.0.1.0 can add the attribute `sd_priority` to tickets, but 
 |---|---|---|
 | Install | Adds a managed layer for every component instance of the solution, where the [order of solution layers](../layering/solution-layers.md) puts it | [L18](../layering/solution-layers.md#how-dataverse-does-it) |
 | Update | Replaces the solution layers of the solution in place with those of the new solution version. Component instances that the new solution version lacks stay | O02 |
-| Upgrade | As update, then deletes the component instances that the new solution version lacks, and rolls up the patches | O03 |
+| Upgrade | As update, then deletes the component instances that the new solution version lacks, and rolls up the patches | O03, O20 |
 | Stage for upgrade | Holds the new solution version beside the old one, as a [holding solution](../../platform/glossary.md#solutions-and-metadata), until the upgrade is applied | O04 |
 | Patch | Adds or changes component instances of its parent solution. Deletes none | O06 |
 | Uninstall | Removes the solution layers of the solution. A component instance left with no solution layer is deleted; the rest resolve again from what remains. Where a managed layer of the same publisher lies above, the component instance stays | L11, [L07](../layering/solution-layers.md#how-dataverse-does-it) |
-| Remove the unmanaged layer | Drops the unmanaged layer of one component instance, so the managed layers show through | O09 |
-| Publish | Makes the unmanaged changes to publishable component instances take effect | O10, L13 |
+| Remove the unmanaged layer | Drops the unmanaged layer of one component instance, so the managed layers show through | O09, [S13](../serving/solution-messages.md#how-dataverse-does-it) |
+| Publish | Makes the unmanaged changes to publishable component instances take effect | O10, O21, L13 |
 | Export | Changes nothing. Writes the solution as a solution zip, managed or unmanaged, with its missing dependencies. A component instance with a managed layer beneath is written as [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) says, a form as a difference | [D03](../layering/dependencies.md#how-dataverse-does-it), [R12](../layering/merging.md#how-dataverse-does-it) |
 
 Upgrade and patch need the difference between two solution versions of one solution. Uninstall needs the
@@ -48,8 +48,8 @@ component instances that changed, as Dataverse does for managed solutions (O15).
 
 ## Rules
 
-- <a id="so-1"></a>SO-1 DO refuse, with a diagnostic, an operation that the kernel can't reproduce faithfully, and never
-  approximate it
+- <a id="so-1"></a>SO-1 DO refuse, with a diagnostic, an operation that the kernel can't reproduce faithfully
+  ([CN-19](../../platform/contributing.md#cn-19))
 - <a id="so-2"></a>SO-2 DO refuse an operation where Dataverse refuses it, as rows
   [D04 and D06](../layering/dependencies.md#how-dataverse-does-it),
   [S07 to S09](../serving/solution-messages.md#how-dataverse-does-it), O19 and
@@ -82,9 +82,11 @@ component instances that changed, as Dataverse does for managed solutions (O15).
 | O12 | A root component is included with all its subcomponents, with selected subcomponents only, or as a shell. Adding an existing entity to a solution preselects the parts with unmanaged changes | Documentation: [solutioncomponent](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponent), [segmented solutions](https://learn.microsoft.com/power-platform/alm/segmented-solutions-alm) |
 | O13 | An import processes the component instances present in the solution, subcomponents included, and leaves the others as they are. An entity included as a shell imports only the parts it includes | Observed |
 | O14 | An import runs in one transaction. A failure leaves nothing behind | Observed: [making solution imports fast](https://blog.networg.com/making-solution-imports-fast/) |
-| O15 | An update or an upgrade of a managed solution compares the incoming solution with the copy of the previous solution version that the environment keeps. It processes only the component instances that are new or changed; an upgrade still deletes what the new solution version lacks. A first install, the import of a holding solution and every unmanaged import skip the comparison. Overwrite Customizations turns it off, as do texts in a language that the environment has and the previous import lacked, and a kept copy that is missing or of another solution version. Configured component types are always compared; Dataverse enables the comparison of built-in component types one by one | Observed: [making solution imports fast](https://blog.networg.com/making-solution-imports-fast/) |
+| O15 | An update or an upgrade of a managed solution compares the incoming solution with the copy of the previous solution version that the environment keeps. It processes only the component instances that are new or changed; an upgrade still deletes what the new solution version lacks. A first install, the import of a holding solution and every unmanaged import skip the comparison. Overwrite Customizations turns it off, as do texts in a language that the environment has and the previous import lacked, and a kept copy that is missing or of another solution version. Configured component types are always compared; Dataverse enables the comparison of built-in component types one by one. Where the comparison meets an error, the import processes every component instance instead, so the comparison never fails an import | Observed: [making solution imports fast](https://blog.networg.com/making-solution-imports-fast/) |
 | O17 | The unique names of solutions match without regard to case | Assumed |
 | O19 | A solution that has patches can't be updated directly. While a holding solution of the solution exists, a new update, upgrade or patch is refused | Documentation for the holding solution: [upgrade fails due to a pending upgrade](https://learn.microsoft.com/troubleshoot/power-platform/dataverse/working-with-solutions/upgrade-fails-pending-upgrade); observed for patches |
+| O20 | Applying an upgrade fails when another component instance, such as a view or a copy of a form that the customer created, needs a component instance that the upgrade would delete | Documentation: [removing dependencies](https://learn.microsoft.com/power-platform/alm/removing-dependencies#actions-to-remove-a-managed-dependency) |
+| O21 | A configured component type is publishable where its entity says so. A managed import publishes its component instances without a publish message, and drops their unpublished changes. Publishing goes forward only, and publishing a parent publishes its parent-child children too | Observed |
 
 ## Acceptance
 

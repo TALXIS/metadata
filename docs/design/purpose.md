@@ -30,10 +30,10 @@ prefix `sd_`. Each topic names only the parts it needs.
 | View | "Active tickets" |
 | App module | "Support desk" |
 
-The team has run the support desk for years. A user reports that new tickets always get the priority "Low". An agent
-gets the repository and the report, in a container with no network:
+The team has run the support desk for years. A user reports that new tickets always get the priority "Low". A
+[coding agent](../platform/glossary.md#coding-agent) gets the repository and the report, in a container with no network:
 
-| The agent | The kernel gives it |
+| The coding agent | The kernel gives it |
 |---|---|
 | Finds the component instance | The attribute `sd_priority` and its default value, read from the source files |
 | Learns why it has that value | The solution that sets it, and the solution layers beneath |
@@ -58,8 +58,8 @@ them ([PR-12](principles.md#pr-12)).
 
 ## Acceptance
 
-- An agent in a container with no network gets the support desk's repository and the report of the example. It does each
-  step of the [example](#example) with the kernel alone
+- A coding agent in a container with no network gets the support desk's repository and the report of the example. It
+  does each step of the [example](#example) with the kernel alone
 
 ## Related
 

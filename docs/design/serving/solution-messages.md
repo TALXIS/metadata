@@ -27,6 +27,7 @@ Dataverse, and the metadata API lists `sd_ticket`. Deleting the `solution` recor
 | Read the result of an import as a formatted log | `RetrieveFormattedImportJobResults` |
 | Uninstall | Delete of the `solution` record, or `UninstallSolutionAsync` as a background job |
 | Add a component instance to an unmanaged solution, or remove it | `AddSolutionComponent`, `RemoveSolutionComponent` |
+| Remove the unmanaged layer of one component instance | `RemoveActiveCustomizations` (S13) |
 | Create a patch, or roll patches up into a new solution version | `CloneAsPatch`, `CloneAsSolution` |
 | Export an unmanaged solution as managed or unmanaged | `ExportSolution`, or `ExportSolutionAsync` with `DownloadSolutionExportData` |
 | Publish customizations | `PublishXml`, `PublishAllXml` |
@@ -54,8 +55,9 @@ A message is refused when its solution operation is refused, for the causes that
   component instance, the component instances of each solution, the solution history
 - <a id="sm-2"></a>SM-2 DO refuse with the error code Dataverse documents for the cause, such as `0x8004F042` for a
   patch that is already installed (S07, S11)
-- <a id="sm-3"></a>SM-3 DO process a PD package as its solution messages in its order, and skip, update or upgrade each
-  solution as Package Deployer decides (S06)
+- <a id="sm-3"></a>SM-3 DO describe deploying a PD package as its solution messages in order, each with
+  Package Deployer's decision: skip, update or upgrade (S06). The command line runs Package Deployer, and with it the
+  code of the PD package; the kernel runs neither
 - <a id="sm-4"></a>SM-4 DO write an exported solution through the solution zip format package. A second writer of
   solution zips in the API package would drift from the first
 
@@ -74,6 +76,7 @@ A message is refused when its solution operation is refused, for the causes that
 | S10 | `ImportSolutionAsync` returns an `AsyncOperationId` and an `ImportJobKey`. The `asyncoperation` record shows when the import ends and whether it failed, and `RetrieveFormattedImportJobResults` returns the log of the import job. `ExportSolutionAsync` works the same way, and `DownloadSolutionExportData` returns the solution zip. The caller may pass an import job id of its own | Documentation: [asynchronous import and export](https://learn.microsoft.com/power-platform/alm/solution-async). Observed for an import job id of the caller's own |
 | S11 | A refused solution operation fails with the error code Learn lists for its cause, beside those of S07 to S09: `0x8004801D` ImportMissingDependenciesError, `0x80048034` ImportDependencySolutionError, `0x8004801F` ImportMissingComponent, `0x8004801C` ImportWrongPublisherError, `0x8004F016` CannotOverwriteActiveComponent, `0x8004F01D` CannotUninstallWithDependencies, `0x8004F01F` CannotDeleteInUseComponent, `0x8004F020` CannotUninstallReferencedProtectedSolution, `0x8004F086` PendingUpgradeExists, `0x80048540` PatchMissingBase, `0x8004801E` ImportGenericError, `0x80048033` ImportSolutionError | Documentation: [web service error codes](https://learn.microsoft.com/power-apps/developer/data-platform/reference/web-service-error-codes) |
 | S12 | `ImportSolution` takes the solution zip, `OverwriteUnmanagedCustomizations`, `PublishWorkflows`, an `ImportJobId` and `HoldingSolution`. `ImportSolutionAsync` adds two. `ComponentParameters` override values of component instances in the solution, such as the connection of a connection reference. `SolutionParameters` can carry the `StageSolutionUploadId` of a staged solution | Documentation: [ImportSolutionRequest](https://learn.microsoft.com/dotnet/api/microsoft.crm.sdk.messages.importsolutionrequest), [solution import](https://learn.microsoft.com/power-platform/alm/solution-async#solution-import) |
+| S13 | `RemoveActiveCustomizations` takes the name of a component type, such as `Attribute`, and a component instance id, and removes the unmanaged layer of that component instance | Documentation: [a call of the Web API function](https://learn.microsoft.com/troubleshoot/dynamics-365/customer-service/service-level-agreements/service-anchor-installation-fails-after-ol-migration) |
 
 ## Acceptance
 

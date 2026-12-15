@@ -46,6 +46,7 @@ file.
 | R06 | [Labels](design/metadata/labels.md#how-dataverse-does-it) | Labels travel with their component instance |
 | R07 | [Labels](design/metadata/labels.md#how-dataverse-does-it) | None |
 | R08 | [Merging](design/layering/merging.md#how-dataverse-does-it), [MG-5](design/layering/merging.md#mg-5) | `AppModuleMerger` takes the list of component instances of the top solution layer, or of the lowest when the top has none, instead of adding the lists of every solution layer |
+| R02 | [Merging](design/layering/merging.md#how-dataverse-does-it), [MG-6](design/layering/merging.md#mg-6) | `RibbonMerger` merges the `RibbonDiffXml` of every solution layer into one tree with `TreeMergeEngine`, instead of resolving each part of the ribbon customization from its own solution layers |
 | M02 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | A single sibling of the same XML element name is matched without comparing identity keys. A target whose identity key value matches nothing falls back to its `name` XML attribute, its ordinal and its position: removing an unknown tab removes the only tab |
 | M04 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | Compared as text. A miss then falls on the first sibling |
 | M05 | [Form and sitemap differences](design/layering/form-and-sitemap-differences.md#how-dataverse-does-it) | Compared as text, with case. A single sibling of the same XML element name is matched before its identity key is looked at (M02) |
@@ -74,6 +75,8 @@ file.
 | G212 | [DPK-12](design/libraries/data-packages.md#dpk-12) | `CmtSchemaBuilder.ResolveImportOrder` puts each entity after the entities it looks up, but a caller's `manualOrder` wins over a lookup |
 | G213 | [FD-10](design/layering/form-and-sitemap-differences.md#fd-10), [FD-11](design/layering/form-and-sitemap-differences.md#fd-11) | None. A difference in the lowest solution layer is read as the whole form (M18), so a difference with nothing beneath goes unreported |
 | G214 | [SL-2](design/layering/solution-layers.md#sl-2), [SL-9](design/layering/solution-layers.md#sl-9), [L22](design/layering/solution-layers.md#how-dataverse-does-it) | `Workspace.RegisterSolutionSource` loads a solution project as a managed layer when `Solution.IsManaged`, which is true for every `Managed` value but 0, and as a copy of the unmanaged layer otherwise. No projection has a target solution. Nothing reads the `ImportConfig.xml` of a PD package; the caller passes the order (G201) |
+| G215 | [CT-17](design/metadata/component-types.md#ct-17): a composite definition held as a component instance is checked against its composite's JSON schema | None. `JsonValidator` checks JSON files only against schemas embedded in the kernel, such as `Flow.schema.json` |
+| G216 | [T17](design/metadata/component-types.md#how-dataverse-does-it): each child of a parent-child configured component type has solution layers of its own | Each XML file of a configured component type is loaded as a `GenericComponentMetadata` named by its root XML element, with its content as text (`LoadGenericComponentFile`). Nothing relates a child to its parent |
 
 ## 3. Feedback on edit
 
@@ -85,6 +88,7 @@ file.
 | G304 | [WE-1](design/changing/workspace-edits.md#we-1), [LS-3](design/serving/language-server.md#ls-3) | None |
 | G305 | [PF-1](design/structure/performance.md#pf-1), [PF-5](design/structure/performance.md#pf-5), [PF-6](design/structure/performance.md#pf-6): from a change to its diagnostics within the budget | Validation compiles the set of XML schemas on every call and opens each file several times |
 | G306 | [DG-1](design/checking/diagnostics.md#dg-1) in the [query library](design/libraries/query.md#reading) | A position marks only where an XML element or XML attribute starts |
+| G307 | A [change feed](design/layering/metadata-versions.md#the-change-feed) that the backend's data service and a program that caches metadata rely on ([MV-1](design/layering/metadata-versions.md#mv-1)) | None |
 
 ## 4. Offline loop
 
@@ -97,6 +101,7 @@ file.
 | G405 | [MA-5](design/serving/metadata-api.md#ma-5): the app module with its sitemap, forms, saved queries, control manifests and commands | None. `layoutjson` is not produced from `layoutxml`; that Dataverse's UI reads it is assumed ([A07](design/serving/metadata-api.md#how-dataverse-does-it)) |
 | G406 | [WE-3](design/changing/workspace-edits.md#we-3), [WE-5](design/changing/workspace-edits.md#we-5): a difference where a managed layer lies beneath, the whole source otherwise | No workspace edit for forms, sitemaps or app modules (G401). Nothing tells a component instance that the target solution creates from one with a managed layer beneath |
 | G407 | [WB-4](design/loading-and-saving/writing-back.md#wb-4), [WE-6](design/changing/workspace-edits.md#we-6) | No change carries a target solution. `XmlWorkspaceWriter.Write` writes a workspace of one solution without naming it, and `WriteSolution` takes a name only where several are loaded |
+| G408 | [MA-3](design/serving/metadata-api.md#ma-3): the browser build answers the metadata API | Core and `TALXIS.Platform.Metadata.Serialization.Xml` run in a browser. The reader takes only a path |
 
 ## 5. Solution lifecycle
 
@@ -129,14 +134,13 @@ file.
 | G502 | The difference between two solution versions of the same solution ([solution operations](design/changing/solution-operations.md#what-each-operation-does)) | None |
 | G503 | [SM-1](design/serving/solution-messages.md#sm-1), [SM-2](design/serving/solution-messages.md#sm-2), [SM-4](design/serving/solution-messages.md#sm-4): the full set of solution messages, and export | None |
 | G504 | [SM-3](design/serving/solution-messages.md#sm-3) | The data package of a deployment is read, checked and built ([data packages library](design/libraries/data-packages.md)). Nothing represents the sequence of messages |
+| G505 | Soft deletes ([L26 to L28](design/layering/solution-layers.md#how-dataverse-does-it)), soft dependencies ([D23](design/layering/dependencies.md#how-dataverse-does-it)) and the uninstall of a child's solution layers ([L24](design/layering/solution-layers.md#how-dataverse-does-it)) | None. `ComponentState` has `Delete`, and the mergers skip a deleted solution layer. Nothing reads `issoftdeleteenabled` or a `solutioncomponentrelationshipconfiguration` |
 
 ## 6. Metadata as a service
 
 | Id | Design | Code |
 |---|---|---|
-| G601 | A [change feed](design/layering/metadata-versions.md#the-change-feed) that the backend's data service and a program that caches metadata rely on ([MV-1](design/layering/metadata-versions.md#mv-1)) | None |
 | G602 | [Metadata snapshots](design/loading-and-saving/metadata-snapshots.md) for a fast start | None |
-| G603 | [MA-3](design/serving/metadata-api.md#ma-3): the browser build answers the metadata API | Core and `TALXIS.Platform.Metadata.Serialization.Xml` run in a browser. The reader takes only a path |
 | G604 | Metadata snapshots in static storage, read by the kernel in the browser, progressively or completely ([metadata snapshots](design/loading-and-saving/metadata-snapshots.md)) | None |
 
 ## 7. Workload contract
