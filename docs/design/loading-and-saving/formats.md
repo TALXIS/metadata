@@ -73,8 +73,8 @@ form is enough.
 | `Entities/sd_ticket/FormXml/main/{form id}_managed.xml` | The main form of tickets: whole in the solution that creates it, a difference in a solution above it |
 | `Other/Solution.xml` | `Managed` 2, so SolutionPackager packs a managed solution zip from the files (F31) |
 
-The build packs from these files a managed solution zip for test and production, or an unmanaged one (F30, F32). The
-choice is a parameter of the build.
+The build packs from these files a managed solution zip for test and production, or an unmanaged one from a staging copy
+([FM-14](#fm-14)). The choice is a parameter of the build (F30).
 
 ### Where SolutionPackager puts each component type
 
@@ -161,6 +161,8 @@ component instance (F27). The configuration records of a configured component ty
   Report a form that both files hold, and load it once (F29)
 - <a id="fm-13"></a>FM-13 DO take managed or unmanaged as a parameter of the pack, and never change a source file to
   switch between them (F30)
+- <a id="fm-14"></a>FM-14 DO pack an unmanaged solution zip from a staging copy of the source files, in which each
+  form's `_managed` file is also written under its plain file name. SolutionPackager leaves the form out otherwise (F32)
 
 ## How Dataverse does it
 
@@ -195,7 +197,7 @@ component instance (F27). The configuration records of a configured component ty
 | F29 | Source files from which managed solution zips are packed can hold a form only as its `_managed` file: whole where the form has no managed layer beneath, a difference otherwise. An extract of both kinds made while an unmanaged export still wrote such a form whole holds it twice: whole in the file without the suffix, the difference in the `_managed` file | Observed |
 | F30 | SolutionPackager turns no solution zip into one of the other kind; only an import into Dataverse and an export of the other kind can. It packs either kind from one folder: `/packagetype` chooses. A solution project chooses with `SolutionPackageType`, or else by its build configuration, Debug unmanaged and Release managed | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#managed-and-unmanaged-solutions), [solution projects](https://learn.microsoft.com/power-platform/alm/component-framework#package-and-deploy-a-code-component) |
 | F31 | `Managed` in `Other/Solution.xml` is 0 for an unmanaged solution and 1 for a managed one. SolutionPackager packs a managed solution zip from source files whose `Solution.xml` says 2. With 0 it complains | Observed |
-| F32 | Whether SolutionPackager packs an unmanaged solution zip from a form that the folder holds only as its `_managed` file. Learn documents only the fallback the other way (F19) | Open: a recording decides |
+| F32 | SolutionPackager packs an unmanaged solution zip from a folder that holds a form only as its `_managed` file without an error, and leaves the form out: the zip holds an empty `FormXml` XML element. With `Managed` 1 in `Other/Solution.xml`, the unmanaged pack fails with exit code 2 and no message | Observed: recording of 9.2.26112, 2026-12, SolutionPackager run through txc |
 
 ## Acceptance
 

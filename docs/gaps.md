@@ -30,7 +30,10 @@ file.
 | G204 | [SRC-2](design/loading-and-saving/metadata-sources.md#src-2), [SRC-6](design/loading-and-saving/metadata-sources.md#src-6) | None |
 | G205 | [EM-1](design/layering/effective-metadata.md#em-1), [WB-5](design/loading-and-saving/writing-back.md#wb-5) | No shared effective metadata. Validation combines the copies of an entity in the internal `WorkspaceEntityMetadataProvider`, the component instance lists keep the copy loaded last, and `SolutionLayerManager.Resolve` has no caller |
 | G206 | Read-only ([EM-4](design/layering/effective-metadata.md#em-4)), versioned ([MV-1](design/layering/metadata-versions.md#mv-1)), explained ([EM-5](design/layering/effective-metadata.md#em-5)) and covered ([WS-5](design/loading-and-saving/workspace.md#ws-5)) | None of the four |
-| G207 | [DP-1](design/layering/dependencies.md#dp-1); a validation rule reports each reference that resolves to nothing | The kernel extracts no reference. A control binding to an attribute that does not exist passes validation |
+| G207 | [DP-1](design/layering/dependencies.md#dp-1); a validation rule reports each reference that resolves to nothing. Each row below names a reference that [Dataverse tracks](design/platform-component-types/tracked-dependencies.md#how-dataverse-does-it) | The kernel extracts no reference. A control binding to an attribute that does not exist passes validation |
+| D08 | [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md#how-dataverse-does-it) | None |
+| D09 | [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md#how-dataverse-does-it) | None |
+| D10 | [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md#how-dataverse-does-it) | None |
 | G208 | [FM-9](design/loading-and-saving/formats.md#fm-9), [VR-6](design/checking/validation-rules.md#vr-6) | Files of component instances of a configured component type pass validation, and the writer writes them back as text |
 | G209 | [PR-1](design/principles.md#pr-1): solution layers and merging as Dataverse does them | Each row below names a behavior under "How Dataverse does it" in [Solution layers](design/layering/solution-layers.md#how-dataverse-does-it), [Merging](design/layering/merging.md#how-dataverse-does-it), [Form, sitemap and app module differences](design/platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it), [Option sets, security roles and ribbons](design/platform-component-types/option-sets-security-roles-and-ribbons.md#how-dataverse-does-it) or another topic |
 | L03 | [Solution layers](design/layering/solution-layers.md#how-dataverse-does-it) | No notion of a patch |
@@ -131,9 +134,6 @@ file.
 | D04 | [Dependencies](design/layering/dependencies.md#how-dataverse-does-it) | None |
 | D05 | [Dependencies](design/layering/dependencies.md#how-dataverse-does-it) | None |
 | D06 | [Dependencies](design/layering/dependencies.md#how-dataverse-does-it) | None |
-| D08 | [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md#how-dataverse-does-it) | None |
-| D09 | [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md#how-dataverse-does-it) | None |
-| D10 | [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md#how-dataverse-does-it) | None |
 | G502 | The difference between two solution versions of the same solution ([solution operations](design/changing/solution-operations.md#what-each-operation-does)) | None |
 | G503 | [SM-1](design/serving/solution-messages.md#sm-1), [SM-2](design/serving/solution-messages.md#sm-2), [SM-4](design/serving/solution-messages.md#sm-4): the full set of solution messages, and export | None |
 | G504 | [SM-3](design/serving/solution-messages.md#sm-3) | The data package of a deployment is read, checked and built ([data packages library](design/libraries/data-packages.md)). Nothing represents the sequence of messages |
@@ -182,7 +182,7 @@ Defects in reading and writing that belong to no milestone.
 | G015 | [DG-1](design/checking/diagnostics.md#dg-1), for the FetchXML of a view in every form the view file holds the query in | In escaped text the column is off by the characters that the escapes before it add (`SavedQueryValidator`) |
 | G016 | Workflows, plug-in assemblies and environment variables are stored where SolutionPackager stores them ([F05, F11, F13](design/loading-and-saving/formats.md#how-dataverse-does-it)) | `ComponentDefinitionRegistry` registers `Workflows/Workflows.xml`, `PluginAssemblies/PluginAssemblies.xml` and `EnvironmentVariables/<name>.xml`. The fixture `SampleWorkspace` uses `EnvironmentVariableDefinitions/<name>.xml` |
 | G017 | [FM-12](design/loading-and-saving/formats.md#fm-12), [WB-9](design/loading-and-saving/writing-back.md#wb-9) | The reader takes a form, an app module or a sitemap from its `_managed` file where one exists, and skips the other file without a diagnostic. The writer writes back only the file it read, and writes no new form (G104) |
-| G018 | [FM-13](design/loading-and-saving/formats.md#fm-13), [F32](design/loading-and-saving/formats.md#how-dataverse-does-it) | `SolutionPackagerService.Pack` packs the kind that `SolutionPackagerOptions.Managed` gives, and passes `UseUnmanagedFileForMissingManaged` only when the caller sets it. No test packs both kinds from source files that hold forms only as `_managed` files |
+| G018 | [FM-13](design/loading-and-saving/formats.md#fm-13), [FM-14](design/loading-and-saving/formats.md#fm-14), [F32](design/loading-and-saving/formats.md#how-dataverse-does-it) | `SolutionPackagerService.Pack` packs the kind that `SolutionPackagerOptions.Managed` gives, from the source folder as it is, and passes `UseUnmanagedFileForMissingManaged` only when the caller sets it. An unmanaged pack of source files that hold forms only as `_managed` files leaves those forms out |
 
 ## Code rules
 
