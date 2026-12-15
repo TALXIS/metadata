@@ -22,24 +22,25 @@ changes of every solution layer. Its evidence is a Microsoft Learn page.
 
 ### Evidence
 
-Evidence is documentation (Microsoft Learn), observed (a recording from an environment) or assumed (not yet shown; a
-recording must confirm it before much code depends on it). A recording is a test fixture captured from a Dataverse
-environment through its public API: requests and responses, or a solution exported from it.
+Evidence is documentation (Microsoft Learn), observed (seen in how Dataverse behaves, with a link where a public record
+exists) or assumed (not yet shown; it must be confirmed before much code depends on it). A recording is a test fixture
+captured from a Dataverse environment through its public API: requests and responses, or a solution exported from it.
 
 | Evidence | Meaning |
 |---|---|
 | Documentation | A Microsoft Learn page says so, and the row links it. An entity reference page counts when it names the attribute and its values |
-| Observed | A recording shows it, and the row names the recording. A test written by hand is no recording: it shows what the kernel does |
-| Assumed | Neither documented nor recorded. The kernel builds on it all the same |
+| Observed | Seen in how Dataverse behaves. The row names a recording or links a published write-up where one exists. A test written by hand is no recording: it shows what the kernel does |
+| Assumed | Neither documented nor observed. The kernel builds on it all the same |
 | Open | Sources disagree, or nobody knows. The row says what is unknown, and a recording decides |
 
 - <a id="pr-4"></a>PR-4 DO add a row under "How Dataverse does it" before code relies on a behavior of Dataverse that
   has none. A behavior that isn't written down is invented a second time, differently
-- <a id="pr-5"></a>PR-5 DO give every row one kind of evidence: a Microsoft Learn link, the name of a recording,
-  "Assumed" or "Open". A claim without evidence can't be checked, and a wrong one spreads into code
-- <a id="pr-6"></a>PR-6 DO confirm an assumed row with a recording before much code depends on it, and change the row
-  where the recording disagrees. Record a row about a difference between two states from each state to the other. A
-  wrong assumption costs more with every line that depends on it
+- <a id="pr-5"></a>PR-5 DO give every row one kind of evidence: a Microsoft Learn link, "Observed" with a recording or a
+  write-up where one exists, "Assumed" or "Open". A claim without evidence can't be checked, and a wrong one spreads
+  into code
+- <a id="pr-6"></a>PR-6 DO confirm an assumed row before much code depends on it, and change the row where the recording
+  disagrees. Record a row about a difference between two states from each state to the other. A wrong assumption costs
+  more with every line that depends on it
 
 ## Metadata, not files
 

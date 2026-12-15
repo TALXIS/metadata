@@ -52,8 +52,8 @@ file changed in the file set since the kernel read it.
 
 ## How Dataverse does it
 
-Evidence is documentation (Microsoft Learn), observed (a recording from an environment) or assumed (not yet shown; a
-recording must confirm it before much code depends on it).
+Evidence is documentation (Microsoft Learn), observed (seen in how Dataverse behaves, with a link where a public record
+exists) or assumed (not yet shown; it must be confirmed before much code depends on it).
 
 | Id | Behavior | Evidence |
 |---|---|---|
