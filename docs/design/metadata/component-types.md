@@ -68,13 +68,14 @@ Every component type adds work to each solution import, load, check and merge, i
 solutions contain its component instances, its shape can't change without breaking them. So a component type pays off
 only when three things hold:
 
-- its component instances are configuration that moves between environments with deployments, not data that users change
-  in production;
+- its component instances are configuration that developers change only through deployments. If users or administrators
+  can change it at runtime, it is not a component type;
 - its shape is stable;
 - many workloads use it heavily.
 
-Anything else is records of an entity. Records that every environment needs move with a data package. When something
-does pass, it becomes a configured component type, not a built-in one, so the kernel needs no code for it.
+Anything else is records of an entity, even configuration that administrators maintain. Records that every environment
+needs move with a data package. When something does pass, it becomes a configured component type, not a built-in one, so
+the kernel needs no code for it.
 
 ### One folder for each built-in component type
 
@@ -111,11 +112,11 @@ differ.
   it changes no other folder
 - <a id="ct-9"></a>CT-9 DO pass the component type registry of a workspace as an argument, never through a static field.
   Two workspaces in one process can know different configured component types
-- <a id="ct-10"></a>CT-10 DO NOT add a component type unless its component instances are configuration that moves with
-  deployments, its shape is stable and many workloads use it heavily. Each one slows every solution import, load, check
-  and merge, and can't change once solutions contain it
-- <a id="ct-11"></a>CT-11 DO keep what users change in production as records of an entity, and move the records every
-  environment needs with a data package. A component type for it would only slow every import and check
+- <a id="ct-10"></a>CT-10 DO NOT add a component type unless developers' deployments are the only way to change its
+  component instances, its shape is stable and many workloads use it heavily. Each one slows every solution import,
+  load, check and merge, and can't change once solutions contain it
+- <a id="ct-11"></a>CT-11 DO keep what users or administrators change at runtime as records of an entity, and move the
+  records every environment needs with a data package. A component type for it would only slow every import and check
 - <a id="ct-12"></a>CT-12 DO make a component type that passes CT-10 a configured one, not a built-in one. The solution
   still imports into Dataverse, where its component instances are plain records, and the kernel needs no code for it
 - <a id="ct-13"></a>CT-13 DO support creating the component instances of every component type the kernel reads.
