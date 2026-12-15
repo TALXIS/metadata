@@ -3,7 +3,7 @@
 A solution that changes a form or a sitemap with a [managed layer](../../platform/glossary.md#layers) beneath carries
 only its difference: what it adds, changes or removes. Dataverse computes the difference when it exports the solution,
 against the [solution layers](../../platform/glossary.md#layers) beneath, and applies it when it imports the solution. A
-form with no managed layer beneath is exported whole.
+form or sitemap with no managed layer beneath is exported whole.
 
 ## Example
 
@@ -38,7 +38,7 @@ the place its ordinal gives. Uninstalling the solution removes that section and 
 | Step | Effect |
 |---|---|
 | Exporting a form, as managed or as unmanaged | Writes the difference between the form in effect and the form the managed layers beneath merge to (M19, M21, M22, M38), in the shape of M41 to M43. With no managed layer beneath, writes the whole form (M36) |
-| Exporting a sitemap | As managed, writes the difference, as for a form (M28). As unmanaged, writes the whole sitemap (M37) |
+| Exporting a sitemap, as managed or as unmanaged | Writes the difference, as for a form, in the shape of M37 (M28). With no managed layer beneath, writes the whole sitemap |
 | Installing as managed | Applies the difference to the form the environment has (M01). A difference for a form the environment lacks fails the import (M31) |
 | Importing as unmanaged | Merges a difference into the unmanaged layer. A whole form replaces the form of the unmanaged layer (M19) |
 | Installing a patch | Applies the patch as M32 says |
@@ -95,8 +95,9 @@ it over.
   (M31)
 - <a id="fd-11"></a>FD-11 DO delete the file of a form whose difference becomes empty. The next export leaves the form
   out (M38)
-- <a id="fd-12"></a>FD-12 DO write a node marked `Modified` with every XML attribute it has in effect (M09). Leave out
-  the children and labels it doesn't change, as a managed export does (M42, M44)
+- <a id="fd-12"></a>FD-12 DO write a node marked `Modified` as a managed export does (M42): every XML attribute it has
+  in effect (M09), a changed label marked `Added`, a changed control binding whole, and nothing that it doesn't change
+  (M44)
 
 ## How Dataverse does it
 
@@ -111,7 +112,7 @@ it over.
 | M07 | A form row has no identity key. A cell is matched by its identity key across all form rows of its section | Observed |
 | M08 | Of several siblings of one XML element name without an identity key, none is tracked: a difference neither adds nor removes them. A single one on each side is matched | Observed |
 | M09 | A node marked modified replaces the XML attributes of the node beneath with its own: one it does not carry, such as `visible`, `rowspan` or `colspan`, is lost. Children beneath that the difference does not mention are kept, and a matched child follows the same rules. A node without a mark keeps the XML attributes of the node beneath | Observed |
-| M10 | A removed node carries its XML attributes and no children. Merging it drops the node beneath with everything below it | Observed |
+| M10 | A removed node carries its XML attributes and no children. Merging it drops the node beneath with everything below it | Observed; a removed cell: recording of 9.2.26112, 2026-12 |
 | M11 | A node added where a node of the same identity exists replaces the XML attributes of that node and adds its children to it | Observed |
 | M12 | Component elements of a form that cannot be merged go to a tab that Dataverse adds, "Conflicts Tab" | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#identifying-and-resolving-form-merge-conflicts) |
 | M13 | The conflicts tab takes added sections and cells whose parent is gone. A modified node whose node beneath is gone is dropped, and its added descendants are kept. Other orphans are dropped | Observed |
@@ -135,12 +136,12 @@ it over.
 | M34 | A managed solution that carries a whole form for a form another solution created can't remove anything from that form | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#unhealthy-example-for-this-scenario) |
 | M35 | A form whose tabs, sections or cells carry ordinals is a difference too | Observed |
 | M36 | A form with no managed layer beneath, such as one created in the environment that exports it, is exported whole, as managed and as unmanaged. Every solution exported from that environment holds it whole | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#full-formxml) |
-| M37 | An unmanaged export writes a sitemap whole, with every component element of the sitemap in effect | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-navigation-sitemap-customizations) |
+| M37 | An export of an app module's sitemap with a managed layer beneath writes a difference, the same as managed and as unmanaged. It holds the area and group on the path to each marked node with their ordinals and without titles, and each added node with its titles. The XML attributes and names of the sitemap itself are always written | Observed: recording of 9.2.26112, 2026-12. The documentation says that an unmanaged export holds every component element of the sitemap in effect: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-navigation-sitemap-customizations) |
 | M38 | An export writes only the forms and sitemaps that have an unmanaged layer. It leaves out a form whose difference is empty, unless its activation state changed; that form carries an empty `form` XML element. The managed and the unmanaged export of a form with a managed layer beneath hold the same marks and ordinals, and differ in labels (M42, M43) | Observed; labels: recording of 9.2.26112, 2026-12 |
 | M39 | Only the solution that creates a form, with its patches and upgrades, should hold the whole form. Every other solution that changes the form should hold a difference | Documentation: [form ALM recommendations](https://learn.microsoft.com/power-platform/alm/form-alm-recommendations) |
 | M40 | Before a merge, the cells of the form beneath get ordinals from its layout: 10000 × (column + 1) + n, where n numbers the cells of the section in order. The column is the cell's place in the layout: a cell that spans form rows pushes the cells of those form rows into the next column. The ordinals of the difference are taken as exported | Observed; the layout columns: recording of 9.2.26112, 2026-12 |
 | M41 | An exported difference holds the path to each marked node: its tab, form column and section with their XML attributes and ordinals, and its form row. None of them carries labels or a mark | Observed: recording of 9.2.26112, 2026-12 |
-| M42 | A cell marked modified carries every XML attribute of the cell, such as `id`, `visible`, `rowspan`, `colspan`, `showlabel` and `ordinalvalue`, and not its control binding. A managed export writes none of its labels. An unmanaged export writes its labels, each marked modified | Observed: recording of 9.2.26112, 2026-12 |
+| M42 | A cell marked modified carries every XML attribute of the cell, such as `id`, `visible`, `rowspan`, `colspan`, `showlabel` and `ordinalvalue`. It carries its control binding, whole and marked modified, only where the control binding changed. A changed label is written marked added. Of the labels that didn't change, a managed export writes none, and an unmanaged export writes each marked modified | Observed: recordings of 9.2.26112, 2026-12 |
 | M43 | An added cell carries its labels and its control binding. In a managed export the `description` of its label is empty | Observed: recording of 9.2.26112, 2026-12 |
 | M44 | A label in a difference replaces the label beneath. A label written for a node that the difference doesn't change hides every later update of that label beneath | Observed |
 | M45 | Marks in the form of the solution that created it make Dataverse add the conflicts tab (M12) when it imports the form over an existing one. Where the form doesn't exist, the import fails (M31) | Observed |
