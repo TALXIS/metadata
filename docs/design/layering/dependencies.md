@@ -1,8 +1,10 @@
 # Dependencies
 
-A dependency is one component instance's need for another: a form needs the attributes it shows, and an attribute needs
-its global option set. The kernel derives dependencies from the references in the metadata. The dependencies show what a
-solution lacks, what may be removed and what a change affects.
+A [dependency](../../platform/glossary.md#solutions-and-metadata) is one component instance's need for another, whatever
+their component types. A form needs the attributes it shows, and a child record of a
+[configured component type](../../platform/glossary.md#configured-component-type) needs its parent. The kernel derives
+dependencies from the references in the metadata. The dependencies show what a solution lacks, what may be removed and
+what a change affects.
 
 ## Example
 
@@ -14,6 +16,7 @@ In the [support desk](../purpose.md#example), the component instances of `Suppor
 | The attribute `sd_priority` | The global option set `sd_prioritylevel` |
 | The view "Active tickets" | The attribute `sd_priority`, which it filters by |
 | The app module "Support desk" | The main form of tickets and the view "Active tickets" |
+| A step of the [escalation plan](../metadata/configured-component-types.md#example), a component instance of a configured component type | The escalation plan, its parent in a parent-child relationship |
 
 Deleting `sd_priority` is refused while the form and the view use it. A second solution that adds the form but doesn't
 reference `SupportDesk` gets an error for `sd_priority`. Renaming `sd_priority` also renames it in an acceptance test
@@ -30,7 +33,15 @@ references say which solutions are available. The dependencies between component
 
 A component instance depends on another when it refers to it. References are members of component instances, so the
 kernel builds the dependency graph from the [effective metadata](effective-metadata.md) and keeps it current with it.
-The kinds of dependency follow Dataverse's: internal, published and unpublished (D01).
+The kinds of dependency follow Dataverse's: internal, published and unpublished (D01). Dataverse computes a dependency
+between the top solution layers of the two component instances (D18).
+
+### How the kinds of component types differ
+
+| [Kind](../metadata/component-types.md#kinds-of-component-types) | What makes a dependency |
+|---|---|
+| [Platform component types](../../platform/glossary.md#platform-component-type) | The references that Dataverse tracks for each component type, such as the attributes a form shows (D07 to D17, D19) |
+| [Transitional](../../platform/glossary.md#transitional-component-type) and configured component types | A lookup between two records of solution-aware entities (D20), written as export key values ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)). A child needs its parent ([T12](../metadata/component-types.md#how-dataverse-does-it)). A relationship's configuration can make a dependency soft (D23) |
 
 ### Between solutions
 
@@ -76,6 +87,8 @@ the identity of the component instance, and the kernel resolves the reference ag
   parser to the kernel
 - <a id="dp-9"></a>DP-9 DO report a reference that resolves to nothing as an error, and one that the loaded metadata
   can't decide as incomplete coverage ([workspace](../loading-and-saving/workspace.md))
+- <a id="dp-10"></a>DP-10 DO let a soft dependency block a real delete of the required component instance, never a soft
+  delete (D23)
 
 ## How Dataverse does it
 

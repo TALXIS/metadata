@@ -1,20 +1,24 @@
 # Managed properties
 
 A [managed property](../../platform/glossary.md#dataverse-names) says whether others may change a component instance
-once its solution is installed as managed. Publishers use managed properties to protect what their solution needs to
-work. The kernel reports a change that Dataverse would ignore or refuse before anyone deploys it.
+once its solution is installed as managed. Every component instance has the managed property "Can be customized", and
+many component types add more. Publishers use them to protect what their solution needs to work. The kernel reports a
+change that Dataverse would ignore or refuse before anyone deploys it.
 
 ## Example
 
 In the [support desk](../purpose.md#example), the team turns off "Display name can be modified" on the entity
-`sd_ticket`, and "Can be customized" on the attribute `sd_priority`. Then it ships `SupportDesk` as a managed solution.
-A customer's developer builds a solution over it:
+`sd_ticket`. It turns off "Can be customized" on the attribute `sd_priority` and on the
+[escalation plan](../metadata/configured-component-types.md#example), a component instance of a
+[configured component type](../../platform/glossary.md#configured-component-type). Then it ships `SupportDesk` as a
+managed solution. A customer's developer builds a solution over it:
 
 | Change in the customer's solution | Managed property in `SupportDesk` | Result |
 |---|---|---|
 | Renames `sd_ticket` to "Case" | Display name can be modified: off | Left out, and reported |
 | Adds the view "My tickets" to `sd_ticket` | New views can be created: on | Applied |
 | Makes `sd_priority` required | Can be customized: off | Left out, and reported |
+| Makes the escalation plan escalate after 2 hours | Can be customized: off | Refused, and reported |
 
 A later update of `SupportDesk` may turn these managed properties back on, because it comes from the same publisher. It
 can't turn off one that is on.
@@ -24,13 +28,20 @@ can't turn off one that is on.
 ### Where managed properties apply
 
 A publisher sets managed properties in the unmanaged layer of its development environment, and they take effect once the
-solution is installed as managed (P03). The publisher of the solution that holds the lowest managed layer of a
-component instance owns its managed properties ([L07](solution-layers.md#how-dataverse-does-it)).
+solution is installed as managed (P03). The publisher of the [base](solution-layers.md#the-stack) owns them
+([L07](solution-layers.md#how-dataverse-does-it)).
 
 In a workspace, the solutions being built are unmanaged, so nothing restricts changes to their own component instances.
 Solution dependencies and PD package dependencies, which the workspace loads but doesn't build, are managed layers, so
 their managed properties apply ([MP-2](#mp-2)). [Deployed metadata](../../platform/glossary.md#solutions-and-metadata)
 restricts [user layers](user-layers.md) the same way.
+
+### How the kinds of component types differ
+
+| [Kind](../metadata/component-types.md#kinds-of-component-types) | Managed properties |
+|---|---|
+| [Platform component types](../../platform/glossary.md#platform-component-type) | An entity has the most managed properties (P02), an attribute and a relationship fewer (P06), others as P08 lists. A change they forbid is left out without an error (P04) |
+| [Transitional](../../platform/glossary.md#transitional-component-type) and configured component types | An update or delete by anyone but the publisher is refused, not left out. So is a new child under a parent that forbids it (P04) |
 
 ## Rules
 
@@ -48,7 +59,7 @@ restricts [user layers](user-layers.md) the same way.
 
 | Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
-| P01 | A managed component instance states through its managed properties what may be customized above it. With "Can be customized" off, nothing may | Documentation: [managed properties](https://learn.microsoft.com/power-platform/alm/managed-properties-alm) |
+| P01 | Every component instance has "Can be customized" (`IsCustomizable`). A managed component instance states through its managed properties what may be customized above it. With "Can be customized" off, nothing may | Documentation: [managed properties](https://learn.microsoft.com/power-platform/alm/managed-properties-alm), [use managed properties](https://learn.microsoft.com/power-platform/alm/use-managed-properties) |
 | P02 | An entity has the most managed properties: display name, new forms, charts and views, creating attributes, hierarchical relationship, change tracking, search and any other property | Documentation: [managed properties](https://learn.microsoft.com/power-platform/alm/managed-properties-alm#view-and-edit-table-managed-properties), [use managed properties](https://learn.microsoft.com/power-platform/alm/use-managed-properties) |
 | P03 | Managed properties are set in the unmanaged layer of a development environment and take effect once the solution is installed as managed. Only an update from the same publisher changes them, and only to make them less restrictive: a stricter value in an update is ignored, and the rest of the update applies | Documentation: [use managed properties](https://learn.microsoft.com/power-platform/alm/use-managed-properties#update-managed-properties) |
 | P04 | A change to a component instance that isn't customizable, by another publisher's solution layer or as an unmanaged change, is left out without an error. For a component instance of a configured component type, an update or delete by anyone but its publisher is refused, and adding a subcomponent under a parent that forbids it is refused | Observed |

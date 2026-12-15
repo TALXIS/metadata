@@ -43,6 +43,29 @@ component instances:
   ([O08](../changing/solution-operations.md#how-dataverse-does-it))
 - how its component instances are stored in each file format ([formats](../loading-and-saving/formats.md))
 
+### Kinds of component types
+
+Dataverse holds a component type in one of three ways (T15). The names follow
+[Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/).
+
+| Kind | Examples | Its component type definition | Its component instances in a solution |
+|---|---|---|---|
+| [Platform component type](../../platform/glossary.md#platform-component-type) | Entity, attribute, form, view, sitemap, security role, code component, canvas app | Dataverse's server code, with a fixed component type code (T01) | XML elements of `customizations.xml`, some with a content file, and files of their own for code components and canvas apps (T14). SolutionPackager splits them into files ([formats](../loading-and-saving/formats.md#where-solutionpackager-puts-each-component-type)) |
+| [Transitional component type](../../platform/glossary.md#transitional-component-type) | Environment variable (`environmentvariabledefinition`) and its value (`environmentvariablevalue`) | A `solutioncomponentdefinition` record, which keeps the fixed component type code from before Dataverse moved the component type off its own code | As configured component types store them ([F11](../loading-and-saving/formats.md#how-dataverse-does-it)) |
+| [Configured component type](configured-component-types.md) | Microsoft's newer ones, such as `customapi`, `pluginpackage` and `settingdefinition`, and every solution-aware entity an author creates, such as the task plans of the [example](configured-component-types.md#example) | A `solutioncomponentdefinition` record that Dataverse creates for the entity, with the entity's `ObjectTypeCode` as its code (T02, T09) | Records, in `customizations.xml` or in files by file scope, which SolutionPackager extracts unchanged ([formats](../loading-and-saving/formats.md#configured-component-types)) |
+
+Dataverse handles every platform component type with code of its own, and transitional and configured component types
+with one generic handling ([CC10](configured-component-types.md#how-dataverse-does-it)). How the kinds differ is in
+[solution layers](../layering/solution-layers.md#how-the-kinds-of-component-types-carry-the-stack),
+[merging](../layering/merging.md#how-the-kinds-of-component-types-merge),
+[managed properties](../layering/managed-properties.md#how-the-kinds-of-component-types-differ) and
+[dependencies](../layering/dependencies.md#how-the-kinds-of-component-types-differ).
+
+The kind is how Dataverse holds a component type. Built-in or configured is a separate question: who gives the kernel
+the component type definition. Platform and transitional component types are built-in, because Dataverse defines them. A
+configured component type arrives with its entity and its configuration in a solution, so it is configured in the kernel
+too.
+
 ### Built-in and configured component types
 
 Two questions sort every component type: who defines it, and whether it has a C# class of its own.
@@ -53,9 +76,9 @@ Two questions sort every component type: who defines it, and whether it has a C#
 | Configured: a solution defines it | Never | Always |
 
 A configured component type is, in Dataverse, an entity made solution-aware. Dataverse registers it as a component type
-and creates a `solutioncomponentconfiguration` record that says how its component instances are stored (T05, T09). The
-kernel reads both from wherever the solution comes from: source files, a solution zip, a solution nupkg or an
-environment. Nobody writes C# for it.
+and creates a `solutioncomponentconfiguration` record that says how its component instances are stored (T09,
+[configured component types](configured-component-types.md)). The kernel reads both from wherever the solution comes
+from: source files, a solution zip, a solution nupkg or an environment. Nobody writes C# for it.
 
 A class of its own derives from the general class. It owns the lifecycle of its component instances: creating, checking,
 merging and deleting them, and their dependencies. The general class reads any component instance by its
@@ -66,6 +89,7 @@ component type definition: its values are the attributes of the component type's
 A component type costs time in every solution import, load, check and merge, in Dataverse and in the kernel. Its shape
 can't change once solutions contain its component instances. So most configuration is records of an entity, as the
 checklists of the [example](#example) are ([CT-11](#ct-11) to [CT-13](#ct-13)).
+[Configured component types](configured-component-types.md) says how to build one that passes them.
 
 ### Sub-parts with solution layers of their own
 
@@ -135,15 +159,14 @@ differ.
 | T01 | Every component type has a number, its component type code, in the `componenttype` choice of `solutioncomponent`. Built-in codes are fixed, for example 1 entity, 2 attribute, 26 view (`savedquery`), 60 form (`systemform`), 66 code component (`customcontrol`), 91 plug-in assembly, 300 canvas app and 380 environment variable (`environmentvariabledefinition`) | Documentation: [solutioncomponent](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponent) |
 | T02 | A solution names a configured component type by the logical name of its entity, and an import matches it by that name. Its component type code is the `ObjectTypeCode` of the entity, which each environment assigns for itself, so the code can differ between environments | Observed: [Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/) |
 | T04 | A component instance of a configured component type is identified by the export key of its entity: an alternate key marked for export. Making an entity solution-aware adds a required unique name attribute and makes it the export key; a maker can choose another alternate key. Without an export key, the primary key identifies the component instance. An import finds the existing record by its export key values and keeps its id, or gives it a new id, so the id of one component instance can differ between environments. References between such component instances use export key values ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)) | Observed |
-| T05 | A `solutioncomponentconfiguration` record points at the entity of a configured component type and says how its component instances are stored: as XML or JSON (`fileformat`), and in which files (`filescope`, [F04](../loading-and-saving/formats.md#how-dataverse-does-it)) | Documentation: [solutioncomponentconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentconfiguration) |
 | T06 | A configured component type has no XML schema | Observed: [Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/) |
-| T09 | An entity becomes a configured component type when it is made solution-aware. Dataverse then registers a component type definition for it and creates its `solutioncomponentconfiguration`, named after the entity, with the defaults of [F05](../loading-and-saving/formats.md#how-dataverse-does-it) | Observed |
-| T10 | Dataverse imports, exports and uninstalls each component instance of a configured component type through messages of their own, so plug-ins registered on them run for every component instance. An import creates, updates or associates; an uninstall deletes, updates or disassociates; an export reads. A failure in one fails the whole import | Observed |
+| T09 | An entity becomes a configured component type when it is made solution-aware. Dataverse then registers a component type definition for it ([CC01](configured-component-types.md#how-dataverse-does-it)) and creates its `solutioncomponentconfiguration`, named after the entity, set to XML, file scope Individual and shown to makers | Observed |
+| T10 | Dataverse imports, exports and uninstalls each component instance of a configured component type through messages of their own, so plug-ins registered on them run for every component instance ([CC06 to CC09](configured-component-types.md#how-dataverse-does-it)). An import creates, updates or associates; an uninstall deletes, updates or disassociates; an export reads. A failure in one fails the whole import | Observed |
 | T11 | An attribute of the entity of a configured component type can be marked as not layered. Every solution layer of a component instance then shares its value, and a change to it creates no unmanaged layer | Observed |
 | T12 | A configured component type can be the child of another. Under a parent-child relationship, a child is exported inside its parent's XML element, needs its parent, shares its security and ownership, and can't be deleted alone. Under a parental relationship, the child stays an independent component instance, exported on its own, with security and ownership of its own, and can be deleted alone. Either way, adding a child to a solution adds its parent as required, and adding the parent adds its children. Each association between two of them is a component instance of an intersect entity, itself a configured component type ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)) | Observed |
 | T13 | A component instance of a configured component type that carries only its export key values is a shell, and an import leaves it as it is. A deleted one is exported as [F26](../loading-and-saving/formats.md#how-dataverse-does-it) says | Observed |
 | T14 | Code components and canvas apps have files of their own outside `customizations.xml`, and import handling of their own | Assumed |
-| T15 | The component type code of a configured component type is 10000 or more, as the `ObjectTypeCode` of every custom entity is | Assumed |
+| T15 | An environment defines some component types through `solutioncomponentdefinition` records, 230 in a new developer environment. The component type code of each is the `ObjectTypeCode` of its entity, in all but one. Those with codes below 10000 are older component types that Dataverse moved there from its own code, such as `environmentvariabledefinition` (380) and `environmentvariablevalue` (381). Microsoft's newer ones, such as `customapi`, `pluginpackage` and `settingdefinition`, have codes of 10000 or more. Entity, attribute, form, view, code component and canvas app have no such record | Observed: recording of 9.2.26112, 2026-12 |
 | T16 | Each solution layer of a component instance of a configured component type holds the whole record, and the top solution layer wins. No setting of `solutioncomponentconfiguration` and no extension point merges the parts of one record from several solution layers. The merge of forms and sitemaps by XML element is fixed for those component types | Observed |
 | T17 | Each child of a configured component type (T12) has solution layers of its own. A solution above can carry only the children it changes, while the parent is present beneath | Observed |
 | T18 | An upper solution layer can't mark a child as removed: a soft delete ([L26](../layering/solution-layers.md#how-dataverse-does-it)), where the configuration of the component type enables it, or an attribute that hides the child stands in. The order of children needs an attribute of its own. The parent record itself is top wins | Observed |
@@ -162,6 +185,8 @@ differ.
 - [Component elements](component-elements.md): the parts of a component instance that a solution can't include alone
 - [Merging](../layering/merging.md): layer merge behaviors, and Dataverse's rows T03 and T07
 - [Extensions](../structure/extensions.md): how another library adds checks, file formats or runtimes
+- [Configured component types](configured-component-types.md): the settings, files and hooks of a
+  configured component type
 - [Formats](../loading-and-saving/formats.md): how component instances are stored in each file format
 - [Data packages](../libraries/data-packages.md): records that move with a deployment
 - [Composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md)

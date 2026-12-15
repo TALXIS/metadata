@@ -1,22 +1,33 @@
 # Effective metadata
 
 [Effective metadata](../../platform/glossary.md#solutions-and-metadata) is what the solutions of a workspace or an
-environment amount to once the solution layers of every component instance are resolved. An environment with these
-solutions would report the same. Every consumer reads it, so no consumer needs to know about solution layers.
+environment amount to once the [stack](solution-layers.md#the-stack) of every component instance is resolved. An
+environment with these solutions would report the same. Every consumer reads it, so no consumer needs to know about
+solution layers.
 
 ## Example
 
-In the [support desk](../purpose.md#example), the main form of tickets has three solution layers. `SupportDesk` brings
-the form, `SupportDeskSla` adds the section "SLA", and an unmanaged change in a development environment renames the tab
-"General" to "Overview".
+In the [support desk](../purpose.md#example), `SupportDesk` brings the main form of tickets and the
+[escalation plan](../metadata/configured-component-types.md#example), a component instance of a
+[configured component type](../../platform/glossary.md#configured-component-type). `SupportDeskSla` adds the section
+"SLA" to the form and makes the plan escalate after 4 hours. An unmanaged change in a development environment renames
+the tab "General" to "Overview".
 
 | Question | The kernel's answer |
 |---|---|
 | What is the main form of tickets? | One form: tab "Overview" with the sections "Details" and "SLA" |
+| What is the escalation plan? | The record in the managed layer of `SupportDeskSla`, whole: escalate after 4 hours |
 | Where does the section "SLA" come from? | From `SupportDeskSla`. No solution layer beneath it has that section |
 | What does a support agent see in the app module "Support desk"? | The same form with the agent's own user layer applied, such as the section "SLA" collapsed |
 
 ## How it works
+
+### Resolving the stacks
+
+The kernel resolves the stack of every component instance by the layer merge behavior of its component type
+([merging](merging.md)). It leaves out a component instance whose solution layer in effect marks it deleted
+([SL-8](solution-layers.md#sl-8)). It assembles a component instance from its own stack and those of its subcomponents
+([SL-1](solution-layers.md#sl-1)).
 
 ### One result for every consumer
 
@@ -39,8 +50,11 @@ to other security roles is one thing that a resolution context hides (E02).
 ### Published and unpublished
 
 An environment holds published metadata and, in its unmanaged layer, changes that wait to be published
-([L21](solution-layers.md#how-dataverse-does-it)). Dataverse's metadata API answers with the published state unless the
-caller asks for the unpublished changes (E01).
+([L21](solution-layers.md#how-dataverse-does-it)). Publishable component types are some
+[platform component types](../../platform/glossary.md#platform-component-type), such as forms and views, and
+configured component types whose entity says so
+([O10 and O21](../changing/solution-operations.md#how-dataverse-does-it)). Dataverse's metadata API answers with the
+published state unless the caller asks for the unpublished changes (E01).
 
 ## Rules
 

@@ -29,7 +29,7 @@ A patch SupportDesk 1.0.1.0 can add the attribute `sd_priority` to tickets, but 
 | Upgrade | As update, then deletes the component instances that the new solution version lacks, and rolls up the patches | O03, O20 |
 | Stage for upgrade | Holds the new solution version beside the old one, as a [holding solution](../../platform/glossary.md#solutions-and-metadata), until the upgrade is applied | O04 |
 | Patch | Adds or changes component instances of its parent solution. Deletes none | O06 |
-| Uninstall | Removes the solution layers of the solution. A component instance left with no solution layer is deleted; the rest resolve again from what remains. Where a managed layer of the same publisher lies above, the component instance stays | L11, [L07](../layering/solution-layers.md#how-dataverse-does-it) |
+| Uninstall | Removes the solution layers of the solution, and deletes what [removing and deleting](../layering/solution-layers.md#removing-and-deleting) says | L11, [L07](../layering/solution-layers.md#how-dataverse-does-it) |
 | Remove the unmanaged layer | Drops the unmanaged layer of one component instance, so the managed layers show through | O09, [S13](../serving/solution-messages.md#how-dataverse-does-it) |
 | Publish | Makes the unmanaged changes to publishable component instances take effect | O10, O21, L13 |
 | Export | Changes nothing. Writes the solution as a solution zip, managed or unmanaged, with its missing dependencies. A component instance with a managed layer beneath is written as [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) says, a form as a difference | [D03](../layering/dependencies.md#how-dataverse-does-it), [R12](../layering/merging.md#how-dataverse-does-it) |

@@ -1,39 +1,65 @@
 # Solution layers
 
 A [solution layer](../../platform/glossary.md#layers) is what one solution says about one
-[component instance](../../platform/glossary.md#solutions-and-metadata). Several solutions can change the same entity,
-form or view. Dataverse stacks their solution layers, one stack for each component instance, and [merging](merging.md)
-turns each stack into what users see.
+[component instance](../../platform/glossary.md#solutions-and-metadata). Several solutions can hold the same
+component instance, whatever its component type. Dataverse stacks their solution layers, one stack for each
+component instance, and [merging](merging.md) resolves each stack into what users see.
 
 ## Example
 
-In the [support desk](../purpose.md#example), `SupportDesk` creates the entity `sd_ticket` and its attribute
-`sd_priority`. `SupportDeskSla`, installed later, changes that attribute. In another team's development environment both
-are installed as managed, and a developer there changes `sd_priority` directly. The attribute then has this stack:
+In the [support desk](../purpose.md#example), `SupportDesk` creates the attribute `sd_priority` and the
+[escalation plan](../metadata/configured-component-types.md#example), a component instance of a
+[configured component type](../../platform/glossary.md#configured-component-type). `SupportDeskSla`, installed later,
+changes both. In another team's development environment both solutions are installed as managed, and a developer there
+changes `sd_priority` directly:
 
-| Position | Solution layer | Requirement level of `sd_priority` |
+| Solution layer, from the top | Requirement level of `sd_priority` | Time to escalate of the escalation plan |
 |---|---|---|
-| Top | The unmanaged layer, which Dataverse shows as Active | `ApplicationRequired` |
-| Middle | The managed layer of `SupportDeskSla` | `Recommended` |
-| Bottom | The managed layer of `SupportDesk` | `None` |
+| The unmanaged layer, which Dataverse shows as Active | `ApplicationRequired` | Not in this solution layer |
+| The managed layer of `SupportDeskSla` | `Recommended` | 4 hours |
+| The managed layer of `SupportDesk`, the base | `None` | 8 hours |
 
-The attribute is required, because the top solution layer wins for attributes. Removing the unmanaged layer, with
-Dataverse's command Remove active customizations, makes it recommended. Uninstalling `SupportDeskSla` then makes it
-optional. The entity `sd_ticket` has a stack of its own, which holds only the managed layer of `SupportDesk`.
+In each stack the top solution layer wins: the attribute is required, and the plan escalates after 4 hours. Removing the
+unmanaged layer, with Dataverse's command Remove active customizations, makes the attribute recommended. Uninstalling
+`SupportDeskSla` then makes it optional, and the plan escalates after 8 hours again.
 
 ## How it works
 
-### Kinds of solution layer
+### The stack
 
-Dataverse names a solution layer by how it was imported: managed or unmanaged (L01, L09). The kernel also names it by
-whose it is, seen from the [environment owner](../../platform/glossary.md#environments): a vendor layer or a
-customer layer ([glossary](../../platform/glossary.md#layers)). [User layers](user-layers.md) sit above the
-unmanaged layer. They are data, not solutions.
+| Part of the stack | What it is | Rows |
+|---|---|---|
+| System layer | The bottom: what the runtime builds in | L01 |
+| Managed layers | One for each managed solution that holds the component instance, a later one above an earlier one | L02 |
+| Base | The lowest managed layer. The publisher of its solution owns the component instance and its managed properties | L07 |
+| Unmanaged layer | One for all unmanaged solutions and direct changes, shown as Active on top | L09, L14, L29 |
+| Top | The highest solution layer, in effect as it is where the top solution layer wins ([merging](merging.md)) | L01 |
+| [User layers](user-layers.md) | Above the solution layers: data, not solutions | |
+| Vendor and customer layers | Names of a solution layer by whose it is, seen from the environment owner ([glossary](../../platform/glossary.md#layers)) | |
+
+A component instance and each of its subcomponents have stacks of their own. An entity has one, and so has each of its
+attributes, relationships, alternate keys, forms and views (L10). A solution can include a component instance with only
+some of its subcomponents ([O12](../changing/solution-operations.md#how-dataverse-does-it)).
+
+In Dataverse, a component instance has one record for each of its solution layers (L17). Each solution layer marks the
+properties its solution changed (L12). An unmanaged change waits in an unpublished record until it is published (L21,
+[EM-6](effective-metadata.md#em-6)).
+
+### Removing and deleting
+
+Removing the top solution layer brings the one beneath into effect
+([L11](../changing/solution-operations.md#how-dataverse-does-it)). Removing the base deletes the component instance,
+unless a managed layer of the same publisher lies above and becomes the base. A managed layer of another publisher
+directly above the base blocks the removal (L07).
+
+A deletion is a solution layer too, whose record marks the component instance deleted (L17). A soft delete is such a
+deletion in a solution layer above the base, where the component type allows it (L26). A solution layer above it that
+holds the component instance again brings it back (L27).
 
 ### The order of solution layers in a workspace
 
-In an environment, the order of managed layers is the history of its imports. A workspace has no history, so the kernel
-derives the order from what decides it in an environment (L18):
+In an environment, an import places a new managed layer by the first rule of L18 that applies. A workspace has no such
+history, so the kernel derives the order from what decides it in an environment:
 
 | Input | Effect on the order |
 |---|---|
@@ -55,25 +81,27 @@ both projections:
 | As developed, for a [target solution](../../platform/glossary.md#solutions-and-metadata) | The target solution is the unmanaged layer. Every solution beneath it in the order above is a managed layer, a solution being built included. Solutions above it are left out. In the [support desk](../purpose.md#example), for the target `SupportDeskUI`: `SupportDeskData` and `SupportDeskLogic` managed, `SupportDeskUI` unmanaged |
 | As installed | Every solution is a managed layer, in import order. A difference stays a difference, as in the managed solution zip that the build packs |
 
-### One stack for each component instance
+### How the kinds of component types carry the stack
 
-Dataverse keeps the solution layers of an entity apart from those of each of its parts: its attributes, relationships,
-alternate keys, forms and views (L10). A solution can include an entity with only some of its parts
-([O12](../changing/solution-operations.md#how-dataverse-does-it)).
+Every [kind of component type](../metadata/component-types.md#kinds-of-component-types) has this stack. Transitional and
+configured component types differ in these points:
 
-### What a solution layer holds
-
-In Dataverse, a component instance has one record for each of its solution layers, and the record in effect decides, a
-deletion included (L17). A soft delete is such a deletion in a managed layer above the base (L26 to L28). An
-unmanaged change waits in an unpublished record until it is published (L21, [EM-6](effective-metadata.md#em-6)).
+| Aspect | Transitional and configured component types |
+|---|---|
+| A solution layer | One whole record of the component type's entity ([T16](../metadata/component-types.md#how-dataverse-does-it)) |
+| Children of a parent-child relationship | Each stacks apart and has no base: its parent keeps it ([T17](../metadata/component-types.md#how-dataverse-does-it), L24) |
+| Soft delete | Where the [settings](../metadata/configured-component-types.md#the-settings) enable it (L26) |
+| An attribute marked not layered | One value that every solution layer shares ([T11](../metadata/component-types.md#how-dataverse-does-it)) |
 
 ## Rules
 
-- <a id="sl-1"></a>SL-1 DO keep one stack of solution layers for each component instance, and assemble an entity from
-  its own stack and the stacks of its parts
+- <a id="sl-1"></a>SL-1 DO keep one stack of solution layers for each component instance. Assemble a component instance
+  from its own stack and the stacks of its subcomponents, such as an entity with its attributes or a parent with its
+  children
 - <a id="sl-2"></a>SL-2 DO make only the target solution the unmanaged layer of the as-developed projection, never
-  several solutions being built together. In one unmanaged layer a form has nothing managed beneath, so every solution
-  that includes it would hold it whole (L09, [M36](form-and-sitemap-differences.md#how-dataverse-does-it))
+  several solutions being built together. In one unmanaged layer nothing has a managed layer beneath, so every solution
+  would hold a merged component instance whole (L09, L29, [R12](merging.md#how-dataverse-does-it),
+  [M36](form-and-sitemap-differences.md#how-dataverse-does-it))
 - <a id="sl-3"></a>SL-3 DO derive the order of managed layers from the inputs that
   [The order of solution layers in a workspace](#the-order-of-solution-layers-in-a-workspace) lists, and from nothing
   else
@@ -89,6 +117,11 @@ unmanaged change waits in an unpublished record until it is published (L21, [EM-
 - <a id="sl-9"></a>SL-9 DO decide from the projection whether a solution being built is a managed or an unmanaged layer.
   Never take it from `Managed` in its `Other/Solution.xml`, which is 2 in source files that build both
   ([F31](../loading-and-saving/formats.md#how-dataverse-does-it))
+- <a id="sl-10"></a>SL-10 DO soft-delete a component instance only where its component type definition enables soft
+  delete and its base belongs to another solution. Delete it for real otherwise (L26)
+- <a id="sl-11"></a>SL-11 DO hold an attribute marked not layered once for the component instance, shared by all its
+  solution layers. A change to it creates no unmanaged layer
+  ([T11](../metadata/component-types.md#how-dataverse-does-it))
 
 ## How Dataverse does it
 
@@ -119,6 +152,7 @@ unmanaged change waits in an unpublished record until it is published (L21, [EM-
 | L26 | Where the `solutioncomponentconfiguration` of a configured component type enables soft delete (`issoftdeleteenabled`), deleting a component instance whose base belongs to another solution marks it deleted in the deleting solution's layer, and the effective metadata lacks it (L17). The delete is real where the base is unmanaged or belongs to the deleting solution. A child of a parent-child relationship is deleted for real when no other solution layer holds it | Documentation for the setting: [solutioncomponentconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentconfiguration#writable-columns-attributes); the rest is observed |
 | L27 | A soft-deleted component instance returns when a solution layer above it holds the component instance again. In a solution file, a component instance without a state is published. Undeleting fails when a component instance it needs is gone | Observed |
 | L28 | A soft delete doesn't reach the children of a component instance, except for a publishable component type ([O21](../changing/solution-operations.md#how-dataverse-does-it)), whose children are soft-deleted with it but not undeleted with it. Uninstalling the base solution deletes the component instance, even where a solution above soft-deleted it | Observed |
+| L29 | Every unmanaged solution that contains a component instance exports the same unmanaged layer of it, with changes made through other unmanaged solutions | Observed: recording of 9.2.26112, 2026-12 |
 
 ## Acceptance
 
@@ -127,13 +161,17 @@ unmanaged change waits in an unpublished record until it is published (L21, [EM-
 - A patch of `SupportDesk` installed after `SupportDeskSla` sits below `SupportDeskSla` in every stack
 - For the target `SupportDeskData`, the main form of tickets is the empty form of `SupportDeskData`. As installed, it is
   that form with the difference of `SupportDeskUI` applied
+- Where soft delete is enabled, the escalation plan that `SupportDeskSla` deletes is gone until a solution above holds
+  it again. Uninstalling `SupportDesk` deletes it for good (L28)
 - For the recorded fixtures, each component instance has the stack, in the order, that `msdyn_componentlayer` reports in
   the environment
 
 ## Related
 
 - [Merging](merging.md): how a stack becomes one component instance
-- [Form and sitemap differences](form-and-sitemap-differences.md): how a managed layer stores its changes to a form
+
+- [Form and sitemap differences](form-and-sitemap-differences.md): how a managed layer stores its changes to a form or a
+  sitemap
 - [User layers](user-layers.md): what users and teams change for themselves, above the solution layers
 - [Effective metadata](effective-metadata.md): the result of resolving every stack
 - [Solution operations](../changing/solution-operations.md): how import, update, upgrade and uninstall change the stacks

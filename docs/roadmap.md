@@ -46,6 +46,7 @@ environment is the metadata source.
 | [Effective metadata](design/layering/effective-metadata.md) | All but resolution contexts |
 | [Dependencies](design/layering/dependencies.md) | The dependency graph |
 | [Component types](design/metadata/component-types.md) | Configured component types |
+| [Configured component types](design/metadata/configured-component-types.md) | All |
 | [Validation rules](design/checking/validation-rules.md) | All |
 | [Data packages library](design/libraries/data-packages.md) | Coverage from the workspace |
 
