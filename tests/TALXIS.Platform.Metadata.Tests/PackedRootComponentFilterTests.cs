@@ -48,6 +48,39 @@ public class PackedRootComponentFilterTests
     }
 
     [Fact]
+    public void Apply_PackedFormDeclaredBySchemaName_RemovesWarning()
+    {
+        // Solution.xml with <RootComponent type="60" schemaName="{guid}" /> makes the packager report "SystemForm-{guid}".
+        var warning = MissingRootWarning(("SystemForm", $"SystemForm-{PackedFormId}"));
+
+        var result = ApplyWithZip(EntityForms(PackedFormId), warning);
+
+        Assert.False(result.HasMissingRootComponents);
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    public void Apply_MissingFormDeclaredBySchemaName_KeepsIt()
+    {
+        var warning = MissingRootWarning(("SystemForm", $"SystemForm-{PackedFormId}"), ("SystemForm", $"SystemForm-{MissingFormId}"));
+
+        var result = ApplyWithZip(EntityForms(PackedFormId), warning);
+
+        Assert.Equal([new MissingRootComponent("SystemForm", $"SystemForm-{MissingFormId}")], result.MissingRootComponents);
+    }
+
+    [Fact]
+    public void Apply_SchemaNameKeyOfOtherType_KeepsWarning()
+    {
+        // Only the component's own type prefix is stripped, so a packed form id must not hide an AI model key.
+        var warning = MissingRootWarning(("AIModel", $"SystemForm-{PackedFormId}"));
+
+        var result = ApplyWithZip(EntityForms(PackedFormId), warning);
+
+        Assert.Equal([warning], result.MissingRootComponentWarnings);
+    }
+
+    [Fact]
     public void Apply_RowInUnexpectedFormat_KeepsWarningUnchanged()
     {
         var warning = MissingRootWarning(("SystemForm", PackedFormId)) + "  Some row in another format\r\n";
@@ -166,6 +199,54 @@ public class PackedRootComponentFilterTests
         var result = ApplyWithZip(customizations, warning);
 
         Assert.Equal([warning], result.MissingRootComponentWarnings);
+    }
+
+    [Fact]
+    public void Apply_PackedImageConfigurations_RemovesWarning()
+    {
+        // Image configurations are root components keyed by logical names: "<entity>" and "<entity> <attribute>".
+        var warning = MissingRootWarning(
+            ("EntityImageConfiguration", "EntityImageConfiguration-talxis_candidate"),
+            ("AttributeImageConfiguration", "AttributeImageConfiguration-talxis_candidate talxis_image"));
+
+        var result = ApplyWithZip(ImageConfigs("talxis_candidate", "talxis_image"), warning);
+
+        Assert.False(result.HasMissingRootComponents);
+        Assert.Empty(result.Warnings);
+    }
+
+    [Fact]
+    public void Apply_ImageConfigurationOfOtherEntityOrAttribute_KeepsIt()
+    {
+        var warning = MissingRootWarning(
+            ("EntityImageConfiguration", "EntityImageConfiguration-talxis_vehicle"),
+            ("AttributeImageConfiguration", "AttributeImageConfiguration-talxis_candidate talxis_photo"));
+
+        var result = ApplyWithZip(ImageConfigs("talxis_candidate", "talxis_image"), warning);
+
+        Assert.Equal([warning], result.MissingRootComponentWarnings);
+    }
+
+    private static string ImageConfigs(string entity, string attribute)
+    {
+        return $"""
+            <ImportExportXml>
+              <Entities />
+              <EntityImageConfigs>
+                <EntityImageConfig>
+                  <parententitylogicalname>{entity}</parententitylogicalname>
+                  <primaryimageattribute>{attribute}</primaryimageattribute>
+                </EntityImageConfig>
+              </EntityImageConfigs>
+              <AttributeImageConfigs>
+                <AttributeImageConfig>
+                  <attributelogicalname>{attribute}</attributelogicalname>
+                  <parententitylogicalname>{entity}</parententitylogicalname>
+                  <canstorefullimage>1</canstorefullimage>
+                </AttributeImageConfig>
+              </AttributeImageConfigs>
+            </ImportExportXml>
+            """;
     }
 
     private static string AIModels(string modelId)

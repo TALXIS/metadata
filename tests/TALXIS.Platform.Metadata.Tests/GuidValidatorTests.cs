@@ -311,4 +311,71 @@ public class GuidValidatorTests : IDisposable
 
         Assert.Empty(results);
     }
+
+    [Fact]
+    public void DuplicatePluginTypeIds_InSameFile_Detected()
+    {
+        var dir = Path.Combine(_tempDir, "PluginAssemblies");
+        Directory.CreateDirectory(dir);
+
+        File.WriteAllText(Path.Combine(dir, "Utility.dll.data.xml"), """
+            <PluginAssembly FullName="Utility" PluginAssemblyId="{11111111-1111-1111-1111-111111111111}">
+              <PluginTypes>
+                <PluginType Name="Set" PluginTypeId="552f9a58-0b4b-4bdb-b0d1-a83d1d9a45ae" />
+                <PluginType Name="Get" PluginTypeId="552F9A58-0B4B-4BDB-B0D1-A83D1D9A45AE" />
+              </PluginTypes>
+            </PluginAssembly>
+            """);
+
+        var results = _validator.ValidateDirectory(_tempDir);
+
+        Assert.Equal(2, results.Count);
+        Assert.All(results, r => Assert.Equal(ValidationSeverity.Error, r.Severity));
+        Assert.All(results, r => Assert.Contains("this file (line", r.Message));
+    }
+
+    [Fact]
+    public void DistinctPluginTypeIds_InSameFile_NotFlagged()
+    {
+        var dir = Path.Combine(_tempDir, "PluginAssemblies");
+        Directory.CreateDirectory(dir);
+
+        File.WriteAllText(Path.Combine(dir, "Utility.dll.data.xml"), """
+            <PluginAssembly FullName="Utility" PluginAssemblyId="{11111111-1111-1111-1111-111111111111}">
+              <PluginTypes>
+                <PluginType Name="Set" PluginTypeId="552f9a58-0b4b-4bdb-b0d1-a83d1d9a45ae">
+                  <FriendlyName>552f9a58-0b4b-4bdb-b0d1-a83d1d9a45ae</FriendlyName>
+                </PluginType>
+                <PluginType Name="Get" PluginTypeId="279f1dba-f912-4720-b5dd-fa435c4241ea" />
+              </PluginTypes>
+            </PluginAssembly>
+            """);
+
+        var results = _validator.ValidateDirectory(_tempDir);
+
+        Assert.Empty(results);
+    }
+
+    [Fact]
+    public void DuplicatePluginTypeIds_AcrossAssemblies_Detected()
+    {
+        var dir = Path.Combine(_tempDir, "PluginAssemblies");
+        Directory.CreateDirectory(dir);
+
+        File.WriteAllText(Path.Combine(dir, "One.dll.data.xml"), """
+            <PluginAssembly PluginAssemblyId="{11111111-1111-1111-1111-111111111111}">
+              <PluginTypes><PluginType PluginTypeId="ac9fb20a-fe84-42cf-bf79-06c5d62b6ed2" /></PluginTypes>
+            </PluginAssembly>
+            """);
+        File.WriteAllText(Path.Combine(dir, "Two.dll.data.xml"), """
+            <PluginAssembly PluginAssemblyId="{22222222-2222-2222-2222-222222222222}">
+              <PluginTypes><PluginType PluginTypeId="ac9fb20a-fe84-42cf-bf79-06c5d62b6ed2" /></PluginTypes>
+            </PluginAssembly>
+            """);
+
+        var results = _validator.ValidateDirectory(_tempDir);
+
+        Assert.Equal(2, results.Count);
+        Assert.All(results, r => Assert.Equal(ValidationSeverity.Error, r.Severity));
+    }
 }
