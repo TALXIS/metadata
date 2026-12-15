@@ -42,7 +42,7 @@ the place its ordinal gives. Uninstalling the solution removes that section and 
 | Exporting a form, as managed or as unmanaged | Writes the difference between the form in effect and the form the managed layers beneath merge to (M19, M21, M22, M38), in the shape of M41 to M43. With no managed layer beneath, writes the whole form (M36) |
 | Exporting a sitemap, as managed or as unmanaged | Writes the difference, as for a form, in the shape of M37 (M28). With no managed layer beneath, writes the whole sitemap |
 | Installing as managed | Applies the difference to the form the environment has (M01). A difference for a form the environment lacks fails the import (M31) |
-| Importing as unmanaged | Merges a difference into the unmanaged layer. A whole form replaces the form of the unmanaged layer (M19) |
+| Importing as unmanaged | Replaces the target's own unmanaged changes to the form with what the import holds, a difference merged over the managed layers or a whole form (M19) |
 | Installing a patch | Applies the patch as M32 says |
 | Changing a solution layer | Merges the solution layers above it onto it again (M23) |
 | Uninstalling | Removes what that solution added, and nothing else (M25) |
@@ -100,8 +100,7 @@ exported over a managed layer as a sitemap difference (M37).
 - <a id="fd-8"></a>FD-8 DO compute the difference of a solution being built against the form or sitemap that the
   managed layers beneath merge to in the as-developed projection (M21), with the ordinals and marks of M09 to M15
 - <a id="fd-9"></a>FD-9 DO write a difference that the source files hold back as a difference, never as the whole form
-  or sitemap. An unmanaged import of the whole form replaces the unmanaged layer, and a managed one can't remove what
-  lies beneath (M19, M34)
+  or sitemap. A managed import of the whole form can't remove what lies beneath (M34)
 - <a id="fd-10"></a>FD-10 DO report a difference whose form or sitemap no solution layer beneath holds. Its import fails
   (M31)
 - <a id="fd-11"></a>FD-11 DO delete the file of a form whose difference becomes empty. The next export leaves the form
@@ -135,7 +134,7 @@ exported over a managed layer as a sitemap difference (M37).
 | M16 | After a merge, tabs, sections and event handlers are sorted by ordinal, and cells by ordinal modulo 10000. At the same ordinal a node of the difference goes before a node without a mark | Observed |
 | M17 | The merged form carries no ordinals and no marks. Its cells are laid out in form rows again from each cell's `colspan` and `rowspan`, 1 where a cell has none | Observed |
 | M18 | A form is whole when it carries no `solutionaction` XML attribute. A form that carries one is a difference | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#full-and-differential-form-xml) |
-| M19 | An unmanaged export of a form that is managed beneath writes a difference, and an unmanaged import merges that difference into the unmanaged layer. An unmanaged import of a whole form replaces the form of the unmanaged layer | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#maintaining-unmanaged-solutions-and-customizations-for-an-existing-form-across-multiple-development-environments). Observed for the export: recording of 9.2.26112, 2026-12 |
+| M19 | An unmanaged export of a form that is managed beneath writes a difference. Learn says that an unmanaged import of the difference merges it with the target's own unmanaged changes. A recording saw the import replace them instead: the form then held the managed layers merged with the difference only, and the target's own cells and section were gone. An unmanaged import of a whole form replaces the form of the unmanaged layer | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#maintaining-unmanaged-solutions-and-customizations-for-an-existing-form-across-multiple-development-environments). Observed for the export, and for the replacement on import without Overwrite Customizations: recording of 9.2.26112, 2026-12. The documentation says it merges |
 | M20 | The form in effect is the form of the unmanaged layer merged over the managed layers beneath it, section by section. An unmanaged change to a section conceals managed changes to that section, later updates included | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
 | M21 | The difference of a managed layer is taken against the form that the managed layers beneath it merge to | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#full-and-differential-form-xml), [FAQ on `solutionaction`](https://learn.microsoft.com/power-apps/maker/model-driven-apps/model-app-faq) |
 | M22 | An exported difference holds only what changed. A node added and removed again in the same unmanaged layer is not in it | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations), [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#customizing-an-existing-managed-form-and-maintaining-it-using-multiple-managed-solutions) |
@@ -173,8 +172,8 @@ exported over a managed layer as a sitemap difference (M37).
 - Installing a managed solution and uninstalling it again leaves the form as it was
 - A patch whose form is whole removes a node of its parent solution's managed layer that the patch lacks. A patch whose
   form is a difference removes nothing
-- An unmanaged import of a difference keeps the changes in the target's unmanaged layer. An unmanaged import of the
-  whole form replaces them
+- An unmanaged import of a difference over a form with unmanaged changes gives the form that a recording of the same
+  import shows
 - An update of an app module keeps a component instance that the new solution version no longer lists. An upgrade
   removes it
 - App modules resolve as fixtures recorded from an environment say they do
