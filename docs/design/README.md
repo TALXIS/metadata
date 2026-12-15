@@ -38,7 +38,8 @@ Each step is a pure function of the output of the step before it, and knows noth
 | Topic | Covers |
 |---|---|
 | [Component types](metadata/component-types.md) | Built-in and configured component types, when to add one, and the C# classes that represent them |
-| [Component instances](metadata/component-instances.md) | A component instance in memory: its values, its subcomponents, its solution, and which values are behavior or presentation |
+| [Solutions](metadata/solutions.md) | A solution's manifest, its publisher and prefixes, and solution versions |
+| [Component instances](metadata/component-instances.md) | A component instance in memory: its values, its subcomponents, and which values are behavior or presentation |
 | [Component elements](metadata/component-elements.md) | The parts inside a component instance, such as the tabs and sections of a form, and how each is identified |
 | [Labels](metadata/labels.md) | Text in every language: how labels are held, the base language, and how translations are read and written |
 

@@ -55,17 +55,10 @@ Each component instance records its origin: the identity of its
 [metadata source](../../platform/glossary.md#solutions-and-metadata) and a position in it. A diagnostic turns the origin
 into a file and a line, and writing back finds the files to change from it.
 
-### Solutions and publishers
+### Solutions
 
-A solution's manifest describes the solution around its component instances:
-
-| Part | Meaning |
-|---|---|
-| Unique name | Names the solution in every environment ([O17](../changing/solution-operations.md#how-dataverse-does-it)) |
-| Publisher | Owns the solution. Its customization prefix, such as `sd_`, starts the names of new component instances; its option value prefix starts the values of new options |
-| [Solution version](../../platform/glossary.md#solutions-and-metadata) | Four parts, compared on update, upgrade and patch |
-| [Root components](../../platform/glossary.md#solutions-and-metadata) | Each with all its subcomponents, with selected ones, or as a shell ([O12](../changing/solution-operations.md#how-dataverse-does-it)) |
-| Missing dependencies | What the target environment must already hold ([D03](../layering/dependencies.md#how-dataverse-does-it)) |
+Each component instance belongs to one or more solutions. What a solution and its publisher hold is in
+[solutions](solutions.md).
 
 ## Rules
 

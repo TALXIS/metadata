@@ -24,6 +24,7 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 |---|---|---|
 | Learn | [TALXIS/lab](https://github.com/TALXIS/lab) | A workshop that builds a workload with coding agents. Its checkpoints run the acceptance scenarios of all repositories together |
 | Learn | [TALXIS/docs](https://github.com/TALXIS/docs) | The public documentation at docs.talxis.com |
+| Learn | TALXIS/docs-patterns-practices, private | Patterns and practices for building workloads |
 | Build | [TALXIS/cli](https://github.com/TALXIS/cli) | `txc`, the command line: workspace edits as commands, templates mapped to them, deployment, sign-in, local environments, the language server's process |
 | Build | [TALXIS/sdk](https://github.com/TALXIS/sdk) | The build SDK: building, validating and packing solution projects, solution versions, and the graph of solutions the kernel loads, resolved from references |
 | Build | [TALXIS/templates](https://github.com/TALXIS/templates) | The template pack |
@@ -34,6 +35,7 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 | Run | TALXIS/backend, private | The server side of the TALXIS runtime: its process, Dataverse's Web API and organization service, messages with plug-ins and business rules, records and their security, sign-in by token, environment snapshots, the agent server |
 | Present | [TALXIS/base-controls](https://github.com/TALXIS/base-controls), the frontend | The UI side of the TALXIS runtime: controls, composites, pages, the shell, the look, data and metadata providers, lint rules, the TALXIS host |
 | Test | [TALXIS/testkit](https://github.com/TALXIS/testkit) | UI tests in plain language, with their step bindings, run against every host |
+| Prototype | TALXIS/designkit, private | Clickable prototypes from solution source files, rendered with the frontend on sample data |
 
 Three concerns belong to none of these repositories:
 
