@@ -57,6 +57,19 @@ describes.
 The kernel belongs to neither runtime, and both use it. A local environment is the backend on one machine, with a small
 database and sample data. It stands in for a Dataverse environment in tests and prototypes.
 
+### From an edit to the screen
+
+Development works like a hot reload: an edit in source files reaches an open screen without a restart. That holds only
+if every step does work in proportion to the change, never to the size of the workload:
+
+| Step | Does only | Rule |
+|---|---|---|
+| Write the source files | The lines of the component instances that changed | [WB-1](../design/loading-and-saving/writing-back.md#wb-1) |
+| Recompute the effective metadata | What the change touches, as a metadata delta | [MV-2](../design/layering/metadata-versions.md#mv-2) |
+| Regenerate code | The files whose entities or messages changed | [CG-7](../design/serving/code-generation.md#cg-7) |
+| Apply it to a local environment | The changed component instances, announced by id | BWF-4 in TALXIS/backend, workspace following |
+| Redraw the screen | The changed component instances; the route, the open record and unsaved input stay | [FDP-4](https://github.com/TALXIS/base-controls/blob/master/docs/design/data/data-providers.md#fdp-4) |
+
 ## Seams
 
 The kernel meets every other program at a [seam](glossary.md#seam):
