@@ -1,8 +1,8 @@
 # Component types
 
-A [solution](../../platform/glossary.md#solutions-and-metadata) is what Dataverse deploys: a set of entities, attributes, forms,
-views, app modules and other things. Each kind of thing is a component type. Each thing in a solution is a
-component instance of one component type. The kernel, the C# library in this repository, must handle every
+A [solution](../../platform/glossary.md#solutions-and-metadata) is what Dataverse deploys: a set of entities,
+attributes, forms, views, app modules and other things. Each kind of thing is a component type. Each thing in a solution
+is a component instance of one component type. The kernel, the C# library in this repository, must handle every
 component type, including new ones that a solution defines for itself.
 
 ## Example
@@ -19,8 +19,9 @@ component instances:
 | The checklist "Ticket triage", a record of the entity `contoso_checklist` | Checklist, configured | From the base solution, which defines it |
 
 The checklist is a component instance because a solution can include and deploy it, and several solutions can change it,
-as with a form. The tab "Details" of the main form is not: it is a part of the form with no id of its own, a
-[component element](component-elements.md).
+as with a form. The tab "Details" of the main form is not. It is a [component element](component-elements.md): a
+solution can't include it alone, only the form that holds it. Within the form, its optional `id` attribute, a GUID,
+identifies it.
 
 ## How it works
 
@@ -33,8 +34,9 @@ It says:
 - how a component instance is identified;
 - the properties of a component instance, and which of them point at other component instances, which are then its
   dependencies;
-- whether, when several solutions change one component instance, the top [solution layer](../../platform/glossary.md#layers) wins
-  or all the changes are merged ([Merging](../layering/merging.md));
+- whether, when several solutions change one component instance, the top
+  [solution layer](../../platform/glossary.md#layers) wins or all the changes are merged
+  ([Merging](../layering/merging.md));
 - whether an import with the option Overwrite Customizations, which discards changes made directly in an environment,
   replaces its component instances;
 - how its component instances are stored in each file format, such as the unpacked source files of SolutionPackager.
@@ -74,8 +76,8 @@ differ.
 - <a id="ct-1"></a>CT-1 DO identify a component type by its name. Dataverse gives a configured component type a
   different code in each environment
 - <a id="ct-2"></a>CT-2 DO NOT use a component type code outside the Dataverse
-  [runtime profile](../../platform/glossary.md#solutions-and-metadata). The code is a fact about Dataverse, while the rest of the
-  metadata is the same on every runtime
+  [runtime profile](../../platform/glossary.md#solutions-and-metadata). The code is a fact about Dataverse, while the
+  rest of the metadata is the same on every runtime
 - <a id="ct-3"></a>CT-3 DO take component type definitions from the whole workspace, dependencies included. A
   configured component type is usually defined in another solution than its component instances
 - <a id="ct-4"></a>CT-4 DO write readers, validation rules, workspace edits and queries against the C# classes of
