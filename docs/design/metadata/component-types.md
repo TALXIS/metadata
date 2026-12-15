@@ -124,8 +124,8 @@ differ.
 - <a id="ct-14"></a>CT-14 DO delete the subcomponents of a component instance with it, so that no attribute outlives its
   entity
 - <a id="ct-15"></a>CT-15 DO merge the solution layers of a component instance as its component type definition says.
-  Dataverse merges app modules, forms and sitemaps and lets the top solution layer win for every other component type
-  (T07), and the kernel must match it
+  Dataverse merges app modules, forms and sitemaps, has rules of its own for option sets and security roles, and lets
+  the top solution layer win for every other component type (T07). The kernel must match it
 - <a id="ct-16"></a>CT-16 DO treat a [composite definition](../../platform/glossary.md#user-interface) that only
   developers' deployments change as a component instance of a configured component type that the frontend ships in a
   solution, and one that users or administrators change at runtime as a record (CT-11). The kernel then checks and
@@ -144,7 +144,7 @@ recording must confirm it before much code depends on it).
 | T04 | A component instance of a configured component type is identified by an alternate key of its entity, or by its primary key where the entity has none | Assumed |
 | T05 | A `solutioncomponentconfiguration` record makes an entity a configured component type. It points at the entity and says whether its component instances are stored as XML or JSON | Documentation: [solutioncomponentconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentconfiguration) |
 | T06 | A configured component type has no XML schema. Stored as XML, its root XML element is named after its entity, and the child XML elements after that entity's attributes | Assumed |
-| T07 | App modules, forms and sitemaps merge the changes of every solution layer. Every other component type takes its top solution layer | Documentation: [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm#merge-behavior) |
+| T07 | App modules, forms and sitemaps merge the changes of every solution layer. Option sets and security roles have rules of their own ([merging](../layering/merging.md#how-dataverse-does-it), R02 to R05). Every other component type takes its top solution layer | Documentation: [solution layers](https://learn.microsoft.com/power-platform/alm/solution-layers-alm#merge-behavior), [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged) |
 | T08 | Overwrite Customizations does not apply to forms: an imported form is merged with the solution layers it has | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
 
 ## Acceptance
