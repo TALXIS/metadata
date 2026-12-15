@@ -44,6 +44,7 @@ the place its ordinal gives. Uninstalling the solution removes that section and 
 | Installing a patch | Applies only what the difference adds: a removal in a patch has no effect (M32) |
 | Uninstalling | Removes what that solution added, and nothing else (M25) |
 | Reading an unmanaged solution | Computes, where the source files hold a whole form, the difference from what lies beneath ([FD-6](#fd-6)) |
+| Reading a folder extracted as both managed and unmanaged | Takes the managed solution's forms and sitemap, each of which may be a difference, from the `_managed` files where they exist ([F19](../loading-and-saving/formats.md#how-dataverse-does-it)) |
 
 Computing a difference and applying it are exact inverses. The kernel needs both directions to resolve solution layers
 and to write a managed solution. Computing also says what an edit adds to the solution being edited, when the form came

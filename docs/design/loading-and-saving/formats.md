@@ -41,7 +41,28 @@ The formats, in the order they matter:
 |---|---|---|
 | SolutionPackager folder | The XML layout that SolutionPackager unpacks a solution zip into: `Other/Solution.xml`, `Other/Customizations.xml` and folders such as `Entities` (F01) | Every solution kept in source control uses it, so writing it back without noise is a hard constraint |
 | [Solution zip](../../platform/glossary.md#code-structure) | The packed file that Dataverse imports and exports | A solution nupkg carries one |
-| Others | The YAML layout that Dataverse Git integration writes (F01), the [metadata snapshot](metadata-snapshots.md) format, and formats that TALXIS defines | Each is one more format package and changes nothing else |
+| Others | The YAML layout that Dataverse Git integration writes (F01, F22), the [metadata snapshot](metadata-snapshots.md) format, and formats that TALXIS defines | Each is one more format package and changes nothing else |
+
+### The SolutionPackager folder
+
+The SolutionPackager format package reads and writes the folder exactly as SolutionPackager extracts it (F08 to F21).
+Each component type definition names the XML element in `customizations.xml` (F09), the folder, the file name pattern
+and one of four shapes:
+
+| Shape | Example from the support desk |
+|---|---|
+| One file for all component instances (F10) | `Other/SiteMap.xml` |
+| One file for each component instance (F11) | `OptionSets/sd_priority.xml` |
+| A folder for each component instance, with files for its subcomponents (F12) | `Entities/sd_ticket/Entity.xml`, and the main form of tickets in `Entities/sd_ticket/FormXml/main` |
+| A content file beside a data file (F13) | `WebResources/sd_/scripts/ticket.js` beside `ticket.js.data.xml` |
+
+The generic reader and writer serve the first two shapes and the layout of configured component types (F05). The other
+two shapes need overrides ([FM-10](#fm-10)).
+
+The format package keeps what SolutionPackager leaves alone, and writes it back unchanged ([FM-7](#fm-7)). That covers
+an XML element left in `Other/Customizations.xml`, and a file that no component type claims (F08, F17). A folder
+extracted as both managed and unmanaged holds the managed variant in `_managed` files (F18, F19). A folder may lack
+files that `/map` supplies when it is packed (F21).
 
 ### Round trip
 
@@ -89,9 +110,25 @@ recording must confirm it before much code depends on it).
 | F02 | SolutionPackager's `/localize` option extracts all string resources into RESX files, and merges them back on pack | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#solutionpackager-command-line-arguments) |
 | F03 | With `/localize`, the XML files still hold every label inline | Assumed |
 | F04 | Besides the file format ([T05](../metadata/component-types.md#how-dataverse-does-it)), a `solutioncomponentconfiguration` record has the attributes `filescope` (None, Individual or Global) and `isonetoonechildcomponent` | Documentation: [solutioncomponentconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentconfiguration) |
-| F05 | These attributes lay out the component instances of a configured component type. Individual gives one file each, `<entity set>/<key>/<logical name>.xml`; Global gives one file for all, `Assets/<entity set>.xml`. Subcomponents take the same shape inside their parent's folder, and a one-to-one subcomponent needs no `<key>` folder | Assumed |
+| F05 | The attributes of F04 lay out the component instances of a configured component type. Individual gives one file each, `<entity set>/<key>/<logical name>.xml`; Global gives one file for all, `Assets/<entity set>.xml`. The `<key>` folder is the value of the entity's export key. The root XML element carries that value as an XML attribute too. An entity without an export key uses its primary key. Subcomponents take the same shape inside their parent's folder, and a one-to-one subcomponent needs no `<key>` folder | Observed for Individual, Global and the export key: fixture `tests/TALXIS.Platform.Metadata.Tests/TestData/SolutionAwareDataWorkspace`. Subcomponents and the primary key are assumed |
 | F06 | A `solutioncomponentattributeconfiguration` record can mark an attribute `isexportedasfile`, with a `fileextension` and an `encodingformat` (Base64 or UTF8). Its value is then a file beside the file of its component instance | Documentation: [solutioncomponentattributeconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentattributeconfiguration); where the file goes is assumed |
 | F07 | Associations between component instances of a configured component type are relationship XML elements in `Customizations.xml` | Assumed |
+| F08 | SolutionPackager moves the component instances of each component type it knows out of `customizations.xml` into files of their own. What remains goes to `Other/Customizations.xml` unchanged. A file of the solution zip that no component type claims is extracted unchanged at its path. Packing adds such files back, except those under `bin` and `obj` | Documentation that it splits a solution zip into files: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool); the rest is assumed |
+| F09 | In `customizations.xml`, the component instances of one component type sit in one XML element under the root XML element `ImportExportXml`. Most are named as the plural of the component type, such as `Entities`, `Roles`, `Workflows`, `WebResources` and `AppModules`. Exceptions include `optionsets`, `EntityRelationships`, `SolutionPluginAssemblies`, `CustomControls` for code components and `SiteMap`. Further exceptions are `RibbonDiffXml` for ribbon changes outside any entity, `Maps` for import maps, `serviceplans` and `serviceplanappmodulesset` | Assumed |
+| F10 | Some component types keep all their component instances in one file. The sitemap is `Other/SiteMap.xml`, and ribbon changes outside any entity are `Other/RibbonCustomization.xml`. Connection roles, field security profiles and entity maps are `Other/ConnectionRoles.xml`, `Other/FieldSecurityProfiles.xml` and `Other/EntityMaps.xml`. Service endpoints are `PluginAssemblies/ServiceEndpoints.xml`. Service plans are `ServicePlans/ServicePlans.xml` and `ServicePlans/ServicePlanAppModules.xml` | Assumed |
+| F11 | Most other component types keep one file for each component instance, in a folder of their own. The folders are `OptionSets`, `Roles`, `Dashboards`, `Dialogs`, `Templates`, `SdkMessages`, `SdkMessageProcessingSteps`, `EntityPrivileges`, `MobileOfflineProfiles` and `SyncAttributeMappingProfiles`. Further folders are `TeamTemplates`, `InteractionCentricDashboards`, `EntityDataProviders`, `EntityDataSources`, `WebWizards`, `Maps`, `ComplexControls` and `Connectors`. `ChannelAccess` has the subfolders `Profiles` and `ProfileRules`. The file is named after the component instance's name, with characters that a file name can't hold replaced. Where it has no name, as a dashboard, a dialog, a plug-in step or a privilege, its id names the file. A canvas app is `CanvasApps/<name>.meta.xml`, and a stored procedure is a `.sql` file in `StoredProcedures`. An email template keeps its subject, body and attachments in files of their own | Assumed |
+| F12 | An entity is a folder `Entities/<schema name>` holding `Entity.xml`, its ribbon changes in `RibbonDiff.xml`, and each form as `FormXml/<kind of form>/{form id}.xml`, such as `FormXml/main`. The folder also holds each view as `SavedQueries/{view id}.xml` and each chart as `Visualizations/{chart id}.xml`. An app module is `AppModules/<unique name>/AppModule.xml`, with its navigation settings in a subfolder, and its sitemap is `AppModuleSiteMaps/<unique name>/AppModuleSiteMap.xml` | Documentation for `Entity.xml`, `RibbonDiff.xml` and forms: [code components ALM](https://learn.microsoft.com/power-apps/developer/component-framework/code-components-alm#using-solutionpackager-with-code-components); the rest is assumed |
+| F13 | A code component is a folder `Controls/<namespace>.<constructor>`. The folder holds the files of its build and `ControlManifest.xml.data.xml`, which describes them for packing. Web resources, plug-in assemblies, reports and workflows are stored the same way. Their content stays as it is, such as a script, an assembly or the XAML of a workflow, beside a `.data.xml` file | Documentation for code components: [code components ALM](https://learn.microsoft.com/power-apps/developer/component-framework/code-components-alm#using-solutionpackager-with-code-components); the other component types are assumed |
+| F14 | `Other/Relationships.xml` lists the names of the solution's relationships, and `Other/Relationships/<entity>.xml` holds the relationships of each entity. Packing fails when two relationships have the same name | Assumed |
+| F15 | A workflow carries its id in the XML attribute `WorkflowId`, a plug-in assembly in `PluginAssemblyId`, and a plug-in step in `SdkMessageProcessingStepId`. A security role carries it in the XML attribute `id`, and a field security profile in `fieldsecurityprofileid`. A web resource, a report and an SDK message carry it in the XML element `WebResourceId`, `reportid` and `SdkMessageId`. A dashboard and a dialog carry it in the XML element `FormId`. An entity, a global option set and a relationship are identified by their `Name`. A code component is identified by `<namespace>.<constructor>`, and an entity map by its source and target entity | Assumed |
+| F16 | A file of its own declares on its root XML element the namespaces that `customizations.xml` declares, such as `xmlns:xsi`. Packing moves the declarations back to the root of `customizations.xml` | Assumed |
+| F17 | SolutionPackager may not know an XML element of `customizations.xml` whose first child has a name. It then makes a folder named after that XML element, with a file `<name>.meta.xml` for each child. The name is the first value found, in this order: `<Name>`, `@Name`, `<SchemaName>`, `<name>`, `@name`, `<schemaName>`, where `@` marks an XML attribute. A child without any of them is named by a hash of its content. An unknown XML element whose first child has no name stays in `Other/Customizations.xml` | Assumed |
+| F18 | With `/packagetype:Both`, SolutionPackager extracts the unmanaged and the managed solution zip of one solution into one folder and keeps their differences. Packing that folder makes either solution zip, or both | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#managed-and-unmanaged-solutions) |
+| F19 | Where the two differ, such a folder holds a second file with the suffix `_managed`, such as `Other/Solution_managed.xml` and `Other/SiteMap_managed.xml`. This happens for the solution manifest, the files of an entity, the sitemap, app modules and app module sitemaps. Packing the managed solution zip takes the `_managed` file where one exists | Assumed |
+| F20 | `/localize` writes one RESX file for each language, `Resources/<language code>/resources.<language code>.resx`, and `/sourceLoc` writes a template, `Resources/template_resources.resx`. The labels of configured component types stay in their XML files | Documentation that `/sourceLoc` writes a template: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#solutionpackager-command-line-arguments); the file names and configured component types are assumed |
+| F21 | With `/map`, packing reads each file that matches a directive from another location, such as a plug-in assembly from its build output. The folder in source control may then lack that file. A directive maps a folder, a file to a file, or a file name pattern to a path | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#use-the-map-command-argument) |
+| F22 | The YAML source control format holds `solutions/<unique name>/solution.yml` in place of `Solution.xml`, and the publisher in `publishers/<unique name>/publisher.yml`. Each solution's `solutioncomponents.yml` lists the paths of its component instances, so several solutions share one folder. Folders of component types are lower case, such as `entities/<entity>/formxml`, with a file for each subcomponent, attributes included. Environment variable values are one file, `environment_variable_values.json`. SolutionPackager converts XML files to YAML and back | Documentation: [YAML source control format](https://learn.microsoft.com/power-platform/alm/solution-source-control-yaml-format) |
+| F23 | An exported solution numbers the date and time behavior of an attribute 1 user local, 2 date only, 3 time zone independent | Observed |
 
 ## Acceptance
 
@@ -102,6 +139,10 @@ recording must confirm it before much code depends on it).
   are written back unchanged
 - A solution extracted with `/localize` loads with the same labels as the same solution extracted without it
 - The same solution read from a solution zip and from a SolutionPackager folder gives equal metadata
+- A component instance created in memory is written where SolutionPackager's extract would put it, in its shape, folder
+  and file name
+- A folder extracted with `/packagetype:Both` loads as the unmanaged solution, and as the managed one from its
+  `_managed` files
 
 ## Related
 

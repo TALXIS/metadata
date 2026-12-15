@@ -31,7 +31,7 @@
 
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'TALXIS.Platform.Metadata' and '$(TargetFramework)' == 'netstandard2.0'">
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)README.md;$(MSBuildThisFileDirectory)AGENTS.md;$(MSBuildThisFileDirectory)CONTRIBUTING.md;$(MSBuildThisFileDirectory)docs/**/*.md"
-                     Exclude="$(MSBuildThisFileDirectory)docs/platform/glossary.md;$(MSBuildThisFileDirectory)docs/reference-*.md"
+                     Exclude="$(MSBuildThisFileDirectory)docs/platform/glossary.md"
                      GlossaryCheck="true" />
   </ItemGroup>
 </Project>

@@ -23,6 +23,10 @@ A solution is written from its own [contributions](formats.md#what-a-format-pack
 [effective metadata](../../platform/glossary.md#solutions-and-metadata). The effective metadata also holds what other
 solutions contribute.
 
+A deleted component instance takes its files with it, as SolutionPackager's extract deletes the files a solution no
+longer has (B02). A new entry of a list that SolutionPackager sorts, such as the root components of `Solution.xml`, goes
+where its extract would put it (B03). The next extract from Dataverse then leaves the file as the kernel wrote it.
+
 ### All or nothing
 
 The files of one workspace edit are written through a transactional file set, which discards every write if one fails
@@ -43,16 +47,31 @@ file changed in the file set since the kernel read it.
   component instances of other solutions are copied into it
 - <a id="wb-6"></a>WB-6 DO NOT change the source files of a solution because the kernel was updated. Every repository
   would then get a diff that nobody asked for
+- <a id="wb-7"></a>WB-7 DO put a new entry of a list that SolutionPackager sorts at its sorted place (B03). The next
+  extract from Dataverse would otherwise move it, and the diff would show a change that nobody made
+
+## How Dataverse does it
+
+Evidence is documentation (Microsoft Learn), observed (a recording from an environment) or assumed (not yet shown; a
+recording must confirm it before much code depends on it).
+
+| Id | Behavior | Evidence |
+|---|---|---|
+| B01 | SolutionPackager's extract leaves a file untouched when its content is unchanged, so only changed files show in a diff. It skips a read-only file unless `/clobber` is set | Documentation: [source control with solution files](https://learn.microsoft.com/power-platform/alm/use-source-control-solution-files) |
+| B02 | With `/allowDelete:Yes`, extract deletes the files in the folder that the solution no longer has | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#solutionpackager-command-line-arguments) |
+| B03 | Extract sorts the root components and the `MissingDependencies` of `Solution.xml` by component type code, then schema name, then id. It writes the component instances of an app module in a stable order of its own | Assumed |
 
 ## Acceptance
 
 - A component instance created in memory is written, and a changed one touches only its own files
 - A write that fails halfway leaves every file as it was
 - A write is refused when one of its files changed since the kernel read it
+- Deleting a component instance deletes its files and no others
+- A root component added by a workspace edit lands where SolutionPackager's extract puts it
 
 ## Related
 
-- [Formats](formats.md): how a format package keeps the bytes of unchanged content
+- [Formats](formats.md): how a format package keeps the bytes of unchanged content, and the SolutionPackager folder
 - [Workspace edits](../changing/workspace-edits.md): the changes that are written back
 - [Metadata sources](metadata-sources.md): file sets and transactional file sets
 - [Metadata versions](../layering/metadata-versions.md): the metadata delta of a change

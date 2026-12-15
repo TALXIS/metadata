@@ -171,11 +171,12 @@ Defects in reading and writing that belong to no milestone.
 
 | Id | Design | Code |
 |---|---|---|
-| G011 | The date and time behavior of an attribute is read as exported solutions number it: 1 user local, 2 date only, 3 time zone independent (observed) | The reader takes 1 as date only, 2 as time zone independent and 3 as user local. The writer mirrors it |
+| G011 | The date and time behavior of an attribute is read as exported solutions number it ([F23](design/loading-and-saving/formats.md#how-dataverse-does-it)) | The reader takes 1 as date only, 2 as time zone independent and 3 as user local. The writer mirrors it |
 | G012 | The reader reads the flags of a view | `IsQuickFindQuery` and `IsPrivate` are C# properties of the view class. Nothing sets them |
 | G013 | [MA-2](design/serving/metadata-api.md#ma-2): a lookup attribute knows its target entities | `Targets` is a C# property of the lookup attribute class and the reader does not set it. A resolver from relationships exists inside `TALXIS.Platform.Metadata.DataMigration` only |
 | G014 | [FM-3](design/loading-and-saving/formats.md#fm-3) | The writer rebuilds the root components of the manifest: it adds an omitted `behavior` XML attribute and drops XML attributes that no C# property holds. A file in another encoding is written as UTF-8 |
 | G015 | [DG-1](design/checking/diagnostics.md#dg-1), for the FetchXML of a view in every form the view file holds the query in | In escaped text the column is off by the characters that the escapes before it add (`SavedQueryValidator`) |
+| G016 | Workflows, plug-in assemblies and environment variables are stored where SolutionPackager stores them ([F13, F22](design/loading-and-saving/formats.md#how-dataverse-does-it)) | `ComponentDefinitionRegistry` registers `Workflows/Workflows.xml`, `PluginAssemblies/PluginAssemblies.xml` and `EnvironmentVariables/<name>.xml`. The fixture `SampleWorkspace` uses `EnvironmentVariableDefinitions/<name>.xml` |
 
 ## Code rules
 
