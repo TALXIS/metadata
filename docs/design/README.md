@@ -1,7 +1,7 @@
 # Kernel design documents
 
-The kernel's design documents describe where the kernel will end up. Coding agents converge on them, and a review of
-every pull request checks the change against their rules ([Review](review.md)).
+The kernel's design documents describe where the kernel will end up. The code converges on them, and a review of every
+pull request checks the change against their rules ([Review](review.md)).
 
 Each topic answers one question under the headings of [CN-29](../platform/contributing.md#cn-29). Each rule has an
 anchor that a review comment cites, such as [CT-8](metadata/component-types.md#ct-8).
@@ -16,7 +16,7 @@ description or any other document. An error in them is corrected in a pull reque
 |---|---|
 | [Purpose](purpose.md) | What the kernel is for, who uses it, what it leaves to other repositories, and the support desk of the examples |
 | [Principles](principles.md) | The stances that decide a design question anywhere in the kernel, and what counts as evidence of Dataverse's behavior |
-| [Review](review.md) | How a reviewer checks a kernel pull request against these documents |
+| [Review](review.md) | The questions a review of a kernel pull request asks, beside those every repository asks |
 
 ## How the parts fit
 

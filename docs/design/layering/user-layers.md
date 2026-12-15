@@ -14,11 +14,12 @@ In the [support desk](../purpose.md#example), the view "Active tickets" is chang
 | Where | Its change to the view "Active tickets" |
 |---|---|
 | Solution layers | Columns: title, `sd_priority`, created on |
-| User layer of the team "Tier 1 agents" | Adds the filter: owned by the team |
-| User layer of one agent | Removes the column "created on" and puts `sd_priority` first |
+| User layer of the team "Tier 1 support" | Adds the filter: owned by the team |
+| User layer of one support engineer | Removes the column "created on" and puts `sd_priority` first |
 
-A later deployment adds the column "customer" to the view. The agent then sees `sd_priority`, title and customer, for
-tickets owned by the team. A Dataverse personal view, copied before the deployment, would not show the new column (U04).
+A later deployment adds the column "customer" to the view. The support engineer then sees `sd_priority`, title and
+customer, for tickets owned by the team. A Dataverse personal view, copied before the deployment, would not show the new
+column (U04).
 
 ## How it works
 
@@ -37,10 +38,20 @@ these:
 | Applies to | What a user layer may change |
 |---|---|
 | Form | Its layout |
-| View | Its attributes, their order and its filter |
+| View | Its attributes, their order, their widths and its filter |
+| Entity, in an app module | The view selected for it |
 | Sitemap | Navigation |
 | Command bar | The arrangement of commands |
+| Composite definition held as a component instance | What its composite's JSON schema marks as presentation |
 | Any of these | Formatting |
+
+### On Dataverse
+
+Dataverse holds no user layers, only personal views, charts and dashboards (U05). The kernel resolves user layers in the
+browser there ([UL-8](#ul-8)). Open: where Dataverse stores them. The intended way is configured component types for
+user-defined attributes, forms and sitemaps, first in solutions of TALXIS, later known to the kernel by name. Until
+then, nothing stores general user layers on Dataverse. Each solution layer of a configured component type holds a whole
+record ([component types](../metadata/component-types.md#sub-parts-with-solution-layers-of-their-own)).
 
 ## Rules
 
@@ -82,7 +93,8 @@ these:
 
 ## Acceptance
 
-- After the deployment of the example, the agent sees `sd_priority`, title and customer, for tickets owned by the team
+- After the deployment of the example, the support engineer sees `sd_priority`, title and customer, for tickets owned by
+  the team
 - A person's change to a form, a view, navigation or commands is seen by that person only
 - Resolving without user layers gives exactly Dataverse's result
 

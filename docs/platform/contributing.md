@@ -15,8 +15,8 @@ after the glossary's term ([CN-4](#cn-4)). Adding the name to the analyzer's bas
 ## Terms
 
 The terms of every document and of the code have the meanings the [glossary](glossary.md) gives. The kernel's analyzer
-checks C# type names and documents against it ([code rules](../code-rules.md#enforcement)), and the backend runs the
-same analyzer. The frontend's lint rules check its names in code.
+checks C# type names and documents against it ([code rules](../code-rules.md#enforcement)). The backend runs the same
+analyzer over its documents, also before it has code. The frontend's lint rules check its names in code.
 
 - <a id="cn-1"></a>CN-1 DO use each term in the sense the glossary gives, in its full form where a shorter one reads two
   ways
@@ -69,6 +69,9 @@ A check is anything that fails a build or a test. Checks come in four kinds, fro
   matching change for each [consumer](glossary.md#consumer), or a link to it
 - <a id="cn-17"></a>CN-17 DO explain in a comment why the code does what it does, not what it does
 - <a id="cn-18"></a>CN-18 CONSIDER deleting code before adding it
+- <a id="cn-39"></a>CN-39 DO refuse what the code can't do as Dataverse does, with an error or a diagnostic that says
+  so, and never approximate it, such as with a success for a message whose effect it skips. A caller would otherwise
+  build on behavior that Dataverse doesn't have
 
 ## Diagnostic codes
 
@@ -154,11 +157,21 @@ The documents of each repository describe its target: where it will end up. Two 
 
 ## Between repositories
 
+Other repositories also link these pages and headings of the kernel:
+
+| Target | Linked for |
+|---|---|
+| `docs/code-rules.md` | The code rules that hold in the backend too |
+| `docs/design/principles.md#evidence` | The kinds of evidence in every "How Dataverse does it" table |
+| `docs/design/structure/performance.md#budgets` | The kernel's budgets |
+| `docs/platform/contributing.md#checks` | The rules for checks |
+| `docs/platform/contributing.md#documents` | The rules for documents |
+
 - <a id="cn-35"></a>CN-35 DO merge a change that spans repositories in this order: the kernel, then the backend and the
   frontend. A link or a reference to the kernel then resolves when it lands
 - <a id="cn-36"></a>CN-36 DO link to another repository with an absolute link to its default branch, and only to the
-  [platform overview](overview.md), the glossary, its `docs/design/README.md`, a topic, a fixed heading or a rule
-  anchor. That repository's link check can't see a broken link from here
+  [platform overview](overview.md), the glossary, its `docs/design/README.md`, a topic, a fixed heading, a rule anchor
+  or a target of the table above, which keeps its name. That repository's link check can't see a broken link from here
 - <a id="cn-37"></a>CN-37 DO NOT link to TALXIS/backend from a public repository; name it instead. The backend is
   private, so the link fails for readers outside the organization
 - <a id="cn-38"></a>CN-38 DO follow the kernel where its documents and another repository's overlap, and the backend

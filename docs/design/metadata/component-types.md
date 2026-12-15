@@ -21,10 +21,10 @@ All five component types are built into Dataverse and into the kernel. The tab "
 component instance. It is a [component element](component-elements.md): a solution can't include it alone, only the form
 that holds it. Within the form, its optional XML attribute `id`, a GUID, identifies it.
 
-The team also wants checklists that agents tick off while they triage a ticket. A checklist is not a new component type.
-Support managers change checklists in production, so they are records of an entity `sd_checklist`. If every environment
-must start with the same checklists, a [data package](../../platform/glossary.md#code-structure) moves those records
-with the deployment.
+The team also wants checklists that support engineers tick off while they triage a ticket. A checklist is not a new
+component type. Support managers change checklists in production, so they are records of an entity `sd_checklist`. If
+every environment must start with the same checklists, a [data package](../../platform/glossary.md#code-structure) moves
+those records with the deployment.
 
 ## How it works
 
@@ -66,6 +66,17 @@ component type definition: its values are the attributes of the component type's
 A component type costs time in every solution import, load, check and merge, in Dataverse and in the kernel. Its shape
 can't change once solutions contain its component instances. So most configuration is records of an entity, as the
 checklists of the [example](#example) are ([CT-11](#ct-11) to [CT-13](#ct-13)).
+
+### Sub-parts with solution layers of their own
+
+Each solution layer of a component instance of a configured component type holds the whole record, and the top
+solution layer wins (T16). Forms and sitemaps merge their component elements across solution layers, but that merge is
+fixed for their XML elements. A configured component type can't take part in it, whether its files hold XML or JSON.
+
+A component type whose sub-parts need solution layers of their own is a parent with
+[subcomponents](../../platform/glossary.md#subcomponent): the children of a parent-child relationship (T12). Each child
+has solution layers of its own, so a solution above carries only the children it changes (T17). T18 gives the limits of
+this design. A component element, by contrast, has no solution layers of its own.
 
 ### One folder for each built-in component type
 
@@ -111,10 +122,11 @@ differ.
   entity
 - <a id="ct-16"></a>CT-16 DO merge the solution layers of a component instance by the layer merge behavior its
   component type definition names ([MG-1](../layering/merging.md#mg-1))
-- <a id="ct-17"></a>CT-17 DO hold a [composite definition](../../platform/glossary.md#user-interface) that only
-  deployments change as a component instance of a configured component type, which the frontend ships, and check the
-  entities, attributes and views it names. Hold one that users or administrators change at runtime as records
-  ([CT-12](#ct-12))
+- <a id="ct-17"></a>CT-17 DO hold a [composite definition](../../platform/glossary.md#composite-definition) that only
+  deployments change as a component instance of a configured component type
+  ([sub-parts](#sub-parts-with-solution-layers-of-their-own)), which the frontend ships. Check the entities, attributes
+  and views it names, and its values against the JSON schema that the frontend ships with the configured component type.
+  Hold one that users or administrators change at runtime as records ([CT-12](#ct-12))
 
 ## How Dataverse does it
 
@@ -128,15 +140,21 @@ differ.
 | T09 | An entity becomes a configured component type when it is made solution-aware. Dataverse then registers a component type definition for it and creates its `solutioncomponentconfiguration`, named after the entity, with the defaults of [F05](../loading-and-saving/formats.md#how-dataverse-does-it) | Observed |
 | T10 | Dataverse imports, exports and uninstalls each component instance of a configured component type through messages of their own, so plug-ins registered on them run for every component instance. An import creates, updates or associates; an uninstall deletes, updates or disassociates; an export reads. A failure in one fails the whole import | Observed |
 | T11 | An attribute of the entity of a configured component type can be marked as not layered. Every solution layer of a component instance then shares its value, and a change to it creates no unmanaged layer | Observed |
-| T12 | A configured component type can be the child of another through a parental relationship. Its component instances are exported inside their parent's. Adding a child to a solution adds its parent as required, and adding the parent adds its children. Each association between two of them is a component instance of an intersect entity, itself a configured component type ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)) | Observed |
+| T12 | A configured component type can be the child of another. Under a parent-child relationship, a child is exported inside its parent's XML element, needs its parent, shares its security and ownership, and can't be deleted alone. Under a parental relationship, the child stays an independent component instance, exported on its own, with security and ownership of its own. Either way, adding a child to a solution adds its parent as required, and adding the parent adds its children. Each association between two of them is a component instance of an intersect entity, itself a configured component type ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)) | Observed |
 | T13 | A component instance of a configured component type that carries only its export key values is a shell, and an import leaves it as it is. A deleted one is exported as [F26](../loading-and-saving/formats.md#how-dataverse-does-it) says | Observed |
 | T14 | Code components and canvas apps have files of their own outside `customizations.xml`, and import handling of their own | Assumed |
 | T15 | The component type code of a configured component type is 10000 or more, as the `ObjectTypeCode` of every custom entity is | Assumed |
+| T16 | Each solution layer of a component instance of a configured component type holds the whole record, and the top solution layer wins. No setting of `solutioncomponentconfiguration` and no extension point merges the parts of one record from several solution layers. The merge of forms and sitemaps by XML element is fixed for those component types | Observed |
+| T17 | Each child of a configured component type (T12) has solution layers of its own. A solution above can carry only the children it changes, while the parent is present beneath | Observed |
+| T18 | An upper solution layer can't mark a child as removed: a soft delete, where the configuration of the component type enables it, or an attribute that hides the child stands in. The order of children needs an attribute of its own. The parent record itself is top wins | Observed |
 
 ## Acceptance
 
 - A configured component type with no C# class is read, checked against its component type definition, merged, written
   and answered by the [metadata API](../serving/metadata-api.md)
+- A composite definition with a value that its JSON schema doesn't allow fails validation with one diagnostic
+- A solution above a parent configured component type that changes one child carries only that child. The effective
+  metadata holds the other children as the solution beneath has them
 
 ## Related
 

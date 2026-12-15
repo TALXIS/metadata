@@ -33,15 +33,16 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 | Build | [TALXIS/ubml](https://github.com/TALXIS/ubml) | UBML, a notation for what a business needs, which gives coding agents direction |
 | Understand and check | [TALXIS/metadata](https://github.com/TALXIS/metadata), the kernel | What solutions mean, as a library without a process: solution layers, effective metadata, validation, workspace edits, typed code, and the answers at its [seams](#seams). Beside it, the query library and the data packages library |
 | Run | TALXIS/backend, private | The server side of the TALXIS runtime: its process, Dataverse's Web API and organization service, messages with plug-ins and business rules, records and their security, sign-in by token, environment snapshots, the agent server |
-| Present | [TALXIS/base-controls](https://github.com/TALXIS/base-controls), the frontend | The UI side of the TALXIS runtime: controls, composites, pages, the shell, the look, data and metadata providers, lint rules, the TALXIS host |
+| Present | [TALXIS/base-controls](https://github.com/TALXIS/base-controls), the frontend | The UI side of the TALXIS runtime: controls, composites, the look, data and metadata providers, lint rules, and the [TALXIS host](glossary.md#talxis-host): the shell, the pages and the host services as one static website |
 | Test | [TALXIS/testkit](https://github.com/TALXIS/testkit) | UI tests in plain language, with their step bindings, run against every host |
 | Prototype | TALXIS/designkit, private | Clickable prototypes from solution source files, rendered with the frontend on sample data |
 
-Three concerns belong to none of these repositories:
+These concerns belong to none of the repositories above:
 
 | Concern | Where it lives |
 |---|---|
 | Flows | A separate service with a repository of its own, never the backend. On Dataverse, Power Automate runs them |
+| Connectors to other services, and the [connector gateway](glossary.md#connector-gateway) | The connectors repository (planned) |
 | An editor extension, which starts the language server when it finds a solution manifest | A repository of its own |
 | One deployment of a host: its addresses, identity provider and tenant settings | The workload that deploys it |
 
@@ -54,8 +55,8 @@ The frontend's UI components also run inside Unified Interface, as the frontend'
 [Unified Interface](https://github.com/TALXIS/base-controls/blob/master/docs/design/hosting/unified-interface.md)
 describes.
 
-The kernel belongs to neither runtime, and both use it. A local environment is the backend on one machine, with a small
-database and sample data. It stands in for a Dataverse environment in tests and prototypes.
+The kernel belongs to neither runtime, and both use it. A [local environment](glossary.md#local-environment) is the
+backend on one machine.
 
 ### From an edit to the screen
 
@@ -91,7 +92,7 @@ The kernel meets every other program at a [seam](glossary.md#seam):
 | Concept | Kernel | Backend | Frontend |
 |---|---|---|---|
 | User layers | Resolves them: [user layers](../design/layering/user-layers.md) | Stores and serves them | Lets a person change, switch and reset them: [user layers](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/user-layers.md) |
-| Configured component types | Reads and checks them: [component types](../design/metadata/component-types.md) | None | Ships a configured component type for composite definitions that only deployments change: [composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md) |
+| Configured component types | Reads and checks them: [component types](../design/metadata/component-types.md) | None | Ships the configured component types for composite definitions that only deployments change: [composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md) |
 | Query model | Defines it: [query library](../design/libraries/query.md) | Plans queries in it | Has its own: [data providers](https://github.com/TALXIS/base-controls/blob/master/docs/design/data/data-providers.md) |
 | Code apps | Generates their TypeScript types: [code generation](../design/serving/code-generation.md) | Serves their data | Hosts them: [hosts](https://github.com/TALXIS/base-controls/blob/master/docs/design/hosting/hosts.md) |
 

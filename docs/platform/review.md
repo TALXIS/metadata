@@ -21,12 +21,28 @@ A pull request to the kernel adds a validation rule. The reviewer reads the rule
 
 | Source | Read from |
 |---|---|
-| The rules every repository shares: this page, [Contributing](contributing.md) and the [glossary](glossary.md) | The default branch of TALXIS/metadata, or the base branch in the kernel |
+| The rules every repository shares: this page, [Contributing](contributing.md), the [glossary](glossary.md), the kernel's [principles](../design/principles.md) PR-1 to PR-6, PR-10 and PR-11, and the [code rules](../code-rules.md) that hold in the backend too | The default branch of TALXIS/metadata, or the base branch in the kernel |
 | The repository's own rules: its `docs/design/` and, in the kernel, `docs/code-rules.md` | The base branch |
 | What the code still lacks: `docs/gaps.md` | The base branch |
 | The change | The diff of the pull request |
 
-The repository's `docs/design/review.md` says where its rules are and which questions to ask.
+The repository's `docs/design/review.md` says where its rules are and which questions of its own to ask.
+
+### What to check
+
+The reviewer answers each question that applies to the change, then those of the repository. The description of a pull
+request is a short reading guide and doesn't answer them.
+
+| Subject | Question | Rules |
+|---|---|---|
+| Purpose | Which milestone of the repository's roadmap does it serve, or which consumer is blocked without it? | [RVP-10](#rvp-10) |
+| Dataverse's behavior | Does every behavior of Dataverse that the code relies on have its row and evidence? | [PR-4](../design/principles.md#pr-4) to [PR-6](../design/principles.md#pr-6) |
+| Refusals | Does it refuse what it can't do as Dataverse does, rather than approximate it? | [CN-39](contributing.md#cn-39) |
+| Duplicates | Does anything it adds already exist, in this repository, in one it builds on or in a consumer? | [CN-15](contributing.md#cn-15) |
+| Checks | What fails when a rule about code that it adds is broken? | [CN-10](contributing.md#cn-10) |
+| Breaking changes | Does it break a consumer of the public API, and does the matching change for that consumer come with it? | [CN-16](contributing.md#cn-16) |
+| Confidentiality | Does it add a customer name, a project code, a customer's solution, or text from a source that isn't public? | [CN-33](contributing.md#cn-33), [CN-34](contributing.md#cn-34) |
+| Documents | Does it remove the rows of the gaps it closes? | [CN-25](contributing.md#cn-25) |
 
 ### What the reviewer writes
 
@@ -64,8 +80,8 @@ request from a fork, it runs once a maintainer adds the label `design-review`.
   request could otherwise change the rules it is checked against
 - <a id="rvp-2"></a>RVP-2 DO review the diff, not the whole repository. A finding on a line the pull request didn't
   touch blocks it for a problem it didn't cause
-- <a id="rvp-3"></a>RVP-3 DO cite exactly one rule anchor in each finding, quote the line of the diff and say what to
-  change
+- <a id="rvp-3"></a>RVP-3 DO cite exactly one rule anchor in each finding, that of the rule that states the requirement
+  rather than one that links it. Quote the line of the diff and say what to change
 - <a id="rvp-4"></a>RVP-4 DO fail the check only for a finding that cites a DO NOT rule and quotes a line of the diff. A
   failure blocks merging, so it must rest on a line that a rule forbids
 - <a id="rvp-5"></a>RVP-5 DO report a problem that no rule covers as a hole, with no rule anchor

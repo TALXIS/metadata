@@ -74,7 +74,8 @@ Duplication is the main defect in this repository's code: an agent that can't fi
 - <a id="cr-7"></a>CR-7 DO keep interfaces small: what only some component types have, such as merging or
   component elements, is an interface of its own
 - <a id="cr-8"></a>CR-8 DO define in the core package the C# types that formats, metadata sources and runtime profiles
-  implement. The reference graph check keeps the core package from depending on any of them
+  implement, and pass their implementations in; never create or look one up. The reference graph check keeps the
+  core package from depending on any of them
 - <a id="cr-9"></a>CR-9 DO name the folder and the namespace of a component type after it, in the plural, such as
   `Entities`. Use the same folder name in every nupkg. An analyzer checks that each namespace matches its folder. One
   name then finds the reader, the writer and the validation rules of a component type
@@ -96,11 +97,15 @@ Duplication is the main defect in this repository's code: an agent that can't fi
 - <a id="cr-18"></a>CR-18 DO make a C# type sealed and read-only unless it holds options. Unsealing it or adding a
   setter later is compatible, while the reverse breaks consumers
 - <a id="cr-19"></a>CR-19 DO NOT remove or renumber a value of an enum; only add values
-- <a id="cr-20"></a>CR-20 DO define in the core package the C# types that formats, metadata sources and runtime profiles
-  implement, and pass their implementations in; never create or look one up. The reference graph check keeps the
-  core package from depending on any of them
 - <a id="cr-21"></a>CR-21 DO NOT let a production assembly see the internals of another. What one nupkg needs from
   another is public API, the same that an extension gets. A test over `InternalsVisibleTo` checks it
+
+## In the backend
+
+TALXIS/backend is written in C# too. Its code follows [Single ownership](#single-ownership) and
+[Public API](#public-api), and its build runs the glossary's analyzer ([Enforcement](#enforcement)). The design rules
+above and [Classes and folders](#classes-and-folders) hold only in the kernel. The backend's tiers, and the checks that
+enforce them, are its own.
 
 ## Related
 

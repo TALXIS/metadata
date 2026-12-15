@@ -1,7 +1,6 @@
 # Working on TALXIS Platform Metadata
 
-Instructions for every coding agent and every agent session that works in this repository, the kernel. Read this file
-first.
+Instructions for coding agents in this repository, the kernel.
 
 ## Required reading
 
@@ -10,6 +9,5 @@ Read the [design documents](docs/design/README.md), the [code rules](docs/code-r
 
 ## Checks
 
-- DO follow the [rules for checks](docs/platform/contributing.md#checks): never weaken a check to make a change pass. If
-  a check seems wrong, say so in the pull request and leave it failing
+- Follow [CN-7](docs/platform/contributing.md#cn-7) and [CN-8](docs/platform/contributing.md#cn-8) when a check fails
 - DO run `dotnet build` and `dotnet test` before you finish ([Build and test](CONTRIBUTING.md#build-and-test))

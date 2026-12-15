@@ -52,12 +52,13 @@ environment is the metadata source.
 ## 3. Feedback on edit
 
 A language server over the kernel is the first process host that runs the whole path from a change to its diagnostics.
-From this milestone on, that path meets its [budget](design/structure/performance.md#budgets).
+From this milestone on, that path meets its [budget](design/structure/performance.md#budgets). The change feed comes
+with the metadata deltas, so that programs beside the kernel follow changes from here on.
 
 | Topic | Part this milestone adds |
 |---|---|
 | [Language server](design/serving/language-server.md) | All |
-| [Metadata versions](design/layering/metadata-versions.md) | Metadata deltas, incremental work, comparison, delta delivery to a development environment |
+| [Metadata versions](design/layering/metadata-versions.md) | Metadata deltas, the change feed, incremental work, comparison, delta delivery to a development environment |
 | [Workspace edits](design/changing/workspace-edits.md) | Described as data, returned as text edits |
 | [Diagnostics](design/checking/diagnostics.md) | Ranges |
 | [Query library](design/libraries/query.md) | Ranges |
@@ -66,8 +67,16 @@ From this milestone on, that path meets its [budget](design/structure/performanc
 
 ## 4. Offline loop
 
-A workload is built or changed, checked, run and clicked through on one machine with no network. Milestones 1 and 2 of
-TALXIS/backend need only the kernel's API packages, and supply the process and the data API that this milestone runs on.
+A workload is built or changed, checked, run and clicked through on one machine with no network. The kernel also runs in
+a browser from this milestone on.
+
+This milestone and milestones of two other repositories need each other:
+
+| Repository | Needs from the kernel | Gives this milestone |
+|---|---|---|
+| TALXIS/backend, milestone 1 | The workspace, and the API packages of the metadata API and of the solution messages, with the import and uninstall of this milestone | The process of a local environment |
+| TALXIS/backend, milestone 2 | Also the change feed (milestone 3) and the query library | The data API |
+| TALXIS/base-controls, milestones 2 to 4 | The browser build of this milestone | The rendering of declarations, the local host, and data providers for the backend, which the click-through needs |
 
 | Topic | Part this milestone adds |
 |---|---|
@@ -75,10 +84,11 @@ TALXIS/backend need only the kernel's API packages, and supply the process and t
 | [Workspace edits](design/changing/workspace-edits.md) | Entities, attributes, forms, views, app modules, sitemaps, security roles and plug-in steps |
 | [Command line and build](design/serving/command-line-and-build.md) | All |
 | [Code generation](design/serving/code-generation.md) | All |
-| [Metadata API](design/serving/metadata-api.md) | Served by a local environment |
+| [Metadata API](design/serving/metadata-api.md) | Served by a local environment, and answered in a browser |
 | [Solution messages](design/serving/solution-messages.md) | Import and uninstall of a solution zip |
 | [Diagnostics](design/checking/diagnostics.md) | Every unresolved reference |
 | [Workload contract](design/serving/workload-contract.md) | An acceptance test that clicks through an app module |
+| [Performance and portability](design/structure/performance.md) | The browser build |
 
 ## 5. Solution lifecycle
 
@@ -95,17 +105,15 @@ every solution message, and PD packages.
 
 ## 6. Metadata as a service
 
-Programs beside the kernel get their metadata from it: a change feed, metadata snapshots for a fast start, and the
-metadata API in a browser. Last come metadata snapshots in static storage, which the frontend reads with the kernel in
-the browser, progressively or completely.
+Programs beside the kernel get their metadata from it: the metadata API as a service that follows changes, and
+metadata snapshots for a fast start. Last come metadata snapshots in static storage, which the frontend reads with the
+kernel in the browser, progressively or completely.
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Metadata versions](design/layering/metadata-versions.md) | The change feed |
 | [Metadata sources](design/loading-and-saving/metadata-sources.md) | Captures kept current |
-| [Metadata API](design/serving/metadata-api.md) | `RetrieveMetadataChanges`, the browser |
+| [Metadata API](design/serving/metadata-api.md) | `RetrieveMetadataChanges` |
 | [Metadata snapshots](design/loading-and-saving/metadata-snapshots.md) | All |
-| [Performance and portability](design/structure/performance.md) | The browser build |
 
 ## 7. Workload contract
 

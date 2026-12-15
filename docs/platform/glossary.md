@@ -18,8 +18,8 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="identity-key"></a>Identity key | The XML attribute that identifies a component element within its component instance, such as `id` of a form tab | | An alternate key |
 | <a id="component-instance-id"></a>Component instance id | The value that identifies a component instance within its component type, as `solutioncomponent.objectid` does | `ComponentId` | An alternate key |
 | <a id="root-component"></a>Root component | A component instance that a solution's manifest lists as included, with or without its subcomponents | `RootComponent` | |
-| <a id="subcomponent"></a>Subcomponent | A component instance that belongs to another and has a component instance id of its own. A solution can include it without its parent. Examples: an attribute, a relationship or an alternate key of an entity, and the forms, views and charts that SolutionPackager stores under their entity | `Subcomponent` | A component element |
-| <a id="component-element"></a>Component element | A piece of a component instance without a component instance id of its own: a tab, a section or a cell of a form; an area, a group or a subarea of a sitemap. An identity key names it within its component instance | `ComponentElement` | A subcomponent, a UI part, an XML element |
+| <a id="subcomponent"></a>Subcomponent | A component instance that belongs to another and has a component instance id of its own. A solution can include it without its parent. Examples: an attribute, a relationship or an alternate key of an entity, and the forms, views and charts that SolutionPackager stores under their entity. The child of a configured component type under a parent-child relationship is one too ([T12](../design/metadata/component-types.md#how-dataverse-does-it)). Dataverse's SDK uses the same word, as in `DoNotIncludeSubcomponents` of `AddSolutionComponent` | `Subcomponent` | A component element, a component instance related by a parental relationship |
+| <a id="component-element"></a>Component element | A piece of a component instance without a component instance id of its own: a tab, a section or a cell of a form; an area, a group or a subarea of a sitemap. An identity key names it within its component instance | `ComponentElement` | A subcomponent, the child of a configured component type, a UI part, an XML element |
 | <a id="solution-version"></a>Solution version | The four-part version of a solution, in its manifest | | A metadata version, a package version |
 | <a id="effective-metadata"></a>Effective metadata | The metadata that results when the solution layers of every component instance in a workspace or an environment are resolved | `EffectiveMetadata` | |
 | <a id="deployed-metadata"></a>Deployed metadata | Effective metadata without user layers, the same for everyone | | |
@@ -38,7 +38,7 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="solution-framework"></a>Solution framework | How Dataverse's solutions work: component types and component instances, solution layers, dependencies, and the solution operations that change them | | The meta model |
 | <a id="contribution"></a>Contribution | What one solution's files say about one component instance, before its solution layers are stacked | `ComponentContribution` | A solution layer |
 | <a id="difference"></a>Difference | A solution layer or a user layer that holds only changes against what lies beneath, such as a form over the managed layers beneath it | | A metadata delta |
-| <a id="solution-being-built"></a>Solution being built | In a workspace, a solution whose source files the repository builds. The workspace loads it as unmanaged | | A solution dependency |
+| <a id="solution-being-built"></a>Solution being built | In a workspace, a solution whose source files the repository builds. It is the unmanaged layer where it is the target solution of an edit, and a managed layer where it lies beneath the target ([as developed](../design/layering/solution-layers.md#as-developed-and-as-installed), [solutions by concern](../design/loading-and-saving/workspace.md#solutions-by-concern)) | | A solution dependency |
 | <a id="solution-dependency"></a>Solution dependency | One solution a workload depends on but doesn't build, by a project reference or a solution nupkg. The workspace loads it as managed layers, read-only | | A dependency between component instances, a PD package dependency |
 | <a id="pd-package-dependency"></a>PD package dependency | A PD package a workload depends on, from AppSource or as a PD package nupkg. The workspace loads its solutions as managed layers, read-only. The recommended way to depend on another vendor's product, because the vendor keeps control of the upgrade | | A NuGet package reference |
 | <a id="dependency"></a>Dependency | In Dataverse's sense: one component instance needs another, as a form needs the attributes it shows. What a workload needs from other solutions is a PD package dependency or a solution dependency | | A solution dependency |
@@ -67,6 +67,7 @@ These follow Dataverse's SDK and Web API.
 | <a id="option-set"></a>Option set | A set of options, global or local to one attribute | `OptionSetMetadata` | Choice |
 | <a id="relationship"></a>Relationship | A one-to-many or many-to-many link between two entities | `RelationshipMetadata` | |
 | <a id="intersect-entity"></a>Intersect entity | The entity that holds the records of a many-to-many relationship | | |
+| <a id="virtual-entity"></a>Virtual entity | An entity whose records stay in another service. Plug-ins registered for it, which Microsoft calls its data provider, read and write them | | `Virtual table` |
 | <a id="alternate-key"></a>Alternate key | Attributes whose values identify a record | `EntityKeyMetadata` | Key |
 | <a id="managed-property"></a>Managed property | A property of a component instance that its publisher allows or forbids others to change | | Managed properties |
 | <a id="field-security"></a>Field security | Which callers may read or change an attribute, by field security profile | `FieldSecurityProfile`, `FieldPermission` | Column security |
@@ -99,6 +100,8 @@ is, seen from the environment owner. In the order they stack:
 | <a id="code-app"></a>Code app | An app built in code that renders its own pages with the UI components of the frontend, as Power Apps code apps are built | `CodeApp` | An app module |
 | <a id="workload-contract"></a>Workload contract | What a caller may do in a workload, described so that any channel can present it | | |
 | <a id="channel"></a>Channel | A way a workload is used: a graphical front end, a conversation, an API, an agent | | A surface of a UI component |
+| <a id="coding-agent"></a>Coding agent | Software that changes the source files and the code of a workload or of a TALXIS repository, such as Claude Code or GitHub Copilot | | An AI agent |
+| <a id="ai-agent"></a>AI agent | Software that uses a workload for a person, through the agent server or another channel | | A coding agent, a support engineer who works tickets |
 | <a id="hot-reload"></a>Hot reload | An edit in source files reaching an open screen without a restart, with each step doing work in proportion to the change ([from an edit to the screen](overview.md#from-an-edit-to-the-screen)) | | A restart, a deployment |
 | <a id="runtime"></a>Runtime | What a workload is deployed to and does not modify. The TALXIS runtime is the backend and the frontend together; Dataverse with its own UI is another. Nothing smaller is called a runtime | | The .NET runtime, a controller |
 | <a id="backend"></a><a id="frontend"></a>Backend, frontend | The two halves of the TALXIS runtime, each a repository. Written as one word | | "back end", "front end", written as two words, mean any server side and any UI |
@@ -111,6 +114,10 @@ These follow the Power Platform admin center.
 | Term | Meaning | In code | Not to be confused with |
 |---|---|---|---|
 | <a id="environment"></a>Environment | One instance of a runtime, with its data and its deployed metadata: a Dataverse environment, a TALXIS environment, a local environment | | A workspace, a runtime |
+| <a id="local-environment"></a>Local environment | An environment of the backend on one machine, with a small database and sample data, which the command line starts. It stands in for a Dataverse environment in tests and prototypes | | A local host |
+| <a id="development-environment"></a>Development environment | An environment of the development deployment stage, the only one whose metadata changes outside solution operations ([SO-4](../design/changing/solution-operations.md#so-4)) | | A local environment |
+| <a id="solution-state"></a>Solution state | What the kernel keeps for an environment between solution operations ([SO-3](../design/changing/solution-operations.md#so-3)) | | Effective metadata |
+| <a id="file-store"></a>File store | Where an environment of the backend keeps the contents of file and image attributes, beside its database | | A file set |
 | <a id="environment-owner"></a>Environment owner | The organization whose workloads an environment runs. Its solution layers are customer layers | | A record owner |
 | <a id="environment-set"></a>Environment set | The environments one workload is deployed to, one for each deployment stage | | An environment group |
 | <a id="deployment-stage"></a>Deployment stage | One step of an environment set, such as development, test, pre-production or production | | A pipeline stage, stage for upgrade |
@@ -126,11 +133,17 @@ These follow the Power Platform admin center.
 | <a id="metadata-api"></a>Metadata API | The requests about entities, attributes, relationships and option sets, such as `EntityDefinitions` | | The data API |
 | <a id="api-package"></a>API package | A nupkg of the kernel with the shapes of one API: the metadata API, the solution messages, the workload contract or the language features. No process, no transport | `…Protocols.…` | A protocol binding |
 | <a id="protocol-binding"></a>Protocol binding | A nupkg of the backend that receives requests in one protocol and turns them into messages: the Web API, the organization service, an in-process call, the agent server | `…Binding` | An API package, a control binding |
+| <a id="agent-server"></a>Agent server | The protocol binding of the backend that offers a workload to AI agents as resources and tools, from its workload contract | | The language server |
+| <a id="handler"></a>Handler | What answers a message in MainOperation: the kernel's API packages for metadata and solution messages, the data service for records | | A plug-in |
 | <a id="query-model"></a>Query model | A representation of a query that no notation dictates, which FetchXML and OData queries are parsed into. The backend plans queries in the query model of the kernel's query library; the frontend's data tier has its own | | A data model |
 | <a id="message"></a>Message | One request in the backend's pipeline, with its name, parameters and caller | | |
 | <a id="pipeline-stage"></a>Pipeline stage | One step of a message: PreValidation, PreOperation, MainOperation, PostOperation, and the authorization between the first two | | |
 | <a id="odata-change-set"></a>OData change set | The requests of a `$batch` that succeed or fail together | | A metadata delta |
 | <a id="entity-provider"></a>Entity provider | What answers for the records of one entity in the backend: the database, a projection from the effective metadata, computation, or a remote service | `…EntityProvider` | A data provider |
+| <a id="storage-engine"></a>Storage engine | The database behind an environment of the backend, such as SQLite, SQL Server or PostgreSQL. A storage package runs the data service's plans in it | | A storage package |
+| <a id="provisioner"></a>Provisioner | The part of the data service that turns each metadata delta of the change feed into a schema plan | | A storage package |
+| <a id="schema-plan"></a>Schema plan | The changes to a database schema that one metadata delta needs, run by a storage package | | A migration written by hand |
+| <a id="engine-test-suite"></a>Engine test suite | One set of schema plans, queries and changes with expected results, which every storage package passes | | The conformance corpus |
 | <a id="database-table"></a><a id="database-column"></a><a id="database-row"></a>Database table, column, row | The storage of one engine, provisioned from the data model | | An entity, an attribute, a record |
 | <a id="database-schema"></a>Database schema | The database tables and indexes in one engine | | A data model |
 | <a id="environment-snapshot"></a>Environment snapshot | A saved copy of one local environment: its solutions and their solution layers, its database and its files | | A metadata snapshot |
@@ -138,6 +151,9 @@ These follow the Power Platform admin center.
 | <a id="metadata-version-stamp"></a>Metadata version stamp | The token a caller gives to ask what changed since one metadata version | | A solution version |
 | <a id="resolution-context"></a>Resolution context | Who is asking, and in which app module: the scope that effective metadata and a workload contract are computed for | | An environment, a deployment stage |
 | <a id="recording"></a>Recording | A test fixture captured from a Dataverse environment through its public API: the requests and the responses, or an exported solution | | A test written by hand, an environment snapshot |
+| <a id="conformance-corpus"></a>Conformance corpus | The recordings that the backend replays as tests, to show that it answers as Dataverse does | | The engine test suite |
+| <a id="connector-gateway"></a>Connector gateway | A service that calls other services' APIs for a caller, holds the secrets of their connections and decides what the caller may do | | A data provider |
+| <a id="connectors-repository"></a>Connectors repository | The planned TALXIS repository of connectors to other services and of the connector gateway | | |
 
 ## User interface
 
@@ -151,18 +167,35 @@ These follow the Power Platform admin center.
 | <a id="field-control"></a>Field control | A control for one attribute | | |
 | <a id="field"></a>Field | One attribute of one record in the frontend: its value, whether it is visible, disabled or required, and its validation | `IField` | |
 | <a id="composite"></a>Composite | A UI component made of others: a form, a grid, a gantt, a map | | |
-| <a id="composite-definition"></a>Composite definition | The data that configures a composite: its structure, its switches (options that turn behavior on or off), the entities, attributes and views it shows, and the names of the code it uses. It has a JSON schema. It is carried by a component instance of Dataverse such as a form, or by the parameters of a control binding. One that only deployments change can be a component instance of a configured component type, and one that users or administrators change at runtime is a record | `I<Composite>Definition` | A component type definition |
+| <a id="composition"></a>Composition | Building a UI component from others in React code, as the free mode does | | A composite |
+| <a id="composite-definition"></a>Composite definition | The data that configures a composite: its structure, its switches (options that turn behavior on or off), the entities, attributes and views it shows, and the names of the code it uses. It has a JSON schema. It is carried by a component instance of Dataverse such as a form, or by the parameters of a control binding ([CT-17](../design/metadata/component-types.md#ct-17)) | `I<Composite>Definition` | A component type definition |
+| <a id="declaration"></a>Declaration | A screen described as metadata: a form, a view, a sitemap, an app module, commands or a composite definition | | A TypeScript declaration |
+| <a id="renderer"></a>Renderer | The code of the frontend that turns one kind of declaration into UI components, such as the form composite from a form | | A React render function |
 | <a id="strict-mode"></a><a id="free-mode"></a>Strict mode, free mode | The two ways a composite is used: the strict mode takes a composite definition and nothing else; the free mode exposes the UI components the composite is made of, for code to compose | | A tier |
 | <a id="ui-part"></a>UI part | A named piece of a composite that a caller can replace | `parts` | A component element |
-| <a id="data-provider"></a>Data provider | What reads and writes records for the frontend over one protocol, such as the Web API, or from one data source | `…Provider` | An entity provider |
+| <a id="data-provider"></a>Data provider | What reads and writes records for the frontend over one protocol, such as the Web API, or from one data source | `…Provider` | An entity provider; Dataverse's data provider, the plug-ins behind a virtual entity |
 | <a id="metadata-provider"></a>Metadata provider | What reads metadata for the frontend | `IMetadataProvider` | |
 | <a id="form-column"></a><a id="form-row"></a>Form column, form row | A column or a row of a form's layout | | A database column, a record |
 | <a id="host"></a>Host | The web page a UI component runs in, and the services it gives the UI component: Dataverse's Unified Interface, the TALXIS host, a local host | | A process host |
+| <a id="talxis-host"></a>TALXIS host | The frontend's own host: its shell, pages and host services, against Dataverse or the backend ([platform overview](overview.md#repositories)) | | Unified Interface |
+| <a id="local-host"></a>Local host | The shell and pages of the TALXIS host on one machine, against a local environment. The command line starts both | | A local environment |
+| <a id="host-service"></a>Host service | A service that a host gives UI components: transport, data, metadata, navigation, the loading of controls and scripts, settings, theme. The frontend builds the Client API over them | | A process host |
+| <a id="transport"></a>Transport | The host service that sends every request of the frontend. A host can replace it | | A protocol binding |
+| <a id="test-harness"></a>Test harness | What runs UI components in tests, over the frontend's host services and the in-memory data provider and metadata provider. It has no shell, no pages and no back end, so it isn't a host | | A host |
+| <a id="shell"></a>Shell | The frame of a host around its pages: navigation from the sitemap, the command bar, switching between app modules, notifications and panels | | A host, a page |
+| <a id="page"></a>Page | What a host shows in its main area, a dialog or a side pane: a form, a view, a dashboard, a web resource, a custom page or a control page | | The web page of a host |
+| <a id="page-input"></a>Page input | The TypeScript type of the frontend that addresses a page: what `Xrm.Navigation.navigateTo` takes, and control pages | | An address |
+| <a id="form-logic"></a>Form logic | What holds on a form only, such as an event handler or a form script, never a rule for every caller | | A business rule scoped to the entity |
+| <a id="theme"></a>Theme | What a customer chooses for the look: brand colors, logo, navigation layout, density and content width ([design system](https://github.com/TALXIS/base-controls/blob/master/docs/design/look/design-system.md)) | | A token |
+| <a id="token"></a>Token | A named value for one drawn property, such as a color, a font or a space | | A sign-in token, a metadata version stamp |
+| <a id="region"></a>Region | A part of the shell that a theme colors: navigation, command bar, page, form header, panel | | An area of a sitemap |
 | <a id="process-host"></a>Process host | A process that runs the kernel or the backend: the command line, the build, an editor, a server | | A host |
 | <a id="control-page"></a>Control page | A control shown as a whole page | | A custom page, which in Dataverse is a canvas page |
 | <a id="controller"></a>Controller | The object that holds the state and the lifecycle of one control | `Controller`, `I<Composite>Controller`, `useController`, replacing `Runtime` | A runtime |
-| <a id="extension-model"></a>Extension model | How code extends one control: its controller, modules, UI parts, services, hooks, slots, surfaces and adapters | | The levels of extension, from metadata to a code app |
+| <a id="extension-model"></a>Extension model | How code extends one control: its controller, modules, UI parts, services, hooks, slots, regions and adapters | | The levels of extension, from metadata to a code app |
+| <a id="level-of-extension"></a>Level of extension | One of the six ways a workload gets a screen, from declarations (level 1) to a code app (level 6). Each costs more to own than the one below it ([extension levels](https://github.com/TALXIS/base-controls/blob/master/docs/design/extending/extension-levels.md)) | | The extension model of a control |
 | <a id="lint-rule"></a>Lint rule | A rule that runs on code using the frontend. Its diagnostics have the prefix `TXF` | | A validation rule |
+| <a id="guidance-for-agents"></a>Guidance for agents | The instructions for coding agents that the npm package of the frontend carries, in the package version of the code they describe | | The design documents |
 
 ## Code structure
 
