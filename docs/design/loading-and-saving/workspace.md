@@ -16,7 +16,7 @@ solutions:
 | Support desk data: the entity `sd_ticket` and its attribute `sd_priority` | Solution being built | Its solution project |
 | Support desk UI: the main form of tickets and the app module "Support desk" | Solution being built | Its solution project, which references the project of the data solution |
 | A knowledge base that another team of the organization builds | Solution dependency | A solution nupkg |
-| Dataverse's own solutions, with `account` and `contact` | Solution dependency | Reference solution nupkgs |
+| Dataverse's own solutions, with `account` and `contact` | Solution dependency | Metadata-only solution nupkgs |
 
 The main form of tickets shows `sd_priority` and a lookup to `account`. Both resolve in the workspace, offline.
 
@@ -62,7 +62,7 @@ An environment that imports it after the vendor's PD package merges the same sol
 ### Coverage
 
 A lookup in a workspace answers found, not found or unknown. Unknown means that the loaded metadata does not cover the
-question. A solution it depends on may lie outside the workspace, or a reference solution nupkg or a
+question. A solution it depends on may lie outside the workspace, or a metadata-only solution nupkg or a
 [capture](metadata-sources.md#live-environments-and-captures) may hold only part of a solution. Each loaded solution
 records what it covers.
 
@@ -93,7 +93,7 @@ records what it covers.
 ## Related
 
 - [Metadata sources](metadata-sources.md): where each solution is loaded from
-- [Solution nupkgs](solution-nupkgs.md): full and reference solution nupkgs
+- [Solution nupkgs](solution-nupkgs.md): solution nupkgs, metadata-only ones included
 - [Solution layers](../layering/solution-layers.md): the order in which the solutions of a workspace stack
 - [Dependencies](../layering/dependencies.md): references between component instances and between solutions
 - [Workspace edits](../changing/workspace-edits.md): changes to the solutions being built

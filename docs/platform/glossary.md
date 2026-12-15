@@ -31,15 +31,18 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="solution-operation"></a>Solution operation | Import, upgrade, update, stage for upgrade, patch, uninstall or export of a solution in an environment | | A workspace edit |
 | <a id="metadata-source"></a>Metadata source | A loader of metadata into a workspace: a folder, a solution zip, a solution nupkg, a live environment | `…Source` | Source files |
 | <a id="format"></a>Format | A file layout that metadata is read from and written to, such as the SolutionPackager folder | `…Format` | |
-| <a id="runtime-profile"></a>Runtime profile | The facts that belong to one runtime rather than to the meta model, such as component type codes and the base language. The runtime's system entities and attributes come from its own solutions, loaded as reference solutions. The Dataverse runtime profile is a nupkg of the kernel | `TALXIS.Platform.Metadata.Dataverse` | A protocol binding, a control binding, a connection profile of the command line |
+| <a id="runtime-profile"></a>Runtime profile | The facts that belong to one runtime rather than to the meta model, such as component type codes and the base language. The runtime's system entities and attributes come from its own solutions, loaded as solution dependencies. The Dataverse runtime profile is a nupkg of the kernel | `TALXIS.Platform.Metadata.Dataverse` | A protocol binding, a control binding, a connection profile of the command line |
 | <a id="diagnostic"></a>Diagnostic | A problem the kernel reports, with a code, a severity, the component instance it concerns and a position in a file | `Diagnostic` | |
 | <a id="validation-rule"></a>Validation rule | A check the kernel runs. Its diagnostics have the prefix `TXM` | | A business rule, a lint rule |
 | <a id="data-model"></a>Data model | The entities, attributes and relationships of a workload | | A database schema, an XML or JSON schema, the meta model |
 | <a id="solution-framework"></a>Solution framework | How Dataverse's solutions work: component types and component instances, solution layers, dependencies, and the solution operations that change them | | The meta model |
 | <a id="contribution"></a>Contribution | What one solution's files say about one component instance, before its solution layers are stacked | `ComponentContribution` | A solution layer |
-| <a id="difference"></a>Difference | A solution layer or a user layer that holds only changes against what lies beneath, as a managed form does | | A metadata delta |
-| <a id="solution-being-built"></a><a id="reference-solution"></a>Solution being built, reference solution | In a workspace, a solution whose source files the repository builds, and a solution it only depends on, which is read-only like a managed layer | | A managed solution, an unmanaged solution |
-| <a id="target-solution"></a>Target solution | The solution being built that a workspace edit changes | | A reference solution |
+| <a id="difference"></a>Difference | A solution layer or a user layer that holds only changes against what lies beneath, such as a form over the managed layers beneath it | | A metadata delta |
+| <a id="solution-being-built"></a>Solution being built | In a workspace, a solution whose source files the repository builds. The workspace loads it as unmanaged | | A solution dependency |
+| <a id="solution-dependency"></a>Solution dependency | One solution a workload depends on but doesn't build, by a project reference or a solution nupkg. The workspace loads it as managed layers, read-only | | A dependency between component instances, a PD package dependency |
+| <a id="pd-package-dependency"></a>PD package dependency | A PD package a workload depends on, from AppSource or as a PD package nupkg. The workspace loads its solutions as managed layers, read-only. The recommended way to depend on another vendor's product, because the vendor keeps control of the upgrade | | A NuGet package reference |
+| <a id="dependency"></a>Dependency | In Dataverse's sense: one component instance needs another, as a form needs the attributes it shows. What a workload needs from other solutions is a PD package dependency or a solution dependency | | A solution dependency |
+| <a id="target-solution"></a>Target solution | The solution being built that a workspace edit changes | | A solution dependency |
 | <a id="identity"></a><a id="address"></a>Identity, address | How a component element is found. Its identity names it in every solution layer, metadata source and change; its address locates it in one state and may count positions | | An identity key |
 | <a id="origin"></a>Origin | Where a value was read from: a metadata source, and a position that only that metadata source interprets | | A file path |
 | <a id="coverage"></a>Coverage | Which questions the loaded metadata can answer. A lookup answers found, not found or unknown | | |
@@ -96,6 +99,7 @@ is, seen from the environment owner. In the order they stack:
 | <a id="code-app"></a>Code app | An app built in code that renders its own pages with the UI components of the frontend, as Power Apps code apps are built | `CodeApp` | An app module |
 | <a id="workload-contract"></a>Workload contract | What a caller may do in a workload, described so that any channel can present it | | |
 | <a id="channel"></a>Channel | A way a workload is used: a graphical front end, a conversation, an API, an agent | | A surface of a UI component |
+| <a id="hot-reload"></a>Hot reload | An edit in source files reaching an open screen without a restart, with each step doing work in proportion to the change ([from an edit to the screen](overview.md#from-an-edit-to-the-screen)) | | A restart, a deployment |
 | <a id="runtime"></a>Runtime | What a workload is deployed to and does not modify. The TALXIS runtime is the backend and the frontend together; Dataverse with its own UI is another. Nothing smaller is called a runtime | | The .NET runtime, a controller |
 | <a id="backend"></a><a id="frontend"></a>Backend, frontend | The two halves of the TALXIS runtime, each a repository. Written as one word | | "back end", "front end", written as two words, mean any server side and any UI |
 | <a id="behavior"></a><a id="presentation"></a>Behavior, presentation | What a workload requires, allows, validates or computes; and how it lays out, orders and formats it | | A business rule |
@@ -168,6 +172,8 @@ These follow the Power Platform admin center.
 | <a id="solution-zip"></a>Solution zip | The zip file of a solution, which Dataverse imports | | A solution nupkg |
 | <a id="nupkg"></a>Nupkg | A NuGet package, the `.nupkg` file | `NuPkg` | A solution zip, a PD package |
 | <a id="solution-nupkg"></a>Solution nupkg | A nupkg that carries one solution zip, built by the build SDK | | A solution zip |
+| <a id="metadata-only-solution-nupkg"></a>Metadata-only solution nupkg | A solution nupkg with only the metadata needed to check references to a solution, as a .NET reference assembly has signatures without code. Never installed | | A solution nupkg |
+| <a id="pd-package-nupkg"></a>PD package nupkg | A nupkg that carries a PD package. The command line's package import downloads it from NuGet and runs Package Deployer on it | | A solution nupkg |
 | <a id="npm-package"></a>npm package | A package of the npm registry | `NpmPackage` | |
 | <a id="package-version"></a>Package version | The version of a nupkg or an npm package | | A solution version |
 | <a id="xml-element"></a><a id="xml-attribute"></a>XML element, XML attribute | The parts of an XML document such as FormXml. Always written in full | | A component element, an attribute |
@@ -181,7 +187,6 @@ These follow the Power Platform admin center.
 | <a id="file-set"></a>File set | The files a format package reads and writes: a folder, files in memory, or an editor's unsaved documents over a folder. A transactional file set discards every write if one fails | | A directory path |
 | <a id="original-document"></a>Original document | The document a component instance was read from, kept inside its format package to write unchanged bytes back | | A source file |
 | <a id="solution-project"></a>Solution project | The project in a repository that builds one solution | | A solution |
-| <a id="full-solution-nupkg"></a><a id="reference-solution-nupkg"></a>Full solution nupkg, reference solution nupkg | A solution nupkg that carries the solution as it is deployed, and one that carries what others need to build against it | | A reference solution |
 | <a id="build-integration"></a>Build integration | The part of the build SDK that knows how to build a solution project and resolve the solution nupkgs it depends on | | A pipeline |
 | <a id="build-sdk"></a>Build SDK | The MSBuild SDK that builds solution projects into solution zips and solution nupkgs | | The .NET SDK |
 | <a id="template-pack"></a>Template pack | The `dotnet new` templates that create solution projects and component instances, run by `txc workspace component create` | | A solution project |

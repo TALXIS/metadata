@@ -28,9 +28,9 @@ solution is installed as managed (P03). The publisher of the solution that holds
 component instance owns its managed properties ([L07](solution-layers.md#how-dataverse-does-it)).
 
 In a workspace, the solutions being built are unmanaged, so nothing restricts changes to their own component instances.
-Reference solutions, which the workspace depends on but doesn't build, are managed layers, so their managed properties
-apply ([MP-2](#mp-2)). [Deployed metadata](../../platform/glossary.md#solutions-and-metadata) restricts
-[user layers](user-layers.md) the same way.
+Solution dependencies and PD package dependencies, which the workspace loads but doesn't build, are managed layers, so
+their managed properties apply ([MP-2](#mp-2)). [Deployed metadata](../../platform/glossary.md#solutions-and-metadata)
+restricts [user layers](user-layers.md) the same way.
 
 ## Rules
 

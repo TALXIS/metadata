@@ -9,23 +9,23 @@ this way. With every dependency available as a solution nupkg, the kernel loads 
 
 In the [support desk](../purpose.md#example), the entity `sd_ticket` has a lookup to the entity `kb_article` of a
 knowledge base. Another team of the organization builds the knowledge base in its own repository. That team publishes
-its solution as a full solution nupkg. The solution project of the support desk references it, and NuGet restore puts it
-in the NuGet cache. Dataverse's own solutions come in the same way, as reference solution nupkgs.
+its solution as a solution nupkg. The solution project of the support desk references it, and NuGet restore puts it in
+the NuGet cache. Dataverse's own solutions come in the same way, as metadata-only solution nupkgs.
 
 ## How it works
 
-### Full and reference solution nupkgs
+### Solution nupkgs and metadata-only solution nupkgs
 
 | Kind | Content | Use |
 |---|---|---|
-| Full solution nupkg | The solution as it is deployed | A dependency to check against, and the solution to install |
-| Reference solution nupkg | Only the metadata needed to resolve and check references to the solution, as a .NET reference assembly holds signatures without code | Brings in Dataverse's own solutions, and solutions of other vendors that can't be redistributed. Never installed |
+| Solution nupkg | The solution as it is deployed | A dependency to check against, and the solution to install |
+| Metadata-only solution nupkg | Only the metadata needed to resolve and check references to the solution, as a .NET reference assembly holds signatures without code | Brings in Dataverse's own solutions, and solutions of other vendors that can't be redistributed. Never installed |
 
-### Where a reference solution nupkg comes from
+### Where a metadata-only solution nupkg comes from
 
-A reference solution nupkg is made from a solution zip. Where no solution zip can be had, it is made from a
+A metadata-only solution nupkg is made from a solution zip. Where no solution zip can be had, it is made from a
 [capture](metadata-sources.md#live-environments-and-captures) of an environment where the solution is installed. A
-reference solution nupkg holds only part of its solution, so it records what it covers
+metadata-only solution nupkg holds only part of its solution, so it records what it covers
 ([coverage](workspace.md#coverage)).
 
 ### Dependencies
@@ -38,10 +38,10 @@ whole graph, and the build integration hands it to the kernel
 
 - <a id="sn-1"></a>SN-1 DO declare the dependencies of a solution nupkg in the nupkg. The resolved graph stops at a
   solution nupkg that omits them, and every lookup into the solutions it omits answers unknown
-- <a id="sn-2"></a>SN-2 DO record in a reference solution nupkg which component instances it covers. Otherwise a lookup
-  cannot tell a component instance the solution lacks from one the nupkg left out
-- <a id="sn-3"></a>SN-3 DO NOT install a reference solution nupkg or put it in a PD package. It holds only what checking
-  needs, not the solution an environment needs
+- <a id="sn-2"></a>SN-2 DO record in a metadata-only solution nupkg which component instances it covers. Otherwise a
+  lookup cannot tell a component instance the solution lacks from one the nupkg left out
+- <a id="sn-3"></a>SN-3 DO NOT install a metadata-only solution nupkg or put it in a PD package. It holds only what
+  checking needs, not the solution an environment needs
 
 ## Acceptance
 

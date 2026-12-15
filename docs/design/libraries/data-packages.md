@@ -38,7 +38,7 @@ The checks against the effective metadata handle these situations:
 |---|---|
 | The workspace doesn't cover an entity | A finding that may only mean the metadata lacks it is a warning of incomplete [coverage](../loading-and-saving/workspace.md#coverage). It is an error only where coverage is complete, as with a live environment |
 | A solution includes an entity without all its attributes: a partial entity | The attributes the metadata lacks are reported once for the entity, leaving out its primary key and the system attributes every entity has |
-| System entities that every export points to, such as `systemuser`, `team` and `businessunit` | They come from Dataverse's [reference solution nupkgs](../loading-and-saving/solution-nupkgs.md), like any other entity |
+| System entities that every export points to, such as `systemuser`, `team` and `businessunit` | They come from Dataverse's [metadata-only solution nupkgs](../loading-and-saving/solution-nupkgs.md), like any other entity |
 | Data the schema doesn't declare | Reported once as dropped (TXM012), and not checked further, since the import skips it (CM07) |
 | The FetchXML filter of a schema entity | The [query library's](query.md) checks, with its codes, as warnings |
 
@@ -112,7 +112,7 @@ Each check against the effective metadata has a code of its own:
 ## Related
 
 - [Component types](../metadata/component-types.md): what is records of an entity rather than a component type
-- [Workspace](../loading-and-saving/workspace.md): coverage and reference solution nupkgs
+- [Workspace](../loading-and-saving/workspace.md): coverage and metadata-only solution nupkgs
 - [Effective metadata](../layering/effective-metadata.md): the metadata the checks read
 - [Query library](query.md): the checks of FetchXML filters
 - [Validation rules](../checking/validation-rules.md): how the checks run in workspace validation

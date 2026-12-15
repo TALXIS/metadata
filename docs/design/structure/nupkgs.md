@@ -57,7 +57,7 @@ validation rules through an entry point, as an extension does ([EX-1](extensions
   behave the same on source files, an editor's unsaved document and a solution in a browser
 - <a id="np-5"></a>NP-5 DO keep a Dataverse fact, such as the base language, in the Dataverse runtime profile.
   Component type codes have their own rule, [CT-2](../metadata/component-types.md#ct-2), and system entities come from
-  reference solutions, [WS-7](../loading-and-saving/workspace.md#ws-7)
+  solution dependencies, [WS-7](../loading-and-saving/workspace.md#ws-7)
 - <a id="np-6"></a>NP-6 DO keep a path, a file name or a folder layout in the format package that owns it
 - <a id="np-7"></a>NP-7 DO NOT make the kernel depend on MSBuild, HTTP, a transport or a particular front end. Each
   process host uses the kernel without the others. Commands and templates are [PR-9](../principles.md#pr-9)
