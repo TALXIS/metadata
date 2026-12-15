@@ -59,7 +59,8 @@ with one generic handling ([CC10](configured-component-types.md#how-dataverse-do
 [solution layers](../layering/solution-layers.md#how-the-kinds-of-component-types-carry-the-stack),
 [merging](../layering/merging.md#how-the-kinds-of-component-types-merge),
 [managed properties](../layering/managed-properties.md#how-the-kinds-of-component-types-differ) and
-[dependencies](../layering/dependencies.md#how-the-kinds-of-component-types-differ).
+[dependencies](../layering/dependencies.md#how-the-kinds-of-component-types-differ). What Dataverse's code does for
+particular platform component types is in [platform component types](../README.md#platform-component-types).
 
 The kind is how Dataverse holds a component type. Built-in or configured is a separate question: who gives the kernel
 the component type definition. Platform and transitional component types are built-in, because Dataverse defines them. A
@@ -94,8 +95,9 @@ checklists of the [example](#example) are ([CT-11](#ct-11) to [CT-13](#ct-13)).
 ### Sub-parts with solution layers of their own
 
 Each solution layer of a component instance of a configured component type holds the whole record, and the top
-solution layer wins (T16). Forms and sitemaps merge their component elements across solution layers, but that merge is
-fixed for their XML elements. A configured component type can't take part in it, whether its files hold XML or JSON.
+solution layer wins (T16). Forms and sitemaps merge their component elements across solution layers, but that
+[merge](../platform-component-types/form-sitemap-and-app-module-differences.md) is fixed for their XML elements. A
+configured component type can't take part in it, whether its files hold XML or JSON.
 
 A component type whose sub-parts need solution layers of their own is a parent with
 [subcomponents](../../platform/glossary.md#subcomponent): the children of a parent-child relationship (T12). Each child

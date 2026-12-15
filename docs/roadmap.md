@@ -41,10 +41,12 @@ environment is the metadata source.
 | [Formats](design/loading-and-saving/formats.md) | The solution zip |
 | [Solution layers](design/layering/solution-layers.md) | All |
 | [Merging](design/layering/merging.md) | All |
-| [Form and sitemap differences](design/layering/form-and-sitemap-differences.md) | All |
+| [Form, sitemap and app module differences](design/platform-component-types/form-sitemap-and-app-module-differences.md) | All |
+| [Option sets, security roles and ribbons](design/platform-component-types/option-sets-security-roles-and-ribbons.md) | All |
 | [Labels](design/metadata/labels.md) | All |
 | [Effective metadata](design/layering/effective-metadata.md) | All but resolution contexts |
 | [Dependencies](design/layering/dependencies.md) | The dependency graph |
+| [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md) | All |
 | [Component types](design/metadata/component-types.md) | Configured component types |
 | [Configured component types](design/metadata/configured-component-types.md) | All |
 | [Validation rules](design/checking/validation-rules.md) | All |

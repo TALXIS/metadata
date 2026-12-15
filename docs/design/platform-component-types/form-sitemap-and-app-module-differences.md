@@ -1,9 +1,11 @@
-# Form and sitemap differences
+# Form, sitemap and app module differences
 
-A solution that changes a form or a sitemap with a [managed layer](../../platform/glossary.md#layers) beneath carries
-only its difference: what it adds, changes or removes. Dataverse computes the difference when it exports the solution,
-against the [solution layers](../../platform/glossary.md#layers) beneath, and applies it when it imports the solution. A
-form or sitemap with no managed layer beneath is exported whole.
+A solution that changes a form, a sitemap or an app module over a [managed layer](../../platform/glossary.md#layers)
+carries only its difference. The difference holds what the solution adds, changes or removes. Dataverse computes the
+difference when it exports the solution, against the [solution layers](../../platform/glossary.md#layers) beneath, and
+applies it when it imports the solution. A form, sitemap or app module with no managed layer beneath is exported whole.
+No other [platform component type](../../platform/glossary.md#platform-component-type) is exported as a difference
+([R12](../layering/merging.md#how-dataverse-does-it)).
 
 ## Example
 
@@ -63,13 +65,22 @@ rows again (M17). Two solutions that add a tab at the same ordinal can cause a m
 ### In a workspace
 
 A [solution being built](../../platform/glossary.md#solution-being-built) holds a difference where a form or a sitemap
-has a managed layer beneath in its [as-developed projection](solution-layers.md#as-developed-and-as-installed). A
-solution beneath it, another solution being built included, created or changed the form
+has a managed layer beneath in its
+[as-developed projection](../layering/solution-layers.md#as-developed-and-as-installed). A solution beneath it, another
+solution being built included, created or changed the form
 ([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)). In the
 [support desk](../purpose.md#example), `SupportDeskData` creates the main form of tickets empty, and `SupportDeskUI`
 holds the difference that adds its tabs (M39). The difference stays one in the source files and in the managed solution
 zip that the build packs. An environment then merges it on import over the same managed layers that the workspace merges
 it over.
+
+### App modules
+
+An app module lists the component instances it includes, its sitemap among them
+([D17](tracked-dependencies.md#how-dataverse-does-it)). Its solution layers merge by that list, not node by node: each
+managed layer adds to the list beneath (R08). Of its list, an export over a managed layer writes only what the
+unmanaged layer adds or removes, with marks (R13, R14). The sitemap of an app module is a component instance of its own,
+exported over a managed layer as a sitemap difference (M37).
 
 ## Rules
 
@@ -98,6 +109,7 @@ it over.
 - <a id="fd-12"></a>FD-12 DO write a node marked `Modified` as a managed export does (M42): every XML attribute it has
   in effect (M09), a changed label marked `Added`, a changed control binding whole, and nothing that it doesn't change
   (M44)
+- <a id="fd-13"></a>FD-13 DO merge the solution layers of an app module by the component instances that each lists (R08)
 
 ## How Dataverse does it
 
@@ -147,6 +159,9 @@ it over.
 | M44 | A label in a difference replaces the label beneath. A label written for a node that the difference doesn't change hides every later update of that label beneath | Observed |
 | M45 | Marks in the form of the solution that created it make Dataverse add the conflicts tab (M12) when it imports the form over an existing one. Where the form doesn't exist, the import fails (M31) | Observed |
 | M46 | What the installed form shows for an added cell whose label is empty in the managed difference (M43) | Open: a recording that installs the managed export settles it |
+| R08 | An app module merges by the component instances it lists. A managed layer adds the component instances it lists to those of the solution layer beneath. A component instance that the solution layer beneath lists and the incoming solution lacks stays in an update, and an upgrade removes it. After a managed import, the unmanaged changes to the list are applied again on top. An unmanaged import, and the import that creates an app module, need the whole app module, not a difference | Observed |
+| R13 | An export of an app module with a managed layer beneath writes the same difference as managed and as unmanaged. Its XML attributes and names are written whole. Of its list, only the component instances that the unmanaged layer adds or removes are written, marked `solutionaction` `Added` or `Removed`. Security roles and settings that didn't change are left out. Without a managed layer beneath, the app module is written whole | Observed: recording of 9.2.26112, 2026-12 |
+| R14 | Whether an export writes an entity added to an app module over a managed layer; a recording left it out | Open: a recording decides |
 
 ## Acceptance
 
@@ -158,12 +173,17 @@ it over.
   form is a difference removes nothing
 - An unmanaged import of a difference keeps the changes in the target's unmanaged layer. An unmanaged import of the
   whole form replaces them
+- An update of an app module keeps a component instance that the new solution version no longer lists. An upgrade
+  removes it
+- App modules resolve as fixtures recorded from an environment say they do
 
 ## Related
 
-- [Merging](merging.md): which component types merge their solution layers, and how
+- [Merging](../layering/merging.md): which component types merge their solution layers, and how
+- [Option sets, security roles and ribbons](option-sets-security-roles-and-ribbons.md): the other platform
+  component types with layer merge behaviors of their own
 - [Component elements](../metadata/component-elements.md): identity keys and addresses
-- [Solution layers](solution-layers.md): how the solution layers of a component instance stack
+- [Solution layers](../layering/solution-layers.md): how the solution layers of a component instance stack
 - [Solution operations](../changing/solution-operations.md): export, install, patch and uninstall
 - [Workspace edits](../changing/workspace-edits.md): when a workspace edit writes a difference
-- [User layers](user-layers.md): personal changes held as differences of the same kind
+- [User layers](../layering/user-layers.md): personal changes held as differences of the same kind

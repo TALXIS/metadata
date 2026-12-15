@@ -87,7 +87,7 @@ is too slow, a development environment can take a change directly through its AP
 - <a id="mv-9"></a>MV-9 DO turn a metadata delta into a solution of only the changed component instances, in the shape
   Dataverse accepts for an update. Send two lists with it: the component instances to delete and those to publish. Carry
   a form as a difference: a whole form replaces the changes in the environment's unmanaged layer
-  ([M19](form-and-sitemap-differences.md#how-dataverse-does-it))
+  ([M19](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it))
 - <a id="mv-10"></a>MV-10 DO NOT deliver a metadata delta outside a development environment. Test and production get
   whole solution versions through [solution operations](../changing/solution-operations.md)
 - <a id="mv-11"></a>MV-11 DO compare what was last delivered to a development environment

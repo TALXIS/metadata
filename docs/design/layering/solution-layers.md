@@ -101,7 +101,7 @@ configured component types differ in these points:
 - <a id="sl-2"></a>SL-2 DO make only the target solution the unmanaged layer of the as-developed projection, never
   several solutions being built together. In one unmanaged layer nothing has a managed layer beneath, so every solution
   would hold a merged component instance whole (L09, L29, [R12](merging.md#how-dataverse-does-it),
-  [M36](form-and-sitemap-differences.md#how-dataverse-does-it))
+  [M36](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it))
 - <a id="sl-3"></a>SL-3 DO derive the order of managed layers from the inputs that
   [The order of solution layers in a workspace](#the-order-of-solution-layers-in-a-workspace) lists, and from nothing
   else
@@ -169,9 +169,8 @@ configured component types differ in these points:
 ## Related
 
 - [Merging](merging.md): how a stack becomes one component instance
-
-- [Form and sitemap differences](form-and-sitemap-differences.md): how a managed layer stores its changes to a form or a
-  sitemap
+- [Form, sitemap and app module differences](../platform-component-types/form-sitemap-and-app-module-differences.md):
+  how a managed layer stores its changes to a form or a sitemap
 - [User layers](user-layers.md): what users and teams change for themselves, above the solution layers
 - [Effective metadata](effective-metadata.md): the result of resolving every stack
 - [Solution operations](../changing/solution-operations.md): how import, update, upgrade and uninstall change the stacks

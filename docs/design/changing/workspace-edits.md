@@ -44,7 +44,7 @@ projection. In a Dataverse development environment it depends the same way on wh
 
 | Beneath the component instance | The workspace edit changes | Dataverse's export of the same change |
 |---|---|---|
-| No [managed layer](../../platform/glossary.md#layers): the target solution creates it | Its whole source | The component instance is unmanaged, and every export writes it whole ([M36](../layering/form-and-sitemap-differences.md#how-dataverse-does-it)) |
+| No [managed layer](../../platform/glossary.md#layers): the target solution creates it | Its whole source | The component instance is unmanaged, and every export writes it whole ([M36](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it)) |
 | A managed layer of a solution beneath the target: a solution being built that is imported before it, or a solution the workspace depends on | The target solution's contribution, in the shape that [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) gives for its component type: a difference for a form, for an entity a shell, which names the entity, holds none of its properties and holds only the attributes that change, the whole component instance for a view | The change goes into the unmanaged layer above the managed layers, and the export writes only that ([R12](../layering/merging.md#how-dataverse-does-it), [O12](solution-operations.md#how-dataverse-does-it)) |
 
 ## Rules
@@ -79,7 +79,8 @@ projection. In a Dataverse development environment it depends the same way on wh
 - [Workspace](../loading-and-saving/workspace.md): solutions being built and the solutions a workspace depends on
 - [Writing back](../loading-and-saving/writing-back.md): how the files of a workspace edit are written
 - [Solution operations](solution-operations.md): how Dataverse exports what another solution owns
-- [Form and sitemap differences](../layering/form-and-sitemap-differences.md): the difference that extends a form
+- [Form, sitemap and app module differences](../platform-component-types/form-sitemap-and-app-module-differences.md):
+  the difference that extends a form
 - [Language server](../serving/language-server.md): workspace edits offered in an editor
 - [Command line and build](../serving/command-line-and-build.md): workspace edits as commands
 - [Diagnostics](../checking/diagnostics.md): the workspace edit a diagnostic names as its fix

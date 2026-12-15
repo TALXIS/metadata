@@ -65,7 +65,8 @@ is packed (F21).
 A folder extracted as both managed and unmanaged holds a second file with the suffix `_managed` where the two exports
 differ (F18, F19). An older extract held a form with a managed layer beneath twice: a whole copy, and the difference in
 its `_managed` file (F29). A form's managed and unmanaged exports hold the same difference
-([M38](../layering/form-and-sitemap-differences.md#how-dataverse-does-it)), so one file per form is enough.
+([M38](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it)), so one file per
+form is enough.
 
 | In the source files | Holds |
 |---|---|

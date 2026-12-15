@@ -61,7 +61,6 @@ Each step is a pure function of the output of the step before it, and knows noth
 |---|---|
 | [Solution layers](layering/solution-layers.md) | How the solutions in an environment stack up for each component instance, managed and unmanaged |
 | [Merging](layering/merging.md) | How the solution layers of one component instance combine, by its layer merge behavior |
-| [Form and sitemap differences](layering/form-and-sitemap-differences.md) | The changes to a form or a sitemap that a solution stores over a managed layer, and how they are applied |
 | [Managed properties](layering/managed-properties.md) | Which customizations a managed solution allows on its component instances |
 | [User layers](layering/user-layers.md) | Changes that a user or a team makes to forms and views for themselves, above the solution layers |
 | [Effective metadata](layering/effective-metadata.md) | The result of merging every solution layer, which a runtime uses, and how it is kept current |
@@ -100,6 +99,18 @@ Each step is a pure function of the output of the step before it, and knows noth
 | [Nupkgs](structure/nupkgs.md) | How the kernel's code is split into nupkgs, and what each may know and depend on |
 | [Extensions](structure/extensions.md) | How another library adds checks, file formats or support for another runtime without a change to the kernel |
 | [Performance and portability](structure/performance.md) | The budgets the kernel meets, and the runtimes it runs on, from .NET Framework to WebAssembly in a browser |
+
+## Platform component types
+
+The folder `platform-component-types` holds what Dataverse's server code does for particular
+[platform component types](../platform/glossary.md#platform-component-type), which the kernel reproduces for existing
+solutions.
+
+| Topic | Covers |
+|---|---|
+| [Form, sitemap and app module differences](platform-component-types/form-sitemap-and-app-module-differences.md) | The changes to a form, a sitemap or an app module that a solution stores over a managed layer, and how they are applied |
+| [Option sets, security roles and ribbons](platform-component-types/option-sets-security-roles-and-ribbons.md) | The rules of their own by which their solution layers resolve |
+| [Dependencies that Dataverse tracks for each component type](platform-component-types/tracked-dependencies.md) | The references of each platform component type that make a dependency |
 
 ## Libraries
 

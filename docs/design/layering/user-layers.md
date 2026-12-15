@@ -56,7 +56,9 @@ record ([component types](../metadata/component-types.md#sub-parts-with-solution
 ## Rules
 
 - <a id="ul-1"></a>UL-1 DO hold a user layer as differences against what lies beneath it, as a managed layer of a form
-  does ([form and sitemap differences](form-and-sitemap-differences.md)). A copy misses every later deployment (U04)
+  does
+  ([form, sitemap and app module differences](../platform-component-types/form-sitemap-and-app-module-differences.md)).
+  A copy misses every later deployment (U04)
 - <a id="ul-2"></a>UL-2 DO apply a user layer again after each deployment that changes the component instance beneath,
   and drop each difference whose component element is gone. Report each dropped difference to the user or team that owns
   the user layer
@@ -103,6 +105,7 @@ record ([component types](../metadata/component-types.md#sub-parts-with-solution
 - [Effective metadata](effective-metadata.md): resolution contexts, and effective metadata for everyone, a team or one
   user
 - [Managed properties](managed-properties.md): what a managed solution allows the solution layers above it to change
-- [Form and sitemap differences](form-and-sitemap-differences.md): how a difference is held and applied
+- [Form, sitemap and app module differences](../platform-component-types/form-sitemap-and-app-module-differences.md):
+  how a difference is held and applied
 - [Component instances](../metadata/component-instances.md): which values are behavior and which are presentation
 - [Solution layers](solution-layers.md): the stack that user layers sit above

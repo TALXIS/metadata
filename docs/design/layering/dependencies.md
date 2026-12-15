@@ -40,7 +40,7 @@ between the top solution layers of the two component instances (D18).
 
 | [Kind](../metadata/component-types.md#kinds-of-component-types) | What makes a dependency |
 |---|---|
-| [Platform component types](../../platform/glossary.md#platform-component-type) | The references that Dataverse tracks for each component type, such as the attributes a form shows (D07 to D17, D19) |
+| [Platform component types](../../platform/glossary.md#platform-component-type) | The references that Dataverse tracks for each component type, such as the attributes a form shows ([D07 to D17, D19](../platform-component-types/tracked-dependencies.md#how-dataverse-does-it)) |
 | [Transitional](../../platform/glossary.md#transitional-component-type) and configured component types | A lookup between two records of solution-aware entities (D20), written as export key values ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)). A child needs its parent ([T12](../metadata/component-types.md#how-dataverse-does-it)). A relationship's configuration can make a dependency soft (D23) |
 
 ### Between solutions
@@ -100,19 +100,7 @@ the identity of the component instance, and the kernel resolves the reference ag
 | D04 | An import fails when a required component instance is neither in the solution nor in the target environment | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components) |
 | D05 | A managed component instance depends only on managed component instances | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components) |
 | D06 | A patch depends on its parent solution | Documentation: [patches](https://learn.microsoft.com/power-platform/alm/create-patches-simplify-solution-updates) |
-| D07 | A form depends on its entity and on the attributes it shows. It also depends on the relationships of its lookups, the views of its subgrids and charts, its script libraries and its security roles | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#dashboard-or-entity-form-systemform) |
-| D08 | An attribute that uses a global option set depends on the option set | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#option-set-optionset) |
-| D09 | A ribbon and a sitemap depend on the web resources they name through `$webresource:` | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components) |
-| D10 | A process depends on its entity and on every component instance it references | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#process-workflow) |
-| D11 | A view depends on its entity | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#dashboard-or-entity-form-systemform) |
-| D12 | A view depends on the attributes it shows and filters by | Documentation: [remove dependencies between columns and views](https://learn.microsoft.com/power-platform/alm/remove-field-view) |
-| D13 | A relationship depends on both its entities: deleting an entity deletes its relationships | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#entity-entity) |
-| D14 | A subarea of a sitemap depends on the entity it opens | Assumed |
-| D15 | Registering a plug-in for an event of an entity creates a published dependency on the entity | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#plug-in-assembly-pluginassembly) |
-| D16 | A plug-in step depends on its message and on its `plugintype`, which depends on its plug-in assembly | Assumed |
-| D17 | An app module depends on the component instances it includes, its sitemap among them | Documentation: [removing dependencies](https://learn.microsoft.com/power-platform/alm/removing-dependencies), [remove dependencies between tables and app modules](https://learn.microsoft.com/power-platform/alm/remove-table-app) |
 | D18 | Dataverse computes dependencies only between the top solution layers of the required and the dependent component instance. Removing a dependency can therefore take changes to several solutions, from the top down | Documentation: [removing dependencies](https://learn.microsoft.com/power-platform/alm/removing-dependencies#layers-and-dependencies) |
-| D19 | Links between web resources are not tracked as dependencies. A dashboard has no internal dependency, and an entity form has one on its entity | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components) |
 | D20 | A lookup from one record of a solution-aware entity to another is a dependency between the two component instances. The referenced one can't be deleted while the lookup holds | Observed |
 | D21 | Adding a component instance to a solution with its required component instances ([AddSolutionComponentRequest](https://learn.microsoft.com/dotnet/api/microsoft.crm.sdk.messages.addsolutioncomponentrequest)) adds those that are unmanaged, and cascades through them. A managed required component instance becomes a missing dependency | Observed |
 | D22 | A solution that holds component instances of a configured component type doesn't list the solution that defines the component type among its missing dependencies. That solution must be installed first | Observed |
@@ -121,7 +109,7 @@ the identity of the component instance, and the kernel resolves the reference ag
 ## Acceptance
 
 - A solution that adds a form to the system entity account, with a lookup to another vendor's entity, validates with
-  every reference resolved. The dependency graph has an edge for each reference
+  every reference resolved
 
 ## Related
 
@@ -131,3 +119,5 @@ the identity of the component instance, and the kernel resolves the reference ag
 - [Effective metadata](effective-metadata.md): the source of the dependency graph
 - [Metadata versions](metadata-versions.md): which dependencies a change recomputes
 - [Code generation](../serving/code-generation.md): code that refers to component instances
+- [Dependencies that Dataverse tracks for each component type](../platform-component-types/tracked-dependencies.md): the
+  references of each platform component type that make a dependency
