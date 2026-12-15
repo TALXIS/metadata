@@ -50,8 +50,8 @@ A solution is unmanaged where it is developed and managed where it is installed.
 
 | Projection | Solution layers |
 |---|---|
-| As developed | Reference solutions, which the workspace depends on but does not build, are managed layers. The solutions being built share the unmanaged layer, and each solution project keeps its own copy of its component instances |
-| As installed | Every solution is a managed layer, in import order |
+| As developed | The solutions the workspace depends on but does not build are managed layers. The solutions being built share the unmanaged layer. Each solution project keeps its own copy of its component instances: whole, or a difference where a managed layer lies beneath ([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)) |
+| As installed | Every solution is a managed layer, in import order. A difference stays a difference, as in the managed solution zip that the build packs |
 
 ### One stack for each component instance
 
@@ -122,4 +122,4 @@ deletion included (L17). An unmanaged change waits in an unpublished record unti
 - [User layers](user-layers.md): what users and teams change for themselves, above the solution layers
 - [Effective metadata](effective-metadata.md): the result of resolving every stack
 - [Solution operations](../changing/solution-operations.md): how import, update, upgrade and uninstall change the stacks
-- [Workspace](../loading-and-saving/workspace.md): solutions being built and reference solutions
+- [Workspace](../loading-and-saving/workspace.md): solutions being built and the solutions a workspace depends on

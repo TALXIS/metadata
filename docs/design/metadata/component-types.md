@@ -37,8 +37,8 @@ component instances:
 - how a component instance is identified
 - the properties of a component instance, and which of them point at other component instances, its dependencies
 - its [layer merge behavior](../../platform/glossary.md#layers): whether the top
-  [solution layer](../../platform/glossary.md#layers) wins or the solution layers are merged
-  ([merging](../layering/merging.md))
+  [solution layer](../../platform/glossary.md#layers) wins or the solution layers are merged, and whether an export
+  writes a difference where a managed layer lies beneath ([merging](../layering/merging.md#layer-merge-behaviors))
 - whether Overwrite Customizations replaces its component instances
   ([O08](../changing/solution-operations.md#how-dataverse-does-it))
 - how its component instances are stored in each file format ([formats](../loading-and-saving/formats.md))

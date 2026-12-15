@@ -35,8 +35,8 @@ to source files the same way.
 
 ### Who resolves the inputs
 
-The [build integration](workspace.md#declaring-dependencies) or the command line resolves the inputs of a load
-beforehand. It restores nupkgs, signs a person in and chooses the environment.
+The [build integration](workspace.md#declaring-what-a-workspace-depends-on) or the command line resolves the inputs of a
+load beforehand. It restores nupkgs, signs a person in and chooses the environment.
 
 ## Rules
 

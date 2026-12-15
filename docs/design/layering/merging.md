@@ -24,17 +24,18 @@ options.
 ### Layer merge behaviors
 
 The component type definition of each component type names its layer merge behavior
-([CT-16](../metadata/component-types.md#ct-16)).
+([CT-16](../metadata/component-types.md#ct-16)). The same component types decide what an export writes for a
+component instance with a [managed layer](../../platform/glossary.md#layers) beneath (R12):
 
-| Layer merge behavior | Component types | Rule |
-|---|---|---|
-| Top wins | Every component type not listed below, configured component types included | [MG-1](#mg-1) |
-| Merged | Forms, sitemaps | [Form and sitemap differences](form-and-sitemap-differences.md) |
-| Merged | App modules | [MG-5](#mg-5) |
-| Merged | Ribbons | Open (R02) |
-| Combined options | Option sets | [MG-2](#mg-2) |
-| By kind of role | Security roles | [MG-3](#mg-3) |
-| By language | Labels | [Labels](../metadata/labels.md) |
+| Layer merge behavior | Component types | Exported over a managed layer as | Rule |
+|---|---|---|---|
+| Top wins | Every component type not listed below, configured component types included | The whole component instance; an entity as a shell or with the parts the solution includes ([O12](../changing/solution-operations.md#how-dataverse-does-it)) | [MG-1](#mg-1) |
+| Merged | Forms, sitemaps | A difference ([form and sitemap differences](form-and-sitemap-differences.md#when-differences-are-computed-and-applied)) | [Form and sitemap differences](form-and-sitemap-differences.md) |
+| Merged | App modules | A difference in a managed export, the whole app module in an unmanaged one (R13) | [MG-5](#mg-5) |
+| Merged | Ribbons | Only its changes, such as custom actions and hidden actions | Open (R02) |
+| Combined options | Option sets | The whole option set | [MG-2](#mg-2) |
+| By kind of role | Security roles | The whole security role | [MG-3](#mg-3) |
+| By language | Labels | With their component instance | [Labels](../metadata/labels.md) |
 
 ## Rules
 
@@ -60,6 +61,8 @@ The component type definition of each component type names its layer merge behav
 | R04 | An import replaces the privileges of a custom security role with those of the imported solution | Documentation: [merge](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#replace-behavior-for-custom-security-roles) |
 | R05 | An import of a predefined security role removes the privileges added by hand and keeps the changed privilege levels | Documentation: [merge](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-behavior-for-predefined-security-roles) |
 | R08 | An app module merges by the component instances it lists. A managed layer adds the component instances it lists to those of the solution layer beneath. A component instance that the solution layer beneath lists and the incoming solution lacks stays in an update, and an upgrade removes it. After a managed import, the unmanaged changes to the list are applied again on top. An unmanaged import, and the import that creates an app module, need the whole app module, not a difference | Observed |
+| R12 | An export writes a difference against the managed layers beneath only for forms, sitemaps and app modules. It writes every other component type whole: an entity as a shell or with the parts the solution includes (O12). A ribbon customization holds only changes, such as custom actions and hidden actions, which apply over the ribbon that Dataverse defines | Documentation for forms: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#full-and-differential-form-xml); for sitemaps: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-navigation-sitemap-customizations); for ribbons: [where ribbons are defined](https://learn.microsoft.com/power-apps/developer/model-driven-apps/ribbons-available#ribbon-definitions); the rest is observed |
+| R13 | A managed export of an app module with a managed layer beneath writes the component instances that the unmanaged layer adds to or removes from its list, marked `solutionaction` `Added` or `Removed`, with its security roles and navigation settings. Without a managed layer beneath, and in an unmanaged export, the app module is written whole | Observed |
 | M27 | The new forms of an entity are interleaved with the existing ones in its list of forms | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
 
 ## Acceptance

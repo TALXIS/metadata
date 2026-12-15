@@ -32,7 +32,7 @@ A patch SupportDesk 1.0.1.0 can add the attribute `sd_priority` to tickets, but 
 | Uninstall | Removes the solution layers of the solution. A component instance left with no solution layer is deleted; the rest resolve again from what remains. Where a managed layer of the same publisher lies above, the component instance stays | L11, [L07](../layering/solution-layers.md#how-dataverse-does-it) |
 | Remove the unmanaged layer | Drops the unmanaged layer of one component instance, so the managed layers show through | O09 |
 | Publish | Makes the unmanaged changes to publishable component instances take effect | O10, L13 |
-| Export | Changes nothing. Writes the solution as a solution zip, managed or unmanaged, with its missing dependencies | [D03](../layering/dependencies.md#how-dataverse-does-it) |
+| Export | Changes nothing. Writes the solution as a solution zip, managed or unmanaged, with its missing dependencies. A component instance with a managed layer beneath is written as [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) says, a form as a difference | [D03](../layering/dependencies.md#how-dataverse-does-it), [R12](../layering/merging.md#how-dataverse-does-it) |
 
 Upgrade and patch need the difference between two solution versions of one solution. Uninstall needs the
 [dependency graph](../layering/dependencies.md). The [order of solution layers](../layering/solution-layers.md) explains
@@ -53,8 +53,8 @@ component instances that changed, as Dataverse does for managed solutions (O15).
 - <a id="so-2"></a>SO-2 DO refuse an operation where Dataverse refuses it, as rows
   [D04 and D06](../layering/dependencies.md#how-dataverse-does-it),
   [S07 to S09](../serving/solution-messages.md#how-dataverse-does-it), O19 and
-  [L07](../layering/solution-layers.md#how-dataverse-does-it) describe.
-  Refusals for what depends on a component instance follow [DP-5](../layering/dependencies.md#dp-5)
+  [L07](../layering/solution-layers.md#how-dataverse-does-it) describe. Refusals for what depends on a
+  component instance follow [DP-5](../layering/dependencies.md#dp-5)
 - <a id="so-3"></a>SO-3 DO keep, for each environment, the state that the next solution operation needs, as a value that
   a process host saves and loads
 - <a id="so-4"></a>SO-4 DO change the [deployed metadata](../../platform/glossary.md#solutions-and-metadata) of a test

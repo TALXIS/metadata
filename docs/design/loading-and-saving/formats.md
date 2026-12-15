@@ -58,8 +58,9 @@ two shapes need overrides ([FM-10](#fm-10)).
 
 SolutionPackager leaves some content as it is. An XML element that it can't split stays in `Other/Customizations.xml`,
 and a file that no component type claims keeps its path (F08, F17). A folder extracted as both managed and unmanaged
-holds the managed variant in `_managed` files (F18, F19). A folder may lack files that `/map` supplies when it is packed
-(F21).
+holds the managed variant in `_managed` files (F18, F19). SolutionPackager can't make a managed solution zip from an
+unmanaged one (F30), so a repository that builds managed solution zips keeps that variant in its source files. A form
+may be there only as its `_managed` file (F29). A folder may lack files that `/map` supplies when it is packed (F21).
 
 ### Where SolutionPackager puts each component type
 
@@ -124,6 +125,8 @@ holds the managed variant in `_managed` files (F18, F19). A folder may lack file
   differs in kind, as an entity's folder does. Every override is code to keep in step with SolutionPackager
 - <a id="fm-11"></a>FM-11 DO read every value that a file holds into its component instance, such as whether a view is
   the quick find view. A value left in the original document is lost to every check and every other format
+- <a id="fm-12"></a>FM-12 DO load a component instance from its `_managed` file where the folder holds no other file for
+  it (F29)
 
 ## How Dataverse does it
 
@@ -157,6 +160,8 @@ holds the managed variant in `_managed` files (F18, F19). A folder may lack file
 | F26 | A component instance of a configured component type that a managed solution deletes is exported with only its export key values and a deleted state. A managed component instance of a protected solution is exported with its export key values only | Observed |
 | F27 | A file attribute of a configured component type writes its file to `<attribute logical name>/<file name>` in the folder of the component instance. Its XML element holds the file name and a `mimetype` XML attribute. For a one-to-one child, the file name starts with its entity's logical name. This and F06 need file scope Individual | Observed |
 | F28 | Each solution folder of the YAML format also holds `rootcomponents.yml` and `missingdependencies.yml`. Canvas apps (`.msapp`) and cloud flows exist only in this format. A component instance listed in `rootcomponents.yml` without its files is left out of the solution zip that packing makes, with only a warning | Documentation: [YAML source control format](https://learn.microsoft.com/power-platform/alm/solution-source-control-yaml-format) |
+| F29 | Source files from which managed solution zips are packed can carry `Managed` 2 in `Other/Solution.xml` and hold a form only as its `_managed` file: whole where the form has no managed layer beneath, a difference otherwise | Observed |
+| F30 | SolutionPackager can't turn an unmanaged solution zip into a managed one. Only an import into Dataverse and a managed export can | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#managed-and-unmanaged-solutions) |
 
 ## Acceptance
 

@@ -32,7 +32,7 @@ reference solution nupkg holds only part of its solution, so it records what it 
 
 A solution nupkg declares the solutions it depends on as dependencies of the nupkg. NuGet restore then resolves the
 whole graph, and the build integration hands it to the kernel
-([declaring dependencies](workspace.md#declaring-dependencies)).
+([what a workspace depends on](workspace.md#declaring-what-a-workspace-depends-on)).
 
 ## Rules
 

@@ -44,6 +44,11 @@ one fails.
   SolutionPackager's sort puts it (B03, B04). The next extract from Dataverse would otherwise move it
 - <a id="wb-8"></a>WB-8 DO delete the files of a deleted component instance, and no others, as SolutionPackager's
   extract does (B02)
+- <a id="wb-9"></a>WB-9 DO write a change into both files of a component instance that a folder holds as unmanaged and
+  as `_managed`, each as Dataverse's export of that kind writes it: a sitemap whole in one and as a difference in the
+  other ([F19](formats.md#how-dataverse-does-it),
+  [layer merge behaviors](../layering/merging.md#layer-merge-behaviors)). The managed solution zip packed from the
+  folder would otherwise lack the change
 
 ## How Dataverse does it
 

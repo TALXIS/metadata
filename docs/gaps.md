@@ -71,6 +71,7 @@ file.
 | G210 | [PR-6](design/principles.md#pr-6) | No row under "How Dataverse does it" names a recording |
 | G211 | Data package checks take coverage from the workspace ([data packages library](design/libraries/data-packages.md#checking)) | The caller sets the severity of findings on unknown metadata (`IncompleteMetadataSeverity`), and an entity without its primary key attribute counts as partial |
 | G212 | [DPK-12](design/libraries/data-packages.md#dpk-12) | `CmtSchemaBuilder.ResolveImportOrder` puts each entity after the entities it looks up, but a caller's `manualOrder` wins over a lookup |
+| G213 | [FD-10](design/layering/form-and-sitemap-differences.md#fd-10), [FD-11](design/layering/form-and-sitemap-differences.md#fd-11) | None. A difference in the lowest solution layer is read as the whole form (M18), so a difference with nothing beneath goes unreported |
 
 ## 3. Feedback on edit
 
@@ -92,6 +93,7 @@ file.
 | G403 | [MA-1](design/serving/metadata-api.md#ma-1), in the metadata API package | None. The entity, attribute and relationship C# classes have no `MetadataId`, no `ObjectTypeCode`, no alternate keys and no managed properties |
 | G404 | [Solution messages](design/serving/solution-messages.md): import and uninstall of a solution zip | None |
 | G405 | [MA-5](design/serving/metadata-api.md#ma-5): the app module with its sitemap, forms, saved queries, control manifests and commands | None. `layoutjson` is not produced from `layoutxml`; that Dataverse's UI reads it is assumed ([A07](design/serving/metadata-api.md#how-dataverse-does-it)) |
+| G406 | [WE-3](design/changing/workspace-edits.md#we-3), [WE-5](design/changing/workspace-edits.md#we-5): a difference where a managed layer lies beneath, the whole source otherwise | No workspace edit for forms, sitemaps or app modules (G401). Nothing tells a component instance with a managed layer beneath from one that only solutions being built hold |
 
 ## 5. Solution lifecycle
 
@@ -168,6 +170,7 @@ Defects in reading and writing that belong to no milestone.
 | G014 | [FM-3](design/loading-and-saving/formats.md#fm-3) | The writer rebuilds the root components of the manifest: it adds an omitted `behavior` XML attribute and drops XML attributes that no C# property holds. A file in another encoding is written as UTF-8 |
 | G015 | [DG-1](design/checking/diagnostics.md#dg-1), for the FetchXML of a view in every form the view file holds the query in | In escaped text the column is off by the characters that the escapes before it add (`SavedQueryValidator`) |
 | G016 | Workflows, plug-in assemblies and environment variables are stored where SolutionPackager stores them ([F05, F11, F13](design/loading-and-saving/formats.md#how-dataverse-does-it)) | `ComponentDefinitionRegistry` registers `Workflows/Workflows.xml`, `PluginAssemblies/PluginAssemblies.xml` and `EnvironmentVariables/<name>.xml`. The fixture `SampleWorkspace` uses `EnvironmentVariableDefinitions/<name>.xml` |
+| G017 | [FM-12](design/loading-and-saving/formats.md#fm-12), [WB-9](design/loading-and-saving/writing-back.md#wb-9) | The reader takes a form, an app module or a sitemap from its `_managed` file where one exists, and skips the other file. The writer writes back only the file it read |
 
 ## Code rules
 

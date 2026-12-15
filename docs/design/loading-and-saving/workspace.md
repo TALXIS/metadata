@@ -15,8 +15,8 @@ solutions:
 |---|---|---|
 | Support desk data: the entity `sd_ticket` and its attribute `sd_priority` | Solution being built | Its solution project |
 | Support desk UI: the main form of tickets and the app module "Support desk" | Solution being built | Its solution project, which references the project of the data solution |
-| A knowledge base that another team of the organization builds | Reference solution | A solution nupkg |
-| Dataverse's own solutions, with `account` and `contact` | Reference solution | Reference solution nupkgs |
+| A knowledge base that another team of the organization builds | Solution dependency | A solution nupkg |
+| Dataverse's own solutions, with `account` and `contact` | Solution dependency | Reference solution nupkgs |
 
 The main form of tickets shows `sd_priority` and a lookup to `account`. Both resolve in the workspace, offline.
 
@@ -24,35 +24,53 @@ The main form of tickets shows `sd_priority` and a lookup to `account`. Both res
 
 ### Solutions in a workspace
 
-A workspace holds [solutions being built and reference solutions](../../platform/glossary.md#solution-being-built). A
-solution being built comes from a solution project: a project in the repository whose build makes one solution zip.
-Reference solutions lie in the solution layers below the solutions that depend on them
-([solution layers](../layering/solution-layers.md#how-it-works)).
+A workspace holds [solutions being built](../../platform/glossary.md#solution-being-built) and the solutions they depend
+on. A solution being built comes from a solution project: a project in the repository whose build makes one solution
+zip. The solutions it depends on load as managed layers, read-only, below the solutions that depend on them
+([solution layers](../layering/solution-layers.md#as-developed-and-as-installed)).
 
-### Declaring dependencies
+### Declaring what a workspace depends on
 
-A solution project declares its direct dependencies the way any project does. It references a project in the same
-repository, or a [solution nupkg](solution-nupkgs.md). It does not list what its dependencies depend on.
+A solution project declares the solutions it depends on the way any project declares what it uses, and not what those
+depend on in turn:
+
+| Declared as | What it brings | Use |
+|---|---|---|
+| PD package dependency | A [PD package](../../platform/glossary.md#code-structure) from AppSource, or a PD package nupkg from NuGet: several solutions with migration code and configuration data, installed together in their order | How Microsoft and TALXIS distribute products. The way to depend on another vendor, whose PD package then runs its own upgrade |
+| Solution dependency, by a project reference | A solution project in the same repository | The solutions that one repository builds |
+| Solution dependency, by a reference to a [solution nupkg](solution-nupkgs.md) | One solution zip, without migration code or data | Like a project reference for the workspace. Another vendor's solution then upgrades without its vendor's code |
 
 NuGet restore in the build resolves the nupkgs. The build integration, the part of the build SDK that knows how
 references resolve, reads the resolved graph. It hands the kernel the package version of each nupkg and its place in the
-NuGet cache.
+NuGet cache. A PD package that the repository builds is an entry point too: it names the solutions it installs, and
+their order ([SL-3](../layering/solution-layers.md#sl-3)).
 
-A [PD package](../../platform/glossary.md#code-structure) is another entry point. It names the solutions it installs,
-and their order ([SL-3](../layering/solution-layers.md#sl-3)).
+### Vendor and customer repositories
+
+One solution is a solution being built in its vendor's repository, and a solution that every other repository depends
+on. In the [support desk](../purpose.md#example), a vendor ships `SupportDesk` in a PD package, and a customer builds
+`CustomerDesk` on it:
+
+| Solution | In the vendor's repository | In the customer's repository |
+|---|---|---|
+| `SupportDesk` | Solution being built: its source files, in the unmanaged layer | A PD package dependency: a managed layer, read-only |
+| `CustomerDesk` | Not loaded | Solution being built: whole component instances that it creates, and differences for those of `SupportDesk` that it changes ([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)) |
+
+The customer's repository builds `CustomerDesk` as a managed solution zip for test and production, differences included.
+An environment that imports it after the vendor's PD package merges the same solution layers that the workspace merges.
 
 ### Coverage
 
 A lookup in a workspace answers found, not found or unknown. Unknown means that the loaded metadata does not cover the
-question. A dependency may lie outside the workspace, or a reference solution nupkg or a
+question. A solution it depends on may lie outside the workspace, or a reference solution nupkg or a
 [capture](metadata-sources.md#live-environments-and-captures) may hold only part of a solution. Each loaded solution
 records what it covers.
 
 ## Rules
 
-- <a id="ws-1"></a>WS-1 DO bring every dependency of a solution being built into the workspace, through a project
-  reference or a reference to a solution nupkg. A reference into a solution that was not loaded cannot be checked
-- <a id="ws-2"></a>WS-2 DO load the transitive closure of the solutions being built, each dependency once however many
+- <a id="ws-1"></a>WS-1 DO bring every solution that a solution being built depends on into the workspace, as a
+  PD package dependency or a solution dependency. A reference into a solution that was not loaded cannot be checked
+- <a id="ws-2"></a>WS-2 DO load the transitive closure of the solutions being built, each solution once however many
   paths lead to it, and nothing else. A second copy would stack twice, and an extra solution changes the effective
   metadata
 - <a id="ws-3"></a>WS-3 DO NOT evaluate project files in the kernel. The build integration hands it the graph that NuGet
@@ -64,7 +82,7 @@ records what it covers.
 - <a id="ws-6"></a>WS-6 DO NOT certify a workload as sound when one of its checks got the answer unknown. A check that
   passed on partial metadata can still fail at import
 - <a id="ws-7"></a>WS-7 DO NOT hard-code a list of system entities or attributes, and load Dataverse's own solutions as
-  reference solutions instead. They change with each release and with the solutions installed in an environment
+  solution dependencies instead. They change with each release and with the solutions installed in an environment
 
 ## Acceptance
 

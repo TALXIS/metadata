@@ -1,14 +1,15 @@
 # Form and sitemap differences
 
-A managed solution that changes a form or a sitemap it did not create carries only its difference: what it adds, changes
-or removes. Dataverse computes that difference when it exports the solution as managed. It applies the difference to the
-form in the [solution layers](../../platform/glossary.md#layers) beneath when it installs the solution.
+A solution that changes a form or a sitemap with a [managed layer](../../platform/glossary.md#layers) beneath carries
+only its difference: what it adds, changes or removes. Dataverse computes the difference when it exports the solution,
+against the [solution layers](../../platform/glossary.md#layers) beneath, and applies it when it imports the solution. A
+form with no managed layer beneath is exported whole.
 
 ## Example
 
 In the [support desk](../purpose.md#example), `SupportDesk` adds a section "Tickets" to the main form of contacts, which
-Dataverse's [system layer](../../platform/glossary.md#layers) defines. Exported as managed, the solution holds this
-difference, shortened:
+Dataverse's [system layer](../../platform/glossary.md#layers) defines. Exported as managed or as unmanaged, the solution
+holds this difference, shortened:
 
 ```xml
 <tab id="{…}">
@@ -36,8 +37,8 @@ the place its ordinal gives. Uninstalling the solution removes that section and 
 
 | Step | Effect |
 |---|---|
-| Exporting as managed | Computes the difference between the form in the solution and the form the managed layers beneath it merge to (M21, M22) |
-| Exporting as unmanaged | Computes the difference where the form beneath is managed (M19) |
+| Exporting a form, as managed or as unmanaged | Writes the difference between the form in effect and the form the managed layers beneath merge to (M19, M21, M22, M38). With no managed layer beneath, writes the whole form (M36) |
+| Exporting a sitemap | As managed, writes the difference, as for a form (M28). As unmanaged, writes the whole sitemap (M37) |
 | Installing as managed | Applies the difference to the form the environment has (M01). A difference for a form the environment lacks fails the import (M31) |
 | Importing as unmanaged | Merges a difference into the unmanaged layer. A whole form replaces the form of the unmanaged layer (M19) |
 | Installing a patch | Applies the patch as M32 says |
@@ -59,6 +60,15 @@ Ordinals place nodes. Dataverse stamps them before it computes a difference (M14
 (M16), and drops them from the merged form (M17). Two solutions that add a tab at the same ordinal can cause a merge
 conflict (M33).
 
+### In a workspace
+
+A [solution being built](../../platform/glossary.md#solution-being-built) holds a difference where a form or a sitemap
+has a managed layer beneath in the [as-developed projection](solution-layers.md#as-developed-and-as-installed): a
+solution the workspace depends on created or changed it
+([workspace edits](../changing/workspace-edits.md#whole-component-instances-and-differences)). The difference stays one
+in the source files and in the managed solution zip that the build packs. An environment then merges it on import over
+the same managed layers that the workspace merges it over.
+
 ## Rules
 
 - <a id="fd-1"></a>FD-1 DO match a node by its identity key, not its position, among the siblings of its XML element
@@ -74,12 +84,21 @@ conflict (M33).
   where its source files hold a whole form or sitemap. Only the difference says what the solution changes
 - <a id="fd-7"></a>FD-7 DO make computing and applying exact inverses: applying the computed difference to the form
   beneath gives back the form it was computed from
+- <a id="fd-8"></a>FD-8 DO compute the difference of a solution being built against the form or sitemap that the
+  managed layers beneath merge to in the as-developed projection (M21), with the ordinals and marks of M09 to M15
+- <a id="fd-9"></a>FD-9 DO write a difference that the source files hold back as a difference, never as the whole form
+  or sitemap. An unmanaged import of the whole form replaces the unmanaged layer, and a managed one can't remove what
+  lies beneath (M19, M34)
+- <a id="fd-10"></a>FD-10 DO report a difference whose form or sitemap no solution layer beneath holds. Its import fails
+  (M31)
+- <a id="fd-11"></a>FD-11 DO delete the file of a form whose difference becomes empty. The next export leaves the form
+  out (M38)
 
 ## How Dataverse does it
 
 | Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
-| M01 | A managed solution holds only the differences of a form. Installing it merges them into the form of the solution layers beneath | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
+| M01 | A managed solution that changes a form with a managed layer beneath holds only its differences. Installing it merges them into the form of the solution layers beneath | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-form-customizations) |
 | M02 | A mark applies to the node it identifies and to no other. A mark whose node is not beneath changes nothing, except its added descendants, which M13 places | Observed |
 | M03 | A node is matched among the siblings of the same XML element name under a parent already matched. A node moved to another parent is removed from one and added to the other | Observed |
 | M04 | An identity key value that is a GUID matches whatever its case and braces | Observed |
@@ -92,7 +111,7 @@ conflict (M33).
 | M11 | A node added where a node of the same identity exists replaces the XML attributes of that node and adds its children to it | Observed |
 | M12 | Component elements of a form that cannot be merged go to a tab that Dataverse adds, "Conflicts Tab" | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#identifying-and-resolving-form-merge-conflicts) |
 | M13 | The conflicts tab takes added sections and cells whose parent is gone. A modified node whose node beneath is gone is dropped, and its added descendants are kept. Other orphans are dropped | Observed |
-| M14 | Before Dataverse computes a difference, tabs, sections, event handlers and the component elements of a sitemap get their position among siblings as an ordinal, and a cell its place in the grid | Observed |
+| M14 | Before Dataverse computes a difference, tabs, sections, event handlers and the component elements of a sitemap get their position among siblings as an ordinal, and a cell its place in the grid. A form column gets its position as its `id` | Observed |
 | M15 | A node whose position alone changed is marked modified | Observed |
 | M16 | After a merge, siblings are sorted by ordinal. At the same ordinal a node of the difference goes before a node without a mark | Observed |
 | M17 | The merged form carries no ordinals and no marks, and its cells are laid out in form rows again | Observed |
@@ -111,6 +130,9 @@ conflict (M33).
 | M33 | Two solutions that add a component element, such as a tab, at the same ordinal can cause a merge conflict | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#identifying-and-resolving-form-merge-conflicts) |
 | M34 | A managed solution that carries a whole form for a form another solution created can't remove anything from that form | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#unhealthy-example-for-this-scenario) |
 | M35 | A form whose tabs, sections or cells carry ordinals is a difference too | Observed |
+| M36 | A form with no managed layer beneath, such as one created in the environment that exports it, is exported whole, as managed and as unmanaged. Every solution exported from that environment holds it whole | Documentation: [form ALM](https://learn.microsoft.com/power-platform/alm/form-alm#full-formxml) |
+| M37 | An unmanaged export writes a sitemap whole, with every component element of the sitemap in effect | Documentation: [how managed solutions are merged](https://learn.microsoft.com/power-platform/alm/how-managed-solutions-merged#merge-navigation-sitemap-customizations) |
+| M38 | An export writes only the forms and sitemaps that have an unmanaged layer. It leaves out a form whose difference is empty, unless its activation state changed; that form carries an empty `form` XML element. The managed and the unmanaged export of a form with a managed layer beneath hold the same difference | Observed |
 
 ## Acceptance
 
@@ -129,4 +151,5 @@ conflict (M33).
 - [Component elements](../metadata/component-elements.md): identity keys and addresses
 - [Solution layers](solution-layers.md): how the solution layers of a component instance stack
 - [Solution operations](../changing/solution-operations.md): export, install, patch and uninstall
+- [Workspace edits](../changing/workspace-edits.md): when a workspace edit writes a difference
 - [User layers](user-layers.md): personal changes held as differences of the same kind

@@ -60,7 +60,7 @@ Each step is a pure function of the output of the step before it, and knows noth
 |---|---|
 | [Solution layers](layering/solution-layers.md) | How the solutions in an environment stack up for each component instance, managed and unmanaged |
 | [Merging](layering/merging.md) | How the solution layers of one component instance combine, by its layer merge behavior |
-| [Form and sitemap differences](layering/form-and-sitemap-differences.md) | The changes to a form or a sitemap that a managed solution stores, and how they are applied |
+| [Form and sitemap differences](layering/form-and-sitemap-differences.md) | The changes to a form or a sitemap that a solution stores over a managed layer, and how they are applied |
 | [Managed properties](layering/managed-properties.md) | Which customizations a managed solution allows on its component instances |
 | [User layers](layering/user-layers.md) | Changes that a user or a team makes to forms and views for themselves, above the solution layers |
 | [Effective metadata](layering/effective-metadata.md) | The result of merging every solution layer, which a runtime uses, and how it is kept current |
