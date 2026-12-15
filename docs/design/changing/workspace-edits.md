@@ -16,6 +16,7 @@ A customer runs them and adjusts them in a solution of its own, `CustomerDesk`, 
 | The vendor's, `SupportDeskData` | Add the attribute `sd_priority` to `sd_ticket` | `sd_ticket` whole, with the attribute |
 | The vendor's, `SupportDeskUI` | Add tab "General" with a control for `sd_priority` to the main form of tickets | The difference for the main form of tickets, which `SupportDeskData` creates: the tab, marked `solutionaction="Added"` |
 | The customer's, `CustomerDesk` | Add the attribute `cu_contract` to `sd_ticket` | `sd_ticket` as a shell with only the attribute `cu_contract` |
+| The customer's, `CustomerDesk` | Add the attribute `cu_region` to `account`, which Dataverse's system layer defines | `account` as a shell with only the attribute `cu_region` |
 | The customer's, `CustomerDesk` | Place a control for `cu_contract` on tab "General" of the main form of tickets | The difference for the main form of tickets: the cell of the control, marked `solutionaction="Added"` |
 
 No workspace edit copies into its target solution a component instance that it does not change, nor the whole form of a
@@ -44,7 +45,7 @@ projection. In a Dataverse development environment it depends the same way on wh
 | Beneath the component instance | The workspace edit changes | Dataverse's export of the same change |
 |---|---|---|
 | No [managed layer](../../platform/glossary.md#layers): the target solution creates it | Its whole source | The component instance is unmanaged, and every export writes it whole ([M36](../layering/form-and-sitemap-differences.md#how-dataverse-does-it)) |
-| A managed layer of a solution beneath the target: a solution being built that is imported before it, or a solution the workspace depends on | The target solution's contribution, in the shape that [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) gives for its component type: a difference for a form, a shell with the changed parts for an entity, the whole component instance for a view | The change goes into the unmanaged layer above the managed layers, and the export writes only that ([R12](../layering/merging.md#how-dataverse-does-it), [O12](solution-operations.md#how-dataverse-does-it)) |
+| A managed layer of a solution beneath the target: a solution being built that is imported before it, or a solution the workspace depends on | The target solution's contribution, in the shape that [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) gives for its component type: a difference for a form, for an entity a shell, which names the entity, holds none of its properties and holds only the attributes that change, the whole component instance for a view | The change goes into the unmanaged layer above the managed layers, and the export writes only that ([R12](../layering/merging.md#how-dataverse-does-it), [O12](solution-operations.md#how-dataverse-does-it)) |
 
 ## Rules
 
@@ -67,6 +68,8 @@ projection. In a Dataverse development environment it depends the same way on wh
   files and lines it must
 - In one process, workspace edits create a solution with an entity, its attributes, a relationship, a form and a view.
   Further workspace edits add a security role, a plug-in step and an app module with a sitemap entry
+- After the workspace edits of the example, `CustomerDesk` holds `sd_ticket` and `account` as shells, each with only the
+  attribute it adds
 - After the workspace edits of the example, the customer's workspace shows the effective main form of tickets. An
   environment shows the same after installing the vendor's PD package and then `CustomerDesk`, packed as managed from
   the source files

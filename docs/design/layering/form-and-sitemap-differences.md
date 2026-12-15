@@ -45,7 +45,7 @@ the place its ordinal gives. Uninstalling the solution removes that section and 
 | Changing a solution layer | Merges the solution layers above it onto it again (M23) |
 | Uninstalling | Removes what that solution added, and nothing else (M25) |
 | Reading an unmanaged solution | Gives the contribution that [FD-6](#fd-6) computes |
-| Reading source files | Takes a form from its `_managed` file, which holds the whole form or its difference ([managed and unmanaged builds](../loading-and-saving/formats.md#managed-and-unmanaged-builds)) |
+| Reading source files | Takes a form, a sitemap or an app module from its `_managed` file where one exists, which holds the whole component instance or its difference ([managed and unmanaged builds](../loading-and-saving/formats.md#managed-and-unmanaged-builds)) |
 
 ### Matching nodes
 
@@ -74,7 +74,7 @@ it over.
 ## Rules
 
 - <a id="fd-1"></a>FD-1 DO match a node only by its identity key (M06), among the siblings of its XML element name under
-  its matched parent (M03). Never fall back to `name` or to a position
+  its matched parent (M03). Never fall back to `name` or to a position: positions shift between solution layers
 - <a id="fd-2"></a>FD-2 DO report a mark whose node is not in the form or sitemap beneath, and apply it to nothing
   (M02). A neighboring node would otherwise take the change
 - <a id="fd-3"></a>FD-3 DO merge the unmanaged layer of a form over its managed layers section by section (M20)

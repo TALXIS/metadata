@@ -204,6 +204,8 @@ component instance (F27). The configuration records of a configured component ty
 - The same solution read from a solution zip and from a SolutionPackager folder gives equal metadata
 - A component instance created in memory is written where SolutionPackager's extract would put it, in its shape, folder
   and file name
+- A folder extracted with `/packagetype:Both` loads as the managed solution from its `_managed` files where they exist,
+  and as the unmanaged solution from its other files. A form loads once, from its `_managed` file (FM-12)
 - Source files with one file for each form pack into a managed and an unmanaged solution zip, with no file changed
   between builds. Dataverse imports both
 - The component instances of one configured component type load with equal metadata from file scope None, Individual and
