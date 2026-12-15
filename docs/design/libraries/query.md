@@ -1,8 +1,8 @@
 # Query library
 
-The query library reads and checks stored queries without running them: the FetchXML of views, of rules stored in
-records and of the filters in data packages, and OData queries. One nupkg serves a build, an editor, the backend and
-Dataverse plug-ins, so a query gets the same diagnostics wherever it is checked.
+The query library reads and checks stored queries without running them. The library covers FetchXML in views, in rules
+stored in records and in the filters of data packages, and OData queries. One nupkg serves a build, an editor, the
+backend and Dataverse plug-ins, so a query gets the same diagnostics wherever it is checked.
 
 ## Example
 
@@ -22,15 +22,15 @@ file.
 
 Reading turns text, or an XML element already loaded, into read-only views of the XML elements and XML attributes as
 written. The views describe XML, not FetchXML. Whether a name, an operator or a value is valid FetchXML is a separate
-check, so an editor still gets the structure of a query that is not valid yet.
+check. An editor still gets the structure of a query that isn't valid.
 
-Each view carries its position: the lines and columns where its XML element or XML attribute starts and ends, and the
-file path the caller passes. A query inside a larger file, such as the `<fetchxml>` of a view, is the format package's business: it passes
-the query's text and maps the positions back to its file.
+Each view carries where its XML element or XML attribute starts and ends, in lines and columns, and the file path the
+caller passes. A query inside a larger file, such as the `<fetchxml>` of a view, is the format package's business. The
+format package passes the query's text and maps the positions back to its file.
 
 Reading takes untrusted text. It refuses a DTD, so nothing in the text expands or loads anything from outside. Text over
-one million characters or nested over 256 levels deep is not read, because loading XML takes time that grows with the
-square of its depth. Both limits are options.
+one million characters or nested over 256 levels deep is not read. Loading XML takes time that grows with the square of
+its depth. Both limits are options.
 
 ### Checking FetchXML
 
@@ -66,8 +66,8 @@ Reading and checking report each problem as a [diagnostic](../checking/diagnosti
 
 ### The same result everywhere
 
-The nupkg targets netstandard2.0 and net462 ([NP-9](../structure/nupkgs.md#np-9)). A build, a tool or an editor uses it
-at design time. At run time, TALXIS/backend and Dataverse plug-ins evaluate stored rules with it.
+The nupkg targets netstandard2.0 and net462 ([NP-10](../structure/nupkgs.md#np-10)). A build, a tool or an editor uses
+it at design time. At run time, TALXIS/backend and Dataverse plug-ins evaluate stored rules with it.
 
 | The library doesn't use | Because |
 |---|---|
@@ -83,9 +83,9 @@ at design time. At run time, TALXIS/backend and Dataverse plug-ins evaluate stor
 - <a id="qy-1"></a>QY-1 DO use the core package's C# types for entities, attributes, relationships, positions and
   diagnostics, and look entities up through the core package. When the query library needs more, the core package gains
   it. A second representation of entities would drift from the core's
-- <a id="qy-2"></a>QY-2 DO put what every query language needs in the language-neutral namespace
-  `TALXIS.Platform.Metadata.Query`, and give each language a namespace of its own that uses no other language. A second
-  language would otherwise copy FetchXML's code or depend on it
+- <a id="qy-2"></a>QY-2 DO keep what every query language needs in `TALXIS.Platform.Metadata.Query`, and each language
+  in a namespace of its own that uses no other language. A second language would otherwise copy FetchXML's code or
+  depend on it
 - <a id="qy-3"></a>QY-3 DO reference only the core package and the .NET base library from the query library's nupkg. A
   language that needs a third-party library, such as an OData parser, gets a nupkg of its own. Nearly every consumer
   needs FetchXML, the way Dataverse stores queries, and must not carry a parser it doesn't use
@@ -97,9 +97,9 @@ at design time. At run time, TALXIS/backend and Dataverse plug-ins evaluate stor
   argument
 - <a id="qy-6"></a>QY-6 DO read text as untrusted: refuse a DTD, and stop at the limits on length and depth. Otherwise
   one crafted query could expand without end or keep a server busy
-- <a id="qy-7"></a>QY-7 DO give a problem that any query language can have one code in `QueryDiagnosticCodes`, which
-  every language reports, and register a problem of one language in that language's namespace. Callers then handle a
-  problem the same way whatever the language, and the message says what exactly is wrong
+- <a id="qy-7"></a>QY-7 DO give a problem that any query language can have one code in `QueryDiagnosticCodes`, and a
+  problem of one language a code in its namespace. Callers then handle a problem the same way whatever the language, and
+  the message says what exactly is wrong
 - <a id="qy-8"></a>QY-8 DO take a new code from the range of its kind in [Diagnostic codes](#diagnostic-codes). Callers
   and filters select problems by range, and a code keeps its meaning forever
 

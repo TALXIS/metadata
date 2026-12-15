@@ -23,15 +23,16 @@ importer, such as `guidswap`. The TALXIS importer imports data packages as the t
 format.
 
 The library can make the schema entry of an entity from the effective metadata. Several data packages can be merged into
-one, such as the data of several solutions for one deployment.
+one, such as the data of several solutions for one deployment. A merge compares entity, field and relationship
+declarations, field values, `newId` and associations.
 
 ### Checking
 
-The checks follow what the Configuration Migration tool does on import. The schema and the data are checked on their own
-with TXM006 to TXM026, and against the [effective metadata](../layering/effective-metadata.md) of the workspace the
-data package is imported into with TXM027 to TXM036.
+The checks follow what the Configuration Migration tool does on import. Checks of the schema and the data on their own
+have the codes TXM006 to TXM026. Checks against the [effective metadata](../layering/effective-metadata.md) of the
+workspace the data package goes into have TXM027 to TXM036.
 
-The checks against the effective metadata read the following:
+The checks against the effective metadata handle these situations:
 
 | Situation | How the checks treat it |
 |---|---|
@@ -41,12 +42,14 @@ The checks against the effective metadata read the following:
 | Data the schema doesn't declare | Reported once as dropped (TXM012), and not checked further, since the import skips it (C07) |
 | The FetchXML filter of a schema entity | The [query library's](query.md) checks, with its codes, as warnings |
 
+Each check against the effective metadata has a code of its own:
+
 | Code | Severity | Reports |
 |---|---|---|
 | TXM027 | Incomplete coverage; an error when the entity accepts no import | A schema entity that the metadata lacks, or one the tool hides because it can't be imported |
 | TXM028 | Error; incomplete coverage on a partial entity | A schema field that is not an attribute of its entity |
-| TXM029 | Error | A field whose attribute type differs from the one the tool uses for the attribute, including any attribute type on an attribute the tool exports as `unknown` (C09) |
-| TXM030 | Error; incomplete coverage when no relationship matches on a partial entity | A many-to-many entry not on the first entity of its relationship, named after the relationship instead of its intersect entity, or spelling that name in other letter case (C08) |
+| TXM029 | Error | A field whose attribute type differs from the tool's for the attribute. On an attribute the tool exports as `unknown`, every attribute type differs (C09) |
+| TXM030 | Error; incomplete coverage when no relationship matches on a partial entity | A many-to-many entry on another entity than the first of its relationship, or not named exactly as its intersect entity, letter case included (C08) |
 | TXM031 | Warning | A `primaryidfield` or `primarynamefield` that names another attribute than the entity's primary ones |
 | TXM032 | Warning | A `lookupType` entity that the lookup attribute can't point to |
 | TXM033 | Warning | An N:1 entry that the metadata lacks, or has on another entity or with other attributes |
@@ -57,8 +60,8 @@ The checks against the effective metadata read the following:
 ## Rules
 
 - <a id="dpk-1"></a>DPK-1 DO check a data package as the Configuration Migration tool imports it: report what the import
-  would reject, drop or change, and nothing it takes as written. A finding the import would never hit is noise, and a
-  missed one fails the deployment
+  would reject, drop or change, and nothing else. A finding the import would never hit is noise, and a missed one fails
+  the deployment
 - <a id="dpk-2"></a>DPK-2 DO NOT search for data packages or connect to an environment in the library. The caller passes
   the files, so the same library serves a build, an editor and the backend
 - <a id="dpk-3"></a>DPK-3 DO write back only what changed in a data package, and keep the rest of its files byte for
@@ -67,11 +70,10 @@ The checks against the effective metadata read the following:
   a merged or a new data package. Other importers read them, and dropping one silently changes what they import
 - <a id="dpk-5"></a>DPK-5 DO keep the fields an entity's schema entry already declares when the entry is made again from
   the metadata. Hand edits would otherwise be lost at every refresh
-- <a id="dpk-6"></a>DPK-6 DO NOT put an attribute that the tool can't migrate, such as a bigint attribute, into a schema
-  made from the metadata, and report why it was left out. The import would fail on it (C06)
-- <a id="dpk-7"></a>DPK-7 DO let the first data package win when several are merged, and report every difference the
-  import would notice: entity and field declarations, relationships, field values, `newId` and associations. A
-  difference reported nowhere shows up only as a changed record after the import
+- <a id="dpk-6"></a>DPK-6 DO leave out of a schema made from the metadata each attribute the tool can't migrate, such as
+  a bigint attribute, and say why. The import would fail on it (C06)
+- <a id="dpk-7"></a>DPK-7 DO let the first data package win in a merge, and report every difference that the import
+  would notice. A difference reported nowhere shows up only as a changed record after the import
 - <a id="dpk-8"></a>DPK-8 DO give every record a fixed id, set both on the record and in its primary key field. The
   import takes the id from that field (C05), and a new id on every build creates the records again instead of updating
   them
@@ -104,11 +106,11 @@ recording must confirm it before much code depends on it).
 
 - A data package read and written back with no change has no changed byte
 - An XML attribute that the library doesn't know survives a merge and a write
-- Against a workspace whose solution includes `sd_ticket` without all its attributes, a data package gets no error for
-  an attribute of `sd_ticket` that the workspace doesn't cover
+- A solution includes `sd_ticket` without all its attributes. A data package then gets no error for an attribute of
+  `sd_ticket` that the workspace doesn't cover
 - The order in which the solutions of a workspace are loaded doesn't change any finding
-- Checked against fixtures recorded from imports into Dataverse, each finding matches a rejected, dropped or changed
-  value of the import, and the import shows none that the checks missed
+- Each finding matches a value that a recorded import into Dataverse rejected, dropped or changed. The recording shows
+  none that the checks missed
 
 ## Related
 

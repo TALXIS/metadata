@@ -58,25 +58,26 @@ core package but belong to no tier. No tier references them. Their validation ru
 
 - <a id="np-1"></a>NP-1 DO make a nupkg depend only on nupkgs in the tiers below it. A dependency upward lets a lower
   tier know a format, a host or a runtime that it must not know
-- <a id="np-2"></a>NP-2 DO NOT give the core package a dependency that flows on to its consumers, such as the Dataverse
-  SDK, an HTTP client, a database driver or a nupkg of the backend. A plug-in, a build task and a browser then all load
-  it without a conflict of package versions (N02)
+- <a id="np-2"></a>NP-2 DO NOT give the core package a dependency that flows to its consumers: no Dataverse SDK, HTTP
+  client, database driver or backend nupkg. A plug-in, a build task and a browser then all load it without a conflict of
+  package versions (N02)
 - <a id="np-3"></a>NP-3 DO use only `System.*` namespaces in the core package, and of them no XML, files, network,
   console, process environment, clock or random source. Format packages and metadata sources do the input and output,
   and a hidden clock or random source gives the same input two results
 - <a id="np-4"></a>NP-4 DO NOT read files or use the network in validation rules, generators or API packages. They work
   on loaded metadata, so they behave the same on source files, an editor's unsaved document and a solution in a browser
 - <a id="np-5"></a>NP-5 DO keep a Dataverse fact, such as a system entity, a system attribute or the base language, in
-  the runtime profile, and a path, a file name or a folder layout in the format package that owns it. A second runtime
-  or format is then a new nupkg, not a change across nupkgs. Component type codes have their own rule,
-  [CT-2](../metadata/component-types.md#ct-2)
-- <a id="np-6"></a>NP-6 DO NOT make the kernel aware of templates, commands, MSBuild, HTTP, a transport or a particular
+  the Dataverse runtime profile. A second runtime is then a new runtime profile, not a change across nupkgs.
+  Component type codes have their own rule: [CT-2](../metadata/component-types.md#ct-2)
+- <a id="np-6"></a>NP-6 DO keep a path, a file name or a folder layout in the format package that owns it. A second
+  format is then a new format package, and the other tiers work on every format
+- <a id="np-7"></a>NP-7 DO NOT make the kernel aware of templates, commands, MSBuild, HTTP, a transport or a particular
   front end. Those belong to process hosts in other repositories, and each host must use the kernel without the others
-- <a id="np-7"></a>NP-7 DO keep the code that loads validation rules out of the core package, in a nupkg of its own. A
+- <a id="np-8"></a>NP-8 DO keep the code that loads validation rules out of the core package, in a nupkg of its own. A
   consumer that only reads metadata then doesn't carry it, and the core package stays within its size budget
-- <a id="np-8"></a>NP-8 DO target netstandard2.0 in every nupkg. Every consumer can then load it, including MSBuild in
+- <a id="np-9"></a>NP-9 DO target netstandard2.0 in every nupkg. Every consumer can then load it, including MSBuild in
   Visual Studio, which runs on .NET Framework
-- <a id="np-9"></a>NP-9 DO target net462 as well in the core package and the query library. A plug-in may target any
+- <a id="np-10"></a>NP-10 DO target net462 as well in the core package and the query library. A plug-in may target any
   .NET Framework from 4.6.2 to 4.8, and only net462 loads in all of them (N01)
 
 ## How Dataverse does it
@@ -93,7 +94,7 @@ recording must confirm it before much code depends on it).
 
 - No component type code, path or Dataverse fact appears outside the Dataverse runtime profile and the format packages
 - A plug-in that targets .NET Framework 4.6.2 loads the core package and the query library, and needs no other assembly
-- The reference graph of the nupkgs has no edge to a higher tier, and no edge from a tier to a library beside the tiers
+- The reference graph of the nupkgs has no edge to a higher tier, nor from a tier to a library beside the tiers
 - The core package has no dependency that flows on to its consumers
 
 ## Related

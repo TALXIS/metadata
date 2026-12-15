@@ -59,19 +59,19 @@ assembly unlocked, so the next build can rebuild the extension.
 - <a id="ex-1"></a>EX-1 DO register what an extension adds through its one entry point, the same kind the kernel's own
   nupkgs use. A second way in would let an extension's parts skip the checks and contract tests that the kernel's parts
   pass
-- <a id="ex-2"></a>EX-2 DO name the entry point with a C# attribute on the extension's assembly, and let a source
-  generator write the code that calls it. Finding the entry point by reflection would break trimming, and the kernel
-  must trim to run in a browser
+- <a id="ex-2"></a>EX-2 DO name the entry point with a C# attribute on the assembly, and let a source generator write
+  the call to it. Finding the entry point by reflection would break trimming, and the kernel must trim to run in a
+  browser
 - <a id="ex-3"></a>EX-3 DO NOT make the kernel look for extensions in a folder, a setting or an environment variable.
   The process host names them and passes them in; otherwise the kernel would depend on files and hosts it must not know
-  ([NP-6](nupkgs.md#np-6))
+  ([NP-7](nupkgs.md#np-7))
 - <a id="ex-4"></a>EX-4 DO assemble the default registries and validation rules in one place, for callers that want the
   defaults. Otherwise each process host keeps its own list, and the lists drift apart
 - <a id="ex-5"></a>EX-5 DO write an extension as a library of its own that references the kernel's nupkgs, never as code
   inside them. The extension then ships on its own schedule, and the kernel holds no check that only one workload needs
 - <a id="ex-6"></a>EX-6 DO NOT let a reused build process lock an extension's assembly or load it twice. A locked file
-  stops the next build from rebuilding the extension, and a second copy holds its C# types twice, so its registrations
-  no longer match
+  stops the next build from rebuilding the extension. A second copy holds its C# types twice, and its registrations no
+  longer match
 
 ## Acceptance
 
@@ -79,8 +79,8 @@ assembly unlocked, so the next build can rebuild the extension.
   core package
 - An extension's validation rule runs in a build, in the language server and in the browser build, with no trimming
   warning
-- A build server runs two builds in a row, with the extension rebuilt between them, and the second build runs the
-  rebuilt extension's validation rules
+- A build server runs two builds with the extension rebuilt between them; the second build runs the rebuilt validation
+  rules
 - A process host gets every built-in component type, format and validation rule from one call
 
 ## Related
