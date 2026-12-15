@@ -10,7 +10,7 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 
 | Step | Repository |
 |---|---|
-| The agent adds the attribute `sd_priority` to the entity `sd_ticket` with a `txc workspace` command | TALXIS/cli |
+| A [coding agent](glossary.md#coding-agent) adds the attribute `sd_priority` to the entity `sd_ticket` with a `txc workspace` command | TALXIS/cli |
 | The kernel performs that workspace edit and checks the whole workload, with no environment | TALXIS/metadata |
 | `dotnet build` validates the solution and packs it as a solution nupkg | TALXIS/sdk |
 | `txc` starts a local environment with sample data, which imports the solution as Dataverse would | TALXIS/cli, TALXIS/backend |

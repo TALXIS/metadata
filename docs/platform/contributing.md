@@ -69,9 +69,8 @@ A check is anything that fails a build or a test. Checks come in four kinds, fro
   matching change for each [consumer](glossary.md#consumer), or a link to it
 - <a id="cn-17"></a>CN-17 DO explain in a comment why the code does what it does, not what it does
 - <a id="cn-18"></a>CN-18 CONSIDER deleting code before adding it
-- <a id="cn-39"></a>CN-39 DO refuse what the code can't do as Dataverse does, with an error or a diagnostic that says
-  so, and never approximate it, such as with a success for a message whose effect it skips. A caller would otherwise
-  build on behavior that Dataverse doesn't have
+- <a id="cn-19"></a>CN-19 DO NOT approximate a behavior of Dataverse that the code lacks; refuse it with an error that
+  says so. A success for a skipped effect, for one, lets a caller build on behavior that Dataverse doesn't have
 
 ## Diagnostic codes
 
@@ -88,11 +87,11 @@ Every [diagnostic](glossary.md#diagnostic) has a code: a prefix that names who i
 | `TXC` | The command line |
 | A prefix of its own | Each [extension](glossary.md#extension) of the kernel |
 
-- <a id="cn-19"></a>CN-19 DO give every diagnostic a code with the prefix of the repository or extension that issues it,
+- <a id="cn-20"></a>CN-20 DO give every diagnostic a code with the prefix of the repository or extension that issues it,
   unique within that prefix
-- <a id="cn-20"></a>CN-20 DO assign the number of a new code when the pull request that adds it merges. Two open pull
+- <a id="cn-21"></a>CN-21 DO assign the number of a new code when the pull request that adds it merges. Two open pull
   requests would otherwise take the same number
-- <a id="cn-21"></a>CN-21 DO NOT change the meaning of a shipped code, remove it or reuse it. Build settings, documents
+- <a id="cn-22"></a>CN-22 DO NOT change the meaning of a shipped code, remove it or reuse it. Build settings, documents
   and agents refer to codes
 
 ## Documents
@@ -116,42 +115,42 @@ The documents of each repository describe its target: where it will end up. Two 
 | Item | Limit |
 |---|---|
 | Sentence | One idea, at most 25 words |
-| Rule | One sentence; a reason only as [CN-32](#cn-32) says |
+| Rule | One sentence; a reason only as [CN-33](#cn-33) says |
 | Example | A line or a small table |
 | List of like things | A table |
 | Topic | About 100 lines; long Dataverse tables excepted |
 
 ### Rules for documents
 
-- <a id="cn-22"></a>CN-22 DO reach every milestone of a roadmap through a thin slice first: one entity, one form and one
+- <a id="cn-23"></a>CN-23 DO reach every milestone of a roadmap through a thin slice first: one entity, one form and one
   view through the whole path, then wider. A slice shows early where the parts don't fit, while each part is still small
   enough to change
-- <a id="cn-23"></a>CN-23 DO NOT describe the code as it is, work in progress, or who works on what and when, outside
+- <a id="cn-24"></a>CN-24 DO NOT describe the code as it is, work in progress, or who works on what and when, outside
   `docs/gaps.md` and `docs/roadmap.md`. Such text goes stale with every pull request
-- <a id="cn-24"></a>CN-24 DO change the direction in a pull request that changes only documents. Code for the new
+- <a id="cn-25"></a>CN-25 DO change the direction in a pull request that changes only documents. Code for the new
   direction waits until it merges, because the review reads the base branch ([RVP-1](review.md#rvp-1))
-- <a id="cn-25"></a>CN-25 DO remove a row of `docs/gaps.md` in the pull request that closes the gap. Add one in the pull
+- <a id="cn-26"></a>CN-26 DO remove a row of `docs/gaps.md` in the pull request that closes the gap. Add one in the pull
   request that gives the design something the code lacks
-- <a id="cn-26"></a>CN-26 DO say in a gap row what the code does instead, naming the C# type, member or module, or
+- <a id="cn-27"></a>CN-27 DO say in a gap row what the code does instead, naming the C# type, member or module, or
   "None" where no code exists. Link the rule or the Dataverse behavior the row concerns
-- <a id="cn-27"></a>CN-27 DO refer to a table row, such as a gap or a behavior of Dataverse, by its id in issues, pull
+- <a id="cn-28"></a>CN-28 DO refer to a table row, such as a gap or a behavior of Dataverse, by its id in issues, pull
   requests and tests. Never reuse an id
-- <a id="cn-28"></a>CN-28 DO keep one fact in one place, and link to it from elsewhere. A parent document states each
+- <a id="cn-29"></a>CN-29 DO keep one fact in one place, and link to it from elsewhere. A parent document states each
   child's point in one sentence and links to it
-- <a id="cn-29"></a>CN-29 DO write a topic under the [topic headings](#topic-headings), in that order, and leave out
+- <a id="cn-30"></a>CN-30 DO write a topic under the [topic headings](#topic-headings), in that order, and leave out
   those it doesn't need
-- <a id="cn-30"></a>CN-30 DO make each block readable alone: its first sentence names its subject, and a term a
+- <a id="cn-31"></a>CN-31 DO make each block readable alone: its first sentence names its subject, and a term a
   Dataverse developer doesn't know links to the glossary at its first use
-- <a id="cn-31"></a>CN-31 DO keep a document within the [limits](#limits)
-- <a id="cn-32"></a>CN-32 DO give each rule an anchor with its topic's prefix and number, and the word DO, DO NOT,
+- <a id="cn-32"></a>CN-32 DO keep a document within the [limits](#limits)
+- <a id="cn-33"></a>CN-33 DO give each rule an anchor with its topic's prefix and number, and the word DO, DO NOT,
   CONSIDER or AVOID. Give a reason only where a reader would otherwise ask why. A review cites the anchor, and the word
   decides whether a finding fails the check ([RVP-4](review.md#rvp-4))
 
 ## Confidentiality
 
-- <a id="cn-33"></a>CN-33 DO use synthetic examples and fixtures, such as the support desk with the prefix `sd_`, never
+- <a id="cn-34"></a>CN-34 DO use synthetic examples and fixtures, such as the support desk with the prefix `sd_`, never
   a customer's solution or a Microsoft sample company. The kernel and the frontend are public
-- <a id="cn-34"></a>CN-34 DO NOT put customer names, project codes, customers' solutions, or text from a decompiled or
+- <a id="cn-35"></a>CN-35 DO NOT put customer names, project codes, customers' solutions, or text from a decompiled or
   confidential Microsoft source into a repository, an issue or a pull request. The history keeps it after a later commit
   removes it
 
@@ -167,14 +166,14 @@ Other repositories also link these pages and headings of the kernel:
 | `docs/platform/contributing.md#checks` | The rules for checks |
 | `docs/platform/contributing.md#documents` | The rules for documents |
 
-- <a id="cn-35"></a>CN-35 DO merge a change that spans repositories in this order: the kernel, then the backend and the
+- <a id="cn-36"></a>CN-36 DO merge a change that spans repositories in this order: the kernel, then the backend and the
   frontend. A link or a reference to the kernel then resolves when it lands
-- <a id="cn-36"></a>CN-36 DO link to another repository with an absolute link to its default branch, and only to the
+- <a id="cn-37"></a>CN-37 DO link to another repository with an absolute link to its default branch, and only to the
   [platform overview](overview.md), the glossary, its `docs/design/README.md`, a topic, a fixed heading, a rule anchor
   or a target of the table above, which keeps its name. That repository's link check can't see a broken link from here
-- <a id="cn-37"></a>CN-37 DO NOT link to TALXIS/backend from a public repository; name it instead. The backend is
+- <a id="cn-38"></a>CN-38 DO NOT link to TALXIS/backend from a public repository; name it instead. The backend is
   private, so the link fails for readers outside the organization
-- <a id="cn-38"></a>CN-38 DO follow the kernel where its documents and another repository's overlap, and the backend
+- <a id="cn-39"></a>CN-39 DO follow the kernel where its documents and another repository's overlap, and the backend
   where the backend's and the frontend's overlap. Then remove the overlap
 
 ## Related

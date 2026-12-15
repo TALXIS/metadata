@@ -7,7 +7,7 @@ scenarios of those parts hold.
 The roadmap carries no dates and no status. What the code still lacks is in [Gaps](gaps.md), by milestone; work in
 flight is in the issue tracker.
 
-Each milestone starts with a thin slice ([CN-22](platform/contributing.md#cn-22)).
+Each milestone starts with a thin slice ([CN-23](platform/contributing.md#cn-23)).
 
 Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on, and can overlap.
 

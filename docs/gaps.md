@@ -4,7 +4,7 @@ Gaps are what the design asks for and the code doesn't do, by milestone of the [
 documents carry no status, so this is the one document that describes the code as it is.
 
 Each row links the rule it misses, or a row under "How Dataverse does it" in a topic, and doesn't repeat it. The Code
-column says what the code does instead. [CN-23 to CN-27](platform/contributing.md#documents) are the rules for this
+column says what the code does instead. [CN-24 to CN-28](platform/contributing.md#documents) are the rules for this
 file.
 
 ## 1. Metadata without files
@@ -186,4 +186,4 @@ Checks of the build that belong to no milestone.
 | G002 | The public API is recorded and a change to it is visible in review ([code rules](code-rules.md#public-api)) | Recorded for `TALXIS.Platform.Metadata.Query` only |
 | G003 | [NP-9](design/structure/nupkgs.md#np-9) | `TALXIS.Platform.Metadata.Packaging` targets net10.0 only; it runs the SolutionPackager tool (G202) |
 | G004 | [PR-12](design/principles.md#pr-12): no tier references the query library or the data packages library, and their validation rules join as an extension's do ([nupkgs](design/structure/nupkgs.md#libraries-beside-the-tiers)) | `TALXIS.Platform.Metadata.Validation` references both and holds `SavedQueryValidator` and the CMT validators |
-| G005 | No production assembly sees the internals of another ([CR-21](code-rules.md#cr-21)) | `TALXIS.Platform.Metadata.DataMigration` gives `InternalsVisibleTo` to `TALXIS.Platform.Metadata.Validation` |
+| G005 | No production assembly sees the internals of another ([CR-20](code-rules.md#cr-20)) | `TALXIS.Platform.Metadata.DataMigration` gives `InternalsVisibleTo` to `TALXIS.Platform.Metadata.Validation` |

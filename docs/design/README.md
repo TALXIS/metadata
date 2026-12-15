@@ -3,7 +3,7 @@
 The kernel's design documents describe where the kernel will end up. The code converges on them, and a review of every
 pull request checks the change against their rules ([Review](review.md)).
 
-Each topic answers one question under the headings of [CN-29](../platform/contributing.md#cn-29). Each rule has an
+Each topic answers one question under the headings of [CN-30](../platform/contributing.md#cn-30). Each rule has an
 anchor that a review comment cites, such as [CT-8](metadata/component-types.md#ct-8).
 
 The documents describe the target, never the code as it is. What the code still lacks is in [Gaps](../gaps.md), and the
@@ -71,7 +71,7 @@ Each step is a pure function of the output of the step before it, and knows noth
 
 | Topic | Covers |
 |---|---|
-| [Workspace edits](changing/workspace-edits.md) | One named change by a person, a template or an agent, applied and checked in memory before any file is written |
+| [Workspace edits](changing/workspace-edits.md) | One named change by a person, a template or a coding agent, applied and checked in memory before any file is written |
 | [Solution operations](changing/solution-operations.md) | Import, update, upgrade, patch, uninstall and export, and the state an environment keeps between them |
 
 ## Checking
@@ -87,8 +87,8 @@ Each step is a pure function of the output of the step before it, and knows noth
 |---|---|
 | [Metadata API](serving/metadata-api.md) | Dataverse's metadata requests answered from source files, a live environment or both, on a server or in a browser |
 | [Solution messages](serving/solution-messages.md) | The requests that import, export and uninstall solutions, answered by an API package of the kernel |
-| [Language server](serving/language-server.md) | What is wrong right after a change, told to an editor or an agent, and the fixes it can apply |
-| [Workload contract](serving/workload-contract.md) | What a workload offers to people and agents, described once for every front end, API and conversation |
+| [Language server](serving/language-server.md) | What is wrong right after a change, told to an editor or a coding agent, and the fixes it can apply |
+| [Workload contract](serving/workload-contract.md) | What a workload offers to people and AI agents, described once for every front end, API and conversation |
 | [Code generation](serving/code-generation.md) | Typed C# and TypeScript code from the effective metadata, and what that code may rely on |
 | [Command line and build](serving/command-line-and-build.md) | What the command line and the build SDK take from the kernel, and what they keep for themselves |
 

@@ -37,12 +37,12 @@ request is a short reading guide and doesn't answer them.
 |---|---|---|
 | Purpose | Which milestone of the repository's roadmap does it serve, or which consumer is blocked without it? | [RVP-10](#rvp-10) |
 | Dataverse's behavior | Does every behavior of Dataverse that the code relies on have its row and evidence? | [PR-4](../design/principles.md#pr-4) to [PR-6](../design/principles.md#pr-6) |
-| Refusals | Does it refuse what it can't do as Dataverse does, rather than approximate it? | [CN-39](contributing.md#cn-39) |
+| Refusals | Does it refuse what it can't do as Dataverse does, rather than approximate it? | [CN-19](contributing.md#cn-19) |
 | Duplicates | Does anything it adds already exist, in this repository, in one it builds on or in a consumer? | [CN-15](contributing.md#cn-15) |
 | Checks | What fails when a rule about code that it adds is broken? | [CN-10](contributing.md#cn-10) |
 | Breaking changes | Does it break a consumer of the public API, and does the matching change for that consumer come with it? | [CN-16](contributing.md#cn-16) |
-| Confidentiality | Does it add a customer name, a project code, a customer's solution, or text from a source that isn't public? | [CN-33](contributing.md#cn-33), [CN-34](contributing.md#cn-34) |
-| Documents | Does it remove the rows of the gaps it closes? | [CN-25](contributing.md#cn-25) |
+| Confidentiality | Does it add a customer name, a project code, a customer's solution, or text from a source that isn't public? | [CN-34](contributing.md#cn-34), [CN-35](contributing.md#cn-35) |
+| Documents | Does it remove the rows of the gaps it closes? | [CN-26](contributing.md#cn-26) |
 
 ### What the reviewer writes
 

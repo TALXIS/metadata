@@ -23,8 +23,8 @@ CT-8 is a DO NOT rule, so the finding fails the check ([RVP-4](../platform/revie
 
 ## What to check
 
-The reviewer answers the [questions every repository asks](../platform/review.md#what-to-check),
-then each of these that applies to the change:
+The reviewer answers the [questions every repository asks](../platform/review.md#what-to-check), then each of these that
+applies to the change:
 
 | Subject | Question | Rules |
 |---|---|---|

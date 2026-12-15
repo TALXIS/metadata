@@ -48,7 +48,7 @@ The rules below live in their topics or in [Contributing](platform/contributing.
 | [CT-8](design/metadata/component-types.md#ct-8): no branching on the component type outside its class or the code of one file format | An analyzer for a `switch` or a chain of C# type tests over component types |
 | [CT-9](design/metadata/component-types.md#ct-9): adding a component type changes no other folder | A test registers a component type the kernel has never seen, and runs the contract tests on it |
 | [VR-2](design/checking/validation-rules.md#vr-2), [VR-3](design/checking/validation-rules.md#vr-3): a validation rule reads only what it declared, and changes nothing | The entry point of a validation rule offers nothing else |
-| [CN-21](platform/contributing.md#cn-21): no shipped diagnostic code removed or reused | A test over the file that lists the shipped diagnostic codes |
+| [CN-22](platform/contributing.md#cn-22): no shipped diagnostic code removed or reused | A test over the file that lists the shipped diagnostic codes |
 
 ## Single ownership
 
@@ -74,7 +74,7 @@ Duplication is the main defect in this repository's code: an agent that can't fi
 - <a id="cr-7"></a>CR-7 DO keep interfaces small: what only some component types have, such as merging or
   component elements, is an interface of its own
 - <a id="cr-8"></a>CR-8 DO define in the core package the C# types that formats, metadata sources and runtime profiles
-  implement, and pass their implementations in; never create or look one up. The reference graph check keeps the
+  implement, and take implementations as arguments, never looking one up. The reference graph check keeps the
   core package from depending on any of them
 - <a id="cr-9"></a>CR-9 DO name the folder and the namespace of a component type after it, in the plural, such as
   `Entities`. Use the same folder name in every nupkg. An analyzer checks that each namespace matches its folder. One
@@ -97,7 +97,7 @@ Duplication is the main defect in this repository's code: an agent that can't fi
 - <a id="cr-18"></a>CR-18 DO make a C# type sealed and read-only unless it holds options. Unsealing it or adding a
   setter later is compatible, while the reverse breaks consumers
 - <a id="cr-19"></a>CR-19 DO NOT remove or renumber a value of an enum; only add values
-- <a id="cr-21"></a>CR-21 DO NOT let a production assembly see the internals of another. What one nupkg needs from
+- <a id="cr-20"></a>CR-20 DO NOT let a production assembly see the internals of another. What one nupkg needs from
   another is public API, the same that an extension gets. A test over `InternalsVisibleTo` checks it
 
 ## In the backend

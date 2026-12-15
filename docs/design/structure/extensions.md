@@ -29,7 +29,7 @@ No file of the kernel changed.
 
 An extension adds no component type. A solution defines a configured component type, and the kernel reads it without
 code ([CT-13](../metadata/component-types.md#ct-13)). An extension can add validation rules for it. Its diagnostics
-carry a diagnostic code prefix of the extension ([CN-19](../../platform/contributing.md#cn-19)).
+carry a diagnostic code prefix of the extension ([CN-20](../../platform/contributing.md#cn-20)).
 
 ### How an extension is found
 

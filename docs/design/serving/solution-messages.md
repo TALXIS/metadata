@@ -50,8 +50,8 @@ A message is refused when its solution operation is refused, for the causes that
 
 ## Rules
 
-- <a id="sm-1"></a>SM-1 DO answer a message in Dataverse's shapes, and keep what Dataverse's records show: the result of
-  an import job for each component instance, the component instances of each solution and the solution history
+- <a id="sm-1"></a>SM-1 DO answer in Dataverse's shapes, and keep what Dataverse's records show: import job results by
+  component instance, the component instances of each solution, the solution history
 - <a id="sm-2"></a>SM-2 DO refuse with the error code Dataverse documents for the cause, such as `0x8004F042` for a
   patch that is already installed (S07, S11)
 - <a id="sm-3"></a>SM-3 DO process a PD package as its solution messages in its order, and skip, update or upgrade each
@@ -77,9 +77,9 @@ A message is refused when its solution operation is refused, for the causes that
 
 ## Acceptance
 
-- The API package imports the solution zip of the support desk into the state of an environment through
-  `ImportSolution`, with no process, and uninstalls it by a delete of its `solution` record. The metadata API lists
-  `sd_ticket` after the import and not after the uninstall
+- With no process, the API package imports the solution zip of the support desk into the state of an environment through
+  `ImportSolution`. A delete of its `solution` record uninstalls it. The metadata API lists `sd_ticket` after the import
+  and not after the uninstall
 - An unmanaged solution exported after its import holds the same component instances, with the same values, as the
   solution that was imported
 
