@@ -51,6 +51,7 @@ public sealed class GuidValidator
     {
         ("SdkMessageProcessingStepId",  "SdkMessageProcessingSteps"),
         ("PluginAssemblyId",            "PluginAssemblies"),
+        ("PluginTypeId",                "PluginAssemblies"),
         ("WorkflowId",                  "Workflows"),
         ("id",                          "Roles"),
         ("id",                          "ConnectionRoles"),
@@ -156,12 +157,24 @@ public sealed class GuidValidator
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToArray();
 
-                if (otherFiles.Length == 0)
+                // Two components declared in one file (plugin types, connection roles) must not share an id either.
+                var sameFileLines = locations
+                    .Where((l, idx) => idx != i &&
+                        string.Equals(l.FilePath, loc.FilePath, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(l.ElementName, loc.ElementName, StringComparison.OrdinalIgnoreCase))
+                    .Select(l => l.Line)
+                    .ToArray();
+
+                if (otherFiles.Length == 0 && sameFileLines.Length == 0)
                     continue;
+
+                var foundIn = otherFiles.ToList();
+                if (sameFileLines.Length > 0)
+                    foundIn.Add($"this file (line {string.Join(", ", sameFileLines)})");
 
                 results.Add(new ValidationResult(
                     ValidationSeverity.Error,
-                    $"Duplicate GUID {{{guid}}} in <{loc.ElementName}>. Also found in: {string.Join(", ", otherFiles)}",
+                    $"Duplicate GUID {{{guid}}} in <{loc.ElementName}>. Also found in: {string.Join(", ", foundIn)}",
                     loc.FilePath,
                     loc.Line > 0 ? loc.Line : null,
                     loc.Column > 0 ? loc.Column : null));
