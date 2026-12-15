@@ -20,14 +20,13 @@ name is "Priority", taken from the source's base language. The Czech text is dro
 
 ### One label, every language
 
-The kernel holds a label as one value: a text for each language code. The texts are matched by language code
+The texts of a label are matched by language code
 ([form and sitemap differences](../layering/form-and-sitemap-differences.md#how-dataverse-does-it)). The base language
 is a fact of the environment, which its [runtime profile](../../platform/glossary.md#solutions-and-metadata) holds.
 
 ### Labels in source files
 
-The SolutionPackager format stores labels in five patterns of XML elements. The format package reads each pattern into
-the same label value:
+The SolutionPackager format stores labels in five patterns of XML elements:
 
 | Pattern | XML elements | Used by |
 |---|---|---|
@@ -36,11 +35,6 @@ the same label value:
 | Lower case | `<displaynames>/<displayname>` | Attributes; display names of option sets |
 | Titles | `<Titles>/<Title LCID="" Title="">` | Sitemap areas, groups and subareas |
 | One child for each language | A `<label>` child of the attribute's XML element for each language | Attributes of configured component types |
-
-### Solution layers and import
-
-A label has [solution layers](../../platform/glossary.md#layers) of its own, apart from those of its component instance
-(R06). An import changes the texts of a label as Dataverse does ([PR-1](../principles.md#pr-1)): R07, R09 and R10.
 
 ## Rules
 
@@ -65,8 +59,8 @@ A label has [solution layers](../../platform/glossary.md#layers) of its own, apa
 
 - Imported where the base language is German, the display name of `sd_priority` is "Priority", and the Czech text is
   dropped with a warning
-- A tab label, an entity's display name, a sitemap title and a label of a configured component type read into one label
-  C# type. Each writes back unchanged
+- Each of these writes back unchanged: a tab label, an entity's display name, a sitemap title and a label of a
+  configured component type
 
 ## Related
 

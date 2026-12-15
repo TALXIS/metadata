@@ -26,13 +26,15 @@ options.
 The component type definition of each component type names its layer merge behavior
 ([CT-16](../metadata/component-types.md#ct-16)).
 
-| Layer merge behavior | Component types | The effective component instance |
+| Layer merge behavior | Component types | Rule |
 |---|---|---|
-| Top wins | Every component type not listed below, configured component types included (T03, T07) | The top solution layer that holds it |
-| Merged | Forms, sitemaps, app modules, ribbons | The solution layers combined. For forms and sitemaps, the differences of the upper solution layers are applied to the lowest ([form and sitemap differences](form-and-sitemap-differences.md)). For app modules, the component instances that each solution layer lists (R08) |
-| Combined options | Option sets | Every option of every managed layer (R03) |
-| By kind of role | Security roles | A custom security role: the imported one replaces it. A predefined one: the import merges it (R04, R05) |
-| By language | Labels | Each label has its own solution layers ([labels](../metadata/labels.md)) |
+| Top wins | Every component type not listed below, configured component types included | [MG-1](#mg-1) |
+| Merged | Forms, sitemaps | [Form and sitemap differences](form-and-sitemap-differences.md) |
+| Merged | App modules | [MG-5](#mg-5) |
+| Merged | Ribbons | Open (R02) |
+| Combined options | Option sets | [MG-2](#mg-2) |
+| By kind of role | Security roles | [MG-3](#mg-3) |
+| By language | Labels | [Labels](../metadata/labels.md) |
 
 ## Rules
 

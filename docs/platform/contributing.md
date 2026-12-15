@@ -27,12 +27,10 @@ same analyzer. The frontend's lint rules check its names in code.
 - <a id="cn-4"></a>CN-4 DO name code after the glossary's term, as its column "In code" gives it: C# and
   TypeScript types, members, namespaces, folders and nupkgs. One search then finds the code and the documents
 - <a id="cn-5"></a>CN-5 DO use the names of Dataverse's SDK, Web API, [Client API](glossary.md#client-api) and
-  [code component](glossary.md#code-component) contract: entity, attribute, record, option set, `EntityMetadata`,
-  `formContext`. Never use the UI's table, column, row and choice. The metadata then maps onto those shapes without
-  translation
-- <a id="cn-6"></a>CN-6 DO use Microsoft's name for Microsoft's product, such as Dataverse or Unified Interface. Keep a
-  TALXIS term only where it covers more than one product. A TALXIS name for a Microsoft product hides whose behavior it
-  is
+  [code component](glossary.md#code-component) contract, such as entity, attribute, record, option set, `EntityMetadata`
+  and `formContext`, never the UI's table, column, row and choice
+- <a id="cn-6"></a>CN-6 DO use Microsoft's name for Microsoft's product, such as Dataverse or Unified Interface, and a
+  TALXIS term only where it covers more than one product
 
 ## Checks
 
@@ -64,9 +62,9 @@ A check is anything that fails a build or a test. Checks come in four kinds, fro
 
 ## Code
 
-- <a id="cn-15"></a>CN-15 DO search this repository and those it builds on before adding a helper, a C# type, a
-  [validation rule](glossary.md#validation-rule) or a UI component. Use or extend what exists. A second implementation
-  drifts from the first, and a fix reaches only one of them
+- <a id="cn-15"></a>CN-15 DO extend what exists in this repository or those it builds on before adding a helper, a
+  C# type, a [validation rule](glossary.md#validation-rule) or a UI component. A second implementation drifts from the
+  first
 - <a id="cn-16"></a>CN-16 DO name a breaking change to a public API in the pull request's description. Include the
   matching change for each [consumer](glossary.md#consumer), or a link to it
 - <a id="cn-17"></a>CN-17 DO explain in a comment why the code does what it does, not what it does
@@ -99,14 +97,36 @@ Every [diagnostic](glossary.md#diagnostic) has a code: a prefix that names who i
 The documents of each repository describe its target: where it will end up. Two files describe the work instead:
 `docs/gaps.md`, what the code still lacks, and `docs/roadmap.md`, the order of work.
 
+### Topic headings
+
+| Heading | Holds |
+|---|---|
+| Example | One case, usually from the [support desk](../design/purpose.md#example) |
+| How it works | Concepts, examples and tables; no requirement |
+| Rules | Each requirement once |
+| How Dataverse does it | One behavior to a row, with its [evidence](../design/principles.md#evidence) |
+| Acceptance | Scenarios the rules don't make obvious |
+| Related | Links |
+
+### Limits
+
+| Item | Limit |
+|---|---|
+| Sentence | One idea, at most 25 words |
+| Rule | One sentence; a reason only as [CN-32](#cn-32) says |
+| Example | A line or a small table |
+| List of like things | A table |
+| Topic | About 100 lines; long Dataverse tables excepted |
+
+### Rules for documents
+
 - <a id="cn-22"></a>CN-22 DO reach every milestone of a roadmap through a thin slice first: one entity, one form and one
-  view through the whole path, then wider. A slice shows early where the parts don't fit, while each part is still
-  small enough to change
+  view through the whole path, then wider. A slice shows early where the parts don't fit, while each part is still small
+  enough to change
 - <a id="cn-23"></a>CN-23 DO NOT describe the code as it is, work in progress, or who works on what and when, outside
   `docs/gaps.md` and `docs/roadmap.md`. Such text goes stale with every pull request
-- <a id="cn-24"></a>CN-24 DO change the direction in a pull request of its own that changes only documents, and say so
-  in its description. Any other pull request touches `docs/` only to remove the gap rows it closes. The review reads the
-  rules of the base branch ([RVP-1](review.md#rvp-1)), so code for a new direction waits until the direction has merged
+- <a id="cn-24"></a>CN-24 DO change the direction in a pull request that changes only documents. Code for the new
+  direction waits until it merges, because the review reads the base branch ([RVP-1](review.md#rvp-1))
 - <a id="cn-25"></a>CN-25 DO remove a row of `docs/gaps.md` in the pull request that closes the gap. Add one in the pull
   request that gives the design something the code lacks
 - <a id="cn-26"></a>CN-26 DO say in a gap row what the code does instead, naming the C# type, member or module, or
@@ -115,33 +135,30 @@ The documents of each repository describe its target: where it will end up. Two 
   requests and tests. Never reuse an id
 - <a id="cn-28"></a>CN-28 DO keep one fact in one place, and link to it from elsewhere. A parent document states each
   child's point in one sentence and links to it
-- <a id="cn-29"></a>CN-29 DO write a topic under the fixed headings, in this order: Example, How it works, Rules, How
-  Dataverse does it, Acceptance, Related. Leave out those it doesn't need. "How it works" explains and requires nothing.
-  "Rules" states each requirement once, and "Acceptance" lists only scenarios the rules don't make obvious
-- <a id="cn-30"></a>CN-30 DO make each block readable alone. Its first sentence says what it is about. Each term is
-  common knowledge for a Dataverse developer, explained in the block, or linked to the glossary at its first use. A
-  reviewer or an agent arrives at one block from a link
-- <a id="cn-31"></a>CN-31 DO keep documents concise. A sentence has one idea and at most 25 words, and a rule takes one
-  line. An example is a line or a small table, like things go in a table, and a topic stays under about 100 lines
+- <a id="cn-29"></a>CN-29 DO write a topic under the [topic headings](#topic-headings), in that order, and leave out
+  those it doesn't need
+- <a id="cn-30"></a>CN-30 DO make each block readable alone: its first sentence names its subject, and a term a
+  Dataverse developer doesn't know links to the glossary at its first use
+- <a id="cn-31"></a>CN-31 DO keep a document within the [limits](#limits)
 - <a id="cn-32"></a>CN-32 DO give each rule an anchor with its topic's prefix and number, and the word DO, DO NOT,
   CONSIDER or AVOID. Give a reason only where a reader would otherwise ask why. A review cites the anchor, and the word
   decides whether a finding fails the check ([RVP-4](review.md#rvp-4))
 
 ## Confidentiality
 
-- <a id="cn-33"></a>CN-33 DO use synthetic examples and test fixtures, such as a support desk with the publisher prefix
-  `sd_`. Never use a customer's solution or one of Microsoft's sample companies. The kernel and the frontend are public
-- <a id="cn-34"></a>CN-34 DO NOT put customer names, project codes or customers' solutions into a repository, an issue
-  or a pull request. Never quote, cite or name a decompiled or confidential Microsoft source. What enters a repository
-  stays in its history, even after a later commit removes it
+- <a id="cn-33"></a>CN-33 DO use synthetic examples and fixtures, such as the support desk with the prefix `sd_`, never
+  a customer's solution or a Microsoft sample company. The kernel and the frontend are public
+- <a id="cn-34"></a>CN-34 DO NOT put customer names, project codes, customers' solutions, or text from a decompiled or
+  confidential Microsoft source into a repository, an issue or a pull request. The history keeps it after a later commit
+  removes it
 
 ## Between repositories
 
 - <a id="cn-35"></a>CN-35 DO merge a change that spans repositories in this order: the kernel, then the backend and the
   frontend. A link or a reference to the kernel then resolves when it lands
-- <a id="cn-36"></a>CN-36 DO link to another repository with an absolute link to its default branch. Link only to the
+- <a id="cn-36"></a>CN-36 DO link to another repository with an absolute link to its default branch, and only to the
   [platform overview](overview.md), the glossary, its `docs/design/README.md`, a topic, a fixed heading or a rule
-  anchor. Renaming any other heading would break a link that the repository's own check can't see
+  anchor. That repository's link check can't see a broken link from here
 - <a id="cn-37"></a>CN-37 DO NOT link to TALXIS/backend from a public repository; name it instead. The backend is
   private, so the link fails for readers outside the organization
 - <a id="cn-38"></a>CN-38 DO follow the kernel where its documents and another repository's overlap, and the backend
