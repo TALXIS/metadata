@@ -11,8 +11,8 @@ check for each of them, and holds the rules about how code is written. The rules
 ## Example
 
 A format package calls `File.ReadAllText`, and the build fails: banned symbols let only one class use the file system's
-C# types. The message names the [file set](platform/glossary.md#code-structure) to use instead ([CR-2](#cr-2)). The
-agent reads through the file set, and the build passes. Adding the call to a baseline would have weakened the check
+C# types. The message names the [file set](platform/glossary.md#file-set) to use instead ([CR-2](#cr-2)). The agent
+reads through the file set, and the build passes. Adding the call to a baseline would have weakened the check
 ([CN-7](platform/contributing.md#cn-7)).
 
 ## Enforcement
@@ -42,7 +42,7 @@ check came in. TXA002 reports a line of it that no longer matches.
 
 ## Design rules and their checks
 
-The design rules below live in their topics. Each has one check:
+The rules below live in their topics or in [Contributing](platform/contributing.md). Each has one check:
 
 | Rule | Check |
 |---|---|
@@ -58,6 +58,7 @@ The design rules below live in their topics. Each has one check:
 | [CT-7](design/metadata/component-types.md#ct-7): no branching on the component type outside its class or a format package | An analyzer for a `switch` or a chain of C# type tests over component types |
 | [CT-8](design/metadata/component-types.md#ct-8): adding a component type changes no other folder | A test registers a component type the kernel has never seen, and runs the contract tests on it |
 | [VR-2](design/checking/validation-rules.md#vr-2), [VR-3](design/checking/validation-rules.md#vr-3): a validation rule reads only what it declared | The entry point of a validation rule offers nothing else |
+| [CN-18](platform/contributing.md#cn-18): no shipped diagnostic code removed or reused | A test over the file that lists the shipped diagnostic codes |
 
 ## Single ownership
 
@@ -116,6 +117,9 @@ and the two drift.
   setter later is compatible, while the reverse breaks consumers
 - <a id="cr-24"></a>CR-24 DO NOT remove or renumber a value of an enum; only add values. Stored and serialized values
   would otherwise change meaning
+- <a id="cr-25"></a>CR-25 DO NOT let a production assembly see the internals of another. What one nupkg needs from
+  another is public API, the same that an extension gets. A test over `InternalsVisibleTo` checks it. Otherwise the
+  kernel's own nupkgs could do what no extension can
 
 ## Related
 

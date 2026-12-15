@@ -118,6 +118,7 @@ These follow the Power Platform admin center.
 | Term | Meaning | In code | Not to be confused with |
 |---|---|---|---|
 | <a id="data-api"></a>Data API | The Web API and the organization service over records. Forms, views and other component instances are read here as records of their entities, projected from the effective metadata | | The metadata API |
+| <a id="data-service"></a>Data service | The service of the backend behind the data API. It follows the change feed | | The data API, a data provider |
 | <a id="metadata-api"></a>Metadata API | The requests about entities, attributes, relationships and option sets, such as `EntityDefinitions` | | The data API |
 | <a id="api-package"></a>API package | A nupkg of the kernel with the shapes of one API: the metadata API, the solution messages, the workload contract or the language features. No process, no transport | `…Protocols.…` | A protocol binding |
 | <a id="protocol-binding"></a>Protocol binding | A nupkg of the backend that receives requests in one protocol and turns them into messages: the Web API, the organization service, an in-process call, the agent server | `…Binding` | An API package, a control binding |
@@ -182,6 +183,12 @@ These follow the Power Platform admin center.
 | <a id="solution-project"></a>Solution project | The project in a repository that builds one solution | | A solution |
 | <a id="full-solution-nupkg"></a><a id="reference-solution-nupkg"></a>Full solution nupkg, reference solution nupkg | A solution nupkg that carries the solution as it is deployed, and one that carries what others need to build against it | | A reference solution |
 | <a id="build-integration"></a>Build integration | The part of the build SDK that knows how to build a solution project and resolve the solution nupkgs it depends on | | A pipeline |
+| <a id="build-sdk"></a>Build SDK | The MSBuild SDK that builds solution projects into solution zips and solution nupkgs | | The .NET SDK |
+| <a id="template-pack"></a>Template pack | The `dotnet new` templates that create solution projects and component instances, run by `txc workspace component create` | | A solution project |
+| <a id="ratchet"></a>Ratchet | A check whose baseline of known violations may only shrink | | A budget |
+| <a id="finding"></a>Finding | A review comment that cites one rule anchor | | A diagnostic |
+| <a id="hole"></a>Hole | A problem a review finds that no rule covers. It is answered by a new rule or a deliberate "not a rule" | | A gap |
+| <a id="pull-request-check"></a>Pull request check | The "Design review" check run: an agent workflow that reviews a pull request against the documents of the base branch | | Continuous integration |
 | <a id="talxis-importer"></a>TALXIS importer | TALXIS's importer of data packages, which reads additions to the Configuration Migration tool's format such as `guidswap` | | The Configuration Migration tool, Package Deployer |
 
 ## Words never used alone

@@ -8,15 +8,7 @@ column says what the code does instead.
 
 ## Rules
 
-- <a id="gp-1"></a>GP-1 DO remove a row in the pull request that closes its gap. A row left behind sends the next reader
-  to fix what works
-- <a id="gp-2"></a>GP-2 DO add a row in the pull request that gives the design something the code lacks. Otherwise the
-  next review reports the gap again as a broken rule
-- <a id="gp-3"></a>GP-3 DO name in the Code column the C# type or member that does it differently, or write "None". A
-  row that names no code gives nobody anything to change
-- <a id="gp-4"></a>GP-4 DO NOT write here who works on a gap, or when. That is in the issue tracker, where an issue
-  names the row's id
-- <a id="gp-5"></a>GP-5 DO NOT reuse a row's id. Issues and pull requests that name it would then point at another gap
+The rules for this file are [CN-19 to CN-23](platform/contributing.md#documents).
 
 ## 1. Metadata without files
 
@@ -188,3 +180,4 @@ Checks of the build that belong to no milestone.
 | G002 | The public API is recorded and a change to it is visible in review ([code rules](code-rules.md#public-api)) | Recorded for `TALXIS.Platform.Metadata.Query` only |
 | G003 | [NP-9](design/structure/nupkgs.md#np-9) | `TALXIS.Platform.Metadata.Packaging` targets net10.0 only; it runs the SolutionPackager tool (G202) |
 | G004 | [PR-12](design/principles.md#pr-12): no tier references the query library or the data packages library, and their validation rules join as an extension's do ([nupkgs](design/structure/nupkgs.md#libraries-beside-the-tiers)) | `TALXIS.Platform.Metadata.Validation` references both and holds `SavedQueryValidator` and the CMT validators |
+| G005 | No production assembly sees the internals of another ([CR-25](code-rules.md#cr-25)) | `TALXIS.Platform.Metadata.DataMigration` gives `InternalsVisibleTo` to `TALXIS.Platform.Metadata.Validation` |

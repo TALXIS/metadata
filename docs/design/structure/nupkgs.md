@@ -54,6 +54,9 @@ core package but belong to no tier. No tier references them. Their validation ru
 | netstandard2.0 | Every nupkg | MSBuild tasks, template scripts, the command line and the backend all load it, including MSBuild on .NET Framework |
 | net462 | The core package and the query library | Dataverse runs plug-ins on .NET Framework (N01). Plug-ins read stored queries with these two |
 
+Every nupkg of this repository, the query library and the data packages library included, ships in each release with the
+same package version.
+
 ## Rules
 
 - <a id="np-1"></a>NP-1 DO make a nupkg depend only on nupkgs in the tiers below it. A dependency upward lets a lower

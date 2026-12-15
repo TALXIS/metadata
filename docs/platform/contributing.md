@@ -27,8 +27,8 @@ lint rules check its names of code.
 - <a id="cn-4"></a>CN-4 DO name code after the glossary's term, as its column "In code" gives it: C# and
   TypeScript types, members, namespaces, folders and nupkgs. Code and documents then share one vocabulary, and one
   search finds both
-- <a id="cn-5"></a>CN-5 DO use the names of Dataverse's SDK, Web API, [Client API](glossary.md#dataverse-names) and
-  [code component](glossary.md#user-interface) contract: entity, attribute, record, option set, `EntityMetadata`,
+- <a id="cn-5"></a>CN-5 DO use the names of Dataverse's SDK, Web API, [Client API](glossary.md#client-api) and
+  [code component](glossary.md#code-component) contract: entity, attribute, record, option set, `EntityMetadata`,
   `formContext`. Never use the UI's table, column, row and choice. The metadata then maps onto those shapes without
   translation
 - <a id="cn-6"></a>CN-6 DO use Microsoft's name for Microsoft's product, such as Dataverse or Unified Interface. Keep a
@@ -52,19 +52,19 @@ whose baseline of known violations may only shrink. Agents follow the errors the
 ## Code
 
 - <a id="cn-11"></a>CN-11 DO search this repository and those it builds on before adding a helper, a C# type, a
-  [validation rule](glossary.md#solutions-and-metadata) or a UI component. Use or extend what exists. A second
-  implementation drifts from the first, and a fix reaches only one of them
+  [validation rule](glossary.md#validation-rule) or a UI component. Use or extend what exists. A second implementation
+  drifts from the first, and a fix reaches only one of them
 - <a id="cn-12"></a>CN-12 DO deliver each step of the roadmap as a thin slice first, such as one entity with one form
   and one view through every tier, then wider. A slice that runs end to end shows a wrong design early
 - <a id="cn-13"></a>CN-13 DO name a breaking change to a public API in the pull request's description, with the matching
-  change for each [consumer](glossary.md#code-structure) or a link to it. A consumer otherwise breaks at its next update
+  change for each [consumer](glossary.md#consumer) or a link to it. A consumer otherwise breaks at its next update
 - <a id="cn-14"></a>CN-14 DO explain in a comment why the code does what it does, not what it does. The code already
   says what, and a comment that repeats it goes stale
 - <a id="cn-15"></a>CN-15 CONSIDER deleting code before adding it. Less code has fewer defects and less to review
 
 ## Diagnostic codes
 
-Every [diagnostic](glossary.md#solutions-and-metadata) has a code: a prefix that names who issues it, and a number.
+Every [diagnostic](glossary.md#diagnostic) has a code: a prefix that names who issues it, and a number.
 
 | Prefix | Issued by |
 |---|---|
@@ -75,7 +75,7 @@ Every [diagnostic](glossary.md#solutions-and-metadata) has a code: a prefix that
 | `TXB` | The backend |
 | `TXF` | The frontend's lint rules |
 | `TXC` | The command line |
-| A prefix of its own | Each [extension](glossary.md#code-structure) of the kernel |
+| A prefix of its own | Each [extension](glossary.md#extension) of the kernel |
 
 - <a id="cn-16"></a>CN-16 DO give every diagnostic a code with the prefix of the repository or extension that issues it,
   unique within that prefix. A code then leads to the one check that reports it
@@ -96,8 +96,9 @@ The documents of each repository describe its target: where it will end up. Two 
   its description. Any other pull request touches `docs/` only to remove the gap rows it closes
 - <a id="cn-21"></a>CN-21 DO remove a row of `docs/gaps.md` in the pull request that closes the gap. Add one in the pull
   request that gives the design something the code lacks. The gaps then list exactly what is left
-- <a id="cn-22"></a>CN-22 DO say in a gap row what the code does instead, naming the C# type, member or module. Link the
-  rule or the Dataverse behavior the row concerns. A row that says only what the code lacks names nothing to change
+- <a id="cn-22"></a>CN-22 DO say in a gap row what the code does instead, naming the C# type, member or module, or
+  "None" where no code exists. Link the rule or the Dataverse behavior the row concerns. A row that says only what the
+  code lacks names nothing to change
 - <a id="cn-23"></a>CN-23 DO refer to a table row, such as a gap or a behavior of Dataverse, by its id in issues, pull
   requests and tests. Never reuse an id. A link or a test then keeps pointing at the same fact
 - <a id="cn-24"></a>CN-24 DO keep one fact in one place, and link to it from elsewhere. A parent document states each

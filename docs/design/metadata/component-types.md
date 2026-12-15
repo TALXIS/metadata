@@ -108,8 +108,8 @@ differ.
   lost, and the diagnostic tells us to update the class
 - <a id="ct-7"></a>CT-7 DO NOT branch on the component type outside its own class or the code of one file format, as a
   `switch` over component types does. Adding a component type would then change code everywhere
-- <a id="ct-8"></a>CT-8 DO keep everything about one built-in component type in its folder, so that adding or changing
-  it changes no other folder
+- <a id="ct-8"></a>CT-8 DO keep everything about one built-in component type in its folder, with the same folder name in
+  each nupkg ([CR-14](../../code-rules.md#cr-14)), so that adding or changing it changes no other folder
 - <a id="ct-9"></a>CT-9 DO pass the component type registry of a workspace as an argument, never through a static field.
   Two workspaces in one process can know different configured component types
 - <a id="ct-10"></a>CT-10 DO NOT add a component type unless developers' deployments are the only way to change its

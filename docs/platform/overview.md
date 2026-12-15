@@ -1,8 +1,8 @@
 # Platform overview
 
-The TALXIS platform lets people and coding agents build Dataverse [workloads](glossary.md#workloads-and-apps) from
-source files and check them on one machine, without a live Dataverse environment. A workload then runs on Dataverse or
-on the TALXIS runtime. This page lists the TALXIS repositories, what each owns, and how they work together.
+The TALXIS platform lets people and coding agents build Dataverse [workloads](glossary.md#workload) from source files
+and check them on one machine, without a live Dataverse environment. A workload then runs on Dataverse or on the TALXIS
+runtime. This page lists the TALXIS repositories, what each owns, and how they work together.
 
 ## Example
 
@@ -45,23 +45,24 @@ Three concerns belong to none of these repositories:
 
 ## The TALXIS runtime
 
-A [runtime](glossary.md#workloads-and-apps) is what a workload is deployed to and doesn't modify. Dataverse with its own
-UI, Unified Interface, is one runtime. The backend and the frontend together are the TALXIS runtime. A workload reaches
-the TALXIS runtime through metadata and the frontend's
+A [runtime](glossary.md#runtime) is what a workload is deployed to and doesn't modify. Dataverse with its own UI,
+Unified Interface, is one runtime. The backend and the frontend together are the TALXIS runtime. A workload reaches the
+TALXIS runtime through metadata and the frontend's
 [levels of extension](https://github.com/TALXIS/base-controls/blob/master/docs/design/extending/extension-levels.md),
 and changes nothing in it.
 
 The kernel belongs to neither runtime: both use it to understand a workload. The frontend can run the kernel in a
 browser, behind its metadata provider, for example to apply user layers on Dataverse. The frontend's UI components also
-run inside Unified Interface
-([Unified Interface](https://github.com/TALXIS/base-controls/blob/master/docs/design/hosting/unified-interface.md)).
+run inside Unified Interface, as the frontend's topic
+[Unified Interface](https://github.com/TALXIS/base-controls/blob/master/docs/design/hosting/unified-interface.md)
+describes.
 
 A local environment is the backend on one machine, with a small database and sample data. It stands in for a Dataverse
 environment in tests and prototypes.
 
 ## Seams
 
-The kernel meets every other program at a [seam](glossary.md#code-structure):
+The kernel meets every other program at a [seam](glossary.md#seam):
 
 | Seam | What crosses it | Used by |
 |---|---|---|
