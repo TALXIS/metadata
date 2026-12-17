@@ -20,7 +20,7 @@ and the team works in source control from then on.
 | [File set](../../platform/glossary.md#file-set) | The files a format package reads and writes |
 | Solution nupkgs | [Solution nupkgs](solution-nupkgs.md) in the NuGet cache, each carrying one solution zip |
 | Metadata snapshot | Effective metadata saved earlier ([metadata snapshots](metadata-snapshots.md)) |
-| Live environment | A Dataverse environment or a local environment, read through its APIs. Entities come from `RetrieveMetadataChanges` ([V01](../layering/metadata-versions.md#how-dataverse-does-it)), other component instances as records ([A05](../serving/metadata-api.md#how-dataverse-does-it)), and solutions and solution layers as H01 and H02 say |
+| Live environment | A Dataverse environment or a local environment, read through its APIs with the one library of Dataverse access ([NP-12](../structure/nupkgs.md#np-12)). Entities come from `RetrieveMetadataChanges` ([V01](../layering/metadata-versions.md#how-dataverse-does-it)), other component instances as records ([A05](../serving/metadata-api.md#how-dataverse-does-it)), and solutions and solution layers as H01 and H02 say |
 
 ### Live environments and captures
 
@@ -32,6 +32,22 @@ solution layers of each component instance or only their
 Comparing a capture with the source files finds drift: changes made in the environment that the source files lack
 ([metadata versions](../layering/metadata-versions.md)). A change made directly in a development environment comes back
 to source files the same way.
+
+### Combined metadata sources
+
+A workspace can take solution dependencies that have no source, such as another vendor's solutions, from a capture of a
+live environment, with the solutions being built stacked above them. The capture fills in as lookups need it. When a
+lookup answers unknown, the process host fetches the missing component instances from the environment into the capture,
+and the kernel builds the next [metadata version](../layering/metadata-versions.md). Where Dataverse's own solutions
+come from [metadata-only solution nupkgs](solution-nupkgs.md#dataverses-own-solutions), the first load touches no
+environment.
+
+### What a process host keeps
+
+A process host keeps what it fetched from environments, and the solution state of a development environment
+([SO-6](../changing/solution-operations.md#so-6)), in a temporary folder. A cleaned folder costs only a rebuild:
+captures are fetched again, and the next delivery sends the whole solution
+([SO-7](../changing/solution-operations.md#so-7)).
 
 ### Who resolves the inputs
 
@@ -53,6 +69,15 @@ load beforehand. It restores nupkgs, signs a person in and chooses the environme
 - <a id="src-6"></a>SRC-6 DO refresh a capture with what changed since the metadata version stamp of its last read
   ([V01](../layering/metadata-versions.md#how-dataverse-does-it)). Read the environment again whole when that stamp has
   expired (V02)
+- <a id="src-7"></a>SRC-7 DO keep what a process host fetches from environments in a temporary folder, never in the
+  repository, and rebuild it when the folder was cleaned
+- <a id="src-8"></a>SRC-8 DO store everything in that folder under the user account and tenant, environment, connection
+  profile, repository and branch it belongs to. Nothing then mixes between them
+- <a id="src-9"></a>SRC-9 DO let a workspace take solution dependencies without source from a capture of a live
+  environment, with the solutions being built above them
+- <a id="src-10"></a>SRC-10 DO fill in a capture when a lookup answers unknown: the process host fetches the missing
+  component instances from the environment, and the kernel builds the next metadata version. The load itself still calls
+  no environment (SRC-4)
 
 ## How Dataverse does it
 

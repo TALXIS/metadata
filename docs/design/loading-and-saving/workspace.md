@@ -93,7 +93,8 @@ records what it covers.
 - <a id="ws-6"></a>WS-6 DO NOT certify a workload as sound when one of its checks got the answer unknown. A check that
   passed on partial metadata can still fail at import
 - <a id="ws-7"></a>WS-7 DO NOT hard-code a list of system entities or attributes, and load Dataverse's own solutions as
-  solution dependencies instead. They change with each release and with the solutions installed in an environment
+  solution dependencies instead, such as from their metadata-only solution nupkgs ([SN-4](solution-nupkgs.md#sn-4)).
+  They change with each release and with the solutions installed in an environment
 
 ## Acceptance
 

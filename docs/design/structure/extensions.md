@@ -69,6 +69,7 @@ A build server stays alive between builds and reuses its process, so an extensio
 - [Nupkgs](nupkgs.md): the tiers an extension's parts belong to
 - [Performance and portability](performance.md): trimming and the browser build
 - [Validation rules](../checking/validation-rules.md): what a validation rule may read
+- [Performance and portability](performance.md): cancellation, which entry points take too
 - [Component types](../metadata/component-types.md): configured component types, which need no extension
 - [Command line and build](../serving/command-line-and-build.md): the process hosts that name extensions
 - [Contributing](../../platform/contributing.md): diagnostic code prefixes

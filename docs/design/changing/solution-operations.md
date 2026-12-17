@@ -41,10 +41,18 @@ how a workspace declares solution layers and how an environment's history leaves
 ### The state of an environment
 
 For an environment the kernel keeps what the next solution operation needs. For each installed solution that is its
-solution version, its solution layers and the content it was installed from. For a development environment it also
-includes what [delta delivery](../layering/metadata-versions.md#delta-delivery) sent there. With the content an upgrade
-knows what to delete, and an uninstall restores what lies beneath. An update or an upgrade can then process only the
+solution version, its solution layers and the content it was installed from. With the content an upgrade knows what to
+delete, and an uninstall restores what lies beneath. An update or an upgrade can then process only the
 component instances that changed, as Dataverse does for managed solutions (O15).
+
+For a development environment it also holds the content hashes of what
+[delta delivery](../layering/metadata-versions.md#delta-delivery) last sent there. They only keep the next delivery
+minimal, and nothing else depends on them.
+
+### Development environments
+
+Each developer has a development environment of their own. A development environment that several developers share gets
+no special support, and the design doesn't optimize for it.
 
 ## Rules
 
@@ -62,6 +70,9 @@ component instances that changed, as Dataverse does for managed solutions (O15).
   [unmanaged layer](../../platform/glossary.md#layers) of a development environment, and are exported back to source
   files
 - <a id="so-5"></a>SO-5 DO match the unique names of solutions without regard to case (O17)
+- <a id="so-6"></a>SO-6 DO keep the solution state of a development environment in the temporary folder of
+  [SRC-7](../loading-and-saving/metadata-sources.md#src-7), never in the repository
+- <a id="so-7"></a>SO-7 DO deliver the whole solution to a development environment whose solution state is lost
 
 ## How Dataverse does it
 

@@ -39,7 +39,7 @@ server, code generation and the backend all read the same result. The frontend r
 Beside the effective metadata, the kernel keeps what each solution contributes. A change goes into one solution's
 contributions: through a workspace edit, a solution operation, or a direct change to a development environment's
 unmanaged layer. The kernel writes it back to the files of that solution
-([writing back](../loading-and-saving/writing-back.md)), and publishes a new [metadata version](metadata-versions.md).
+([writing back](../loading-and-saving/writing-back.md)), and builds a new [metadata version](metadata-versions.md).
 
 ### Resolution contexts
 
@@ -90,6 +90,6 @@ published state unless the caller asks for the unpublished changes (E01).
 
 - [Solution layers](solution-layers.md) and [merging](merging.md): how each stack is resolved
 - [User layers](user-layers.md): the differences a resolution context adds
-- [Metadata versions](metadata-versions.md): how each state of the effective metadata is published
+- [Metadata versions](metadata-versions.md): how each state of the effective metadata becomes a metadata version
 - [Writing back](../loading-and-saving/writing-back.md): how a change reaches the files of its solution
 - [Metadata API](../serving/metadata-api.md): the effective metadata in the shapes of Dataverse's Web API

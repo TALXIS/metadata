@@ -51,7 +51,7 @@ Code therefore works on the metadata, whichever format or
 |---|---|
 | [CT-4](metadata/component-types.md#ct-4) | Readers, validation rules, workspace edits and queries: written against C# classes, not against XML or files |
 | [CT-14](metadata/component-types.md#ct-14) | Every component type the kernel reads: its component instances can be created too |
-| [Formats](loading-and-saving/formats.md#rules) | Format packages: a component instance written from the metadata alone, and the original document kept inside the format package |
+| [Formats](loading-and-saving/formats.md#rules) | Format packages: a component instance written from the metadata alone, and the text and its spans kept inside the format package |
 
 ## One meaning on every runtime
 

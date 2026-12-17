@@ -47,6 +47,20 @@ projection. In a Dataverse development environment it depends the same way on wh
 | No [managed layer](../../platform/glossary.md#layers): the target solution creates it | Its whole source | The component instance is unmanaged, and every export writes it whole ([M36](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it)) |
 | A managed layer of a solution beneath the target: a solution being built that is imported before it, or a solution the workspace depends on | The target solution's contribution, in the shape that [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) gives for its component type: a difference for a form, for an entity a shell, which names the entity, holds none of its properties and holds only the attributes that change, the whole component instance for a view | The change goes into the unmanaged layer above the managed layers, and the export writes only that ([R12](../layering/merging.md#how-dataverse-does-it), [O12](solution-operations.md#how-dataverse-does-it)) |
 
+### Applying a workspace edit
+
+A workspace edit carries the content hashes ([MV-7](../layering/metadata-versions.md#mv-7)) of the component instances
+it read and of those it changes. Applying it has three outcomes:
+
+| Outcome | When |
+|---|---|
+| Applied | What it read is unchanged |
+| Already applied | The workspace already equals what it would produce. A retry is then safe, with nothing stored |
+| Refused as a conflict | Otherwise |
+
+A developer's workspace edit changes the attribute `sd_priority`, and an agent's the attribute `sd_duedate`, both in
+`Entity.xml` of `sd_ticket`. Neither read the attribute that the other changes, so both are applied.
+
 ## Rules
 
 - <a id="we-1"></a>WE-1 DO describe a workspace edit as data: the component types it applies to, its parameters and what
@@ -61,6 +75,12 @@ projection. In a Dataverse development environment it depends the same way on wh
   managed layer beneath it
 - <a id="we-6"></a>WE-6 DO refuse, with a diagnostic, a workspace edit to a component instance that only solutions above
   the target solution hold. The target's development environment does not have it
+- <a id="we-7"></a>WE-7 DO carry in a workspace edit the content hashes of the component instances it read and of those
+  it changes
+- <a id="we-8"></a>WE-8 DO apply a workspace edit only when what it read is unchanged, answer "already applied" when the
+  workspace already equals what it would produce, and refuse it as a conflict otherwise
+- <a id="we-9"></a>WE-9 DO derive the values of new identity keys from the workspace edit and what it read, never at
+  random. A dry run then predicts the values of the real run ([PR-15](../principles.md#pr-15))
 
 ## Acceptance
 

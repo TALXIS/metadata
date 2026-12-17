@@ -15,7 +15,7 @@ The attribute `sd_priority` of tickets, as the kernel holds it after reading the
 | Identity | Component type Attribute, component instance id `sd_ticket`/`sd_priority` |
 | Behavior | Its attribute type, its options and its required level |
 | Presentation | The order in which its options are shown |
-| Origin | The folder of solution SupportDesk, the file of entity `sd_ticket`, line 40 |
+| Origin | The folder of solution SupportDesk, the file of entity `sd_ticket` |
 
 ## How it works
 
@@ -52,8 +52,9 @@ A [user layer](../layering/user-layers.md) changes presentation only. The
 ### Origin
 
 Each component instance records its origin: the identity of its
-[metadata source](../../platform/glossary.md#solutions-and-metadata) and a position in it. A diagnostic turns the origin
-into a file and a line, and writing back finds the files to change from it.
+[metadata source](../../platform/glossary.md#solutions-and-metadata) and a place in it. Writing back finds the files to
+change from it. The origin holds no line: a diagnostic takes its line from the span of the component instance in the
+[text snapshot](../../platform/glossary.md#text-snapshot) of its file.
 
 ### Solutions
 
@@ -71,8 +72,13 @@ Each component instance belongs to one or more solutions. What a solution and it
   validation rules
 - <a id="ci-5"></a>CI-5 DO let the component type definition state which properties and component elements of its
   component instances are behavior and which are presentation
-- <a id="ci-6"></a>CI-6 DO record an origin as a metadata source and a position that only that source interprets, never
-  as a file name. A component instance from a solution zip, an environment or a workspace edit has no file of its own
+- <a id="ci-6"></a>CI-6 DO record an origin as a metadata source and a place that only that source interprets, never as
+  a file name. A component instance from a solution zip, an environment or a workspace edit has no file of its own
+- <a id="ci-7"></a>CI-7 DO NOT give the public C# types of the metadata setters or mutable collections. A change goes
+  through builders or `With…` methods ([MV-13](../layering/metadata-versions.md#mv-13))
+- <a id="ci-8"></a>CI-8 DO NOT hold an absolute position, such as a line number, in a component instance or its content
+  hash. Take it, when a diagnostic is shown, from a table from component instance to span, kept for each text snapshot
+  of a file. An inserted line would otherwise change every component instance below it
 
 ## Acceptance
 

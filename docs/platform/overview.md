@@ -60,8 +60,10 @@ backend on one machine.
 
 ### From an edit to the screen
 
-Development works like a hot reload: an edit in source files reaches an open screen without a restart. That holds only
-if every step does work in proportion to the change, never to the size of the workload:
+Development works like a hot reload: a [saved change](glossary.md#saved-change) to source files reaches an open screen
+without a restart, as the frontend's live preview. A [draft](glossary.md#draft) reaches only the editor, and runtimes
+read only the [published metadata version](glossary.md#published-metadata-version). The hot reload holds only if every
+step does work in proportion to the change, never to the size of the workload:
 
 | Step | Does only | Rule |
 |---|---|---|
@@ -83,7 +85,7 @@ The kernel meets every other program at a [seam](glossary.md#seam):
 | Component instance records | Records of `systemform`, `savedquery`, `appmodule`, `sitemap` and similar entities, projected from the effective metadata | The backend's data API. A front end that reads other shapes gets an adapter outside the kernel |
 | [Solution messages](../design/serving/solution-messages.md) | Import, upgrade, uninstall and export, with their parameters, results and refusals | The backend |
 | [Workload contract](../design/serving/workload-contract.md) | What a caller can do in a workload: entities and attributes with their requirements, named queries, commands and business rules | The backend enforces it for every channel. The frontend and the agent server present it, and may evaluate a business rule early |
-| [Change feed](../design/layering/metadata-versions.md) | What changed between two metadata versions | The backend changes its database from it. A program that caches metadata, such as the frontend, refreshes from it |
+| [Change feed](../design/layering/metadata-versions.md) | The saved changes between two metadata versions, and each publish | The backend changes its database from it. A program that caches metadata, such as the frontend, refreshes from it |
 | [Formats](../design/loading-and-saving/formats.md) and [metadata sources](../design/loading-and-saving/metadata-sources.md) | The C# types that a new format or metadata source implements | [Extensions](../design/structure/extensions.md) |
 | External references | The identities of component instances, as documents outside a solution name them | Tests, scripts, plug-in code and descriptions of the business |
 

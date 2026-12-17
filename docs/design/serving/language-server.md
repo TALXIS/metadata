@@ -13,9 +13,10 @@ editor and has not saved yet. Within the budget, the language server reports the
 
 ## How it works
 
-Each edit to an open document is a change. The change produces a new metadata version and a
-[metadata delta](../../platform/glossary.md#solutions-and-metadata)
-([metadata versions](../layering/metadata-versions.md)), from which the language server refreshes diagnostics.
+Each edit to an open document is a [draft](../../platform/glossary.md#draft). It builds a new metadata version and a
+[metadata delta](../../platform/glossary.md#solutions-and-metadata) for this editor's language features only
+([metadata versions](../layering/metadata-versions.md)), from which the language server refreshes diagnostics. A saved
+document goes to the change feed.
 
 | Feature | Behavior |
 |---|---|
@@ -31,12 +32,17 @@ Each edit to an open document is a change. The change produces a new metadata ve
 - <a id="ls-1"></a>LS-1 DO treat an open document, saved or not, as the content of its file. Diagnostics for the file on
   disk would describe what the person no longer sees
 - <a id="ls-2"></a>LS-2 DO refresh the diagnostics of every file that depends on an edited file
-- <a id="ls-3"></a>LS-3 DO return a workspace edit as text edits for the editor to apply, never write files from the
-  language server. A write to disk would overwrite changes the editor holds unsaved
+- <a id="ls-3"></a>LS-3 DO return a workspace edit that the editor asked for as text edits for the editor to apply,
+  never write files from the language server. A write to disk would overwrite changes the editor holds unsaved
 - <a id="ls-4"></a>LS-4 DO offer completion and navigation across the whole workspace, dependencies included. A form
   often names attributes of an entity from another solution
 - <a id="ls-5"></a>LS-5 DO give a coding agent the same diagnostics and workspace edits after each edit as an editor
   gets
+- <a id="ls-6"></a>LS-6 DO keep the `version` that LSP requires for each open document. A workspace edit is checked by
+  content hashes all the same ([WE-8](../changing/workspace-edits.md#we-8))
+- <a id="ls-7"></a>LS-7 DO write a workspace edit from another client, such as an agent's `txc` command, to disk, and
+  merge it into the buffer of an editor that holds the file unsaved through LSP `workspace/applyEdit`. Where the two
+  touch the same lines, write it to disk only and tell the user
 
 ## Acceptance
 

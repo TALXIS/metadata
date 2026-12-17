@@ -26,6 +26,10 @@ A format package reads the files of one solution from a [file set](../../platfor
 back. What it reads becomes the [contributions](../../platform/glossary.md#contribution) of that solution. The
 core package stacks the contributions of all solutions into [solution layers](../../platform/glossary.md#layers).
 
+The format package reads each file from a [text snapshot](../../platform/glossary.md#text-snapshot) and hands the core
+[contribution changes](../../platform/glossary.md#contribution-change). It keeps the text and the spans only where a
+solution is written back, which then replaces the spans of what changed ([writing back](writing-back.md)).
+
 The [component type definition](../metadata/component-types.md#what-a-component-type-definition-says) says how its
 component instances are stored in each format. Most component types differ only in the name of their XML element, their
 folder and their file name pattern.
@@ -133,10 +137,11 @@ component instance (F27). The configuration records of a configured component ty
 
 ## Rules
 
-- <a id="fm-1"></a>FM-1 DO write every component instance from its metadata alone, without the document it was read
-  from. A component instance created in memory, or read from another format, has no such document
-- <a id="fm-2"></a>FM-2 DO keep the original document of a component instance inside the format package, and use it only
-  to keep the bytes of unchanged content. No feature reads or patches it
+- <a id="fm-1"></a>FM-1 DO write every component instance from its metadata alone, without the text it was read from. A
+  component instance created in memory, or read from another format, has no such text
+- <a id="fm-2"></a>FM-2 DO keep, for a file of a solution being built, its text snapshot and the span of each
+  component instance and component element in it, never a parsed document. Only the format package uses them, to keep
+  the bytes of unchanged content
 - <a id="fm-3"></a>FM-3 DO make the SolutionPackager format package write an unchanged solution back without a changed
   byte. A rewritten file hides the real change in noise
 - <a id="fm-4"></a>FM-4 DO NOT require byte-for-byte output from another format package, or test a feature by its bytes.
@@ -156,13 +161,17 @@ component instance (F27). The configuration records of a configured component ty
 - <a id="fm-10"></a>FM-10 DO override the generic reader or writer only where the file layout of a component type
   differs in kind, as an entity's folder does. Every override is code to keep in step with SolutionPackager
 - <a id="fm-11"></a>FM-11 DO read every value that a file holds into its component instance, such as whether a view is
-  the quick find view. A value left in the original document is lost to every check and every other format
+  the quick find view. A value left only in the text is lost to every check and every other format
 - <a id="fm-12"></a>FM-12 DO load a form from its `_managed` file where one exists, and from its other file otherwise.
   Report a form that both files hold, and load it once (F29)
 - <a id="fm-13"></a>FM-13 DO take managed or unmanaged as a parameter of the pack, and never change a source file to
   switch between them (F30)
 - <a id="fm-14"></a>FM-14 DO pack an unmanaged solution zip from a staging copy of the source files, in which each
   form's `_managed` file is also written under its plain file name. SolutionPackager leaves the form out otherwise (F32)
+- <a id="fm-15"></a>FM-15 DO read every file from a text snapshot, an editor's unsaved document included, and hand the
+  core only contribution changes ([MV-15](../layering/metadata-versions.md#mv-15))
+- <a id="fm-16"></a>FM-16 DO NOT keep anything of a solution that is never written back, such as Dataverse's own
+  solutions and other solution dependencies, beyond its contributions
 
 ## How Dataverse does it
 
@@ -201,8 +210,8 @@ component instance (F27). The configuration records of a configured component ty
 
 ## Acceptance
 
-- For every built-in component type, reading a solution, discarding the original documents, writing and reading again
-  gives equal metadata
+- For every built-in component type, reading a solution, discarding the text snapshots, writing and reading again gives
+  equal metadata
 - A solution extracted with `/localize` loads with the same labels as the same solution extracted without it
 - The same solution read from a solution zip and from a SolutionPackager folder gives equal metadata
 - A component instance created in memory is written where SolutionPackager's extract would put it, in its shape, folder

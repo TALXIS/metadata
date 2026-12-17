@@ -1,19 +1,19 @@
 # Metadata versions
 
 The kernel tells two states of metadata apart by their
-[metadata versions](../../platform/glossary.md#solutions-and-metadata). A metadata version is one published state of the
+[metadata versions](../../platform/glossary.md#solutions-and-metadata). A metadata version is one immutable state of the
 [effective metadata](../../platform/glossary.md#solutions-and-metadata): what the solutions of a workspace amount to
 once layered.
 
-Each change publishes a new metadata version and a [metadata delta](../../platform/glossary.md#solutions-and-metadata):
-the component instances added, changed or removed. The metadata deltas form the change feed, which consumers follow
-instead of reloading everything. The kernel also compares any two states, and turns a metadata delta into a solution for
-a development environment.
+Each change builds a new metadata version and a [metadata delta](../../platform/glossary.md#solutions-and-metadata): the
+component instances added, changed or removed. The metadata deltas form the change feed, which consumers follow instead
+of reloading everything. The kernel also compares any two states, and turns a metadata delta into a solution for a
+development environment.
 
 ## Example
 
-In the [support desk](../purpose.md#example), a developer changes the display name of `sd_priority` in a source file.
-The kernel publishes metadata version 42 with this metadata delta:
+In the [support desk](../purpose.md#example), a developer changes the display name of `sd_priority` in a source file and
+saves it. The kernel builds metadata version 42 with this metadata delta:
 
 | Component instance | Change |
 |---|---|
@@ -24,11 +24,38 @@ answers "what changed since 41" with the attribute. The backend's data service f
 
 ## How it works
 
+### A chain of immutable metadata versions
+
+The kernel holds metadata as a chain of immutable metadata versions. A change builds the next metadata version, which
+shares every component instance the change didn't touch, as a Git commit shares the files it didn't change. A reader
+keeps reading its metadata version while the next one is built. Building a metadata version also gives its metadata
+delta: the component instances it replaced.
+
 ### Changes
 
-A change is anything that alters what a solution contributes. Edited files, documents changed in an editor and workspace
-edits are changes. So are installed or removed solutions, and a refreshed capture, which loads the metadata of an
-environment again. For a changed component instance, the metadata delta also says what changed in it.
+A change is anything that alters what a solution contributes. Every change enters the core the same way, as
+[contribution changes](../../platform/glossary.md#contribution-change): a component instance of a solution added,
+changed or removed. The core reads no file. The process host takes the text of each file as a
+[text snapshot](../../platform/glossary.md#text-snapshot), and the format package turns it into contribution changes
+([FM-15](../loading-and-saving/formats.md#fm-15)).
+
+Saved files, an editor's documents, workspace edits from `txc`, calls to the backend's API, a Git branch switch, a pull
+from an environment and files that other tools change all come in this way. So do installed or removed solutions, and a
+refreshed capture, which loads the metadata of an environment again. For a changed component instance, the metadata
+delta also says what changed in it.
+
+### Draft, saved and published
+
+A change passes through up to three states:
+
+| State | Example | Who reads it |
+|---|---|---|
+| [Draft](../../platform/glossary.md#draft) | An editor's unsaved text | The language features of that editor only |
+| [Saved change](../../platform/glossary.md#saved-change) | A saved file, an applied call to the backend's API, an applied workspace edit | The change feed, and through it the frontend's live preview |
+| [Published metadata version](../../platform/glossary.md#published-metadata-version) | The metadata version that the name "published" points to | Runtimes |
+
+Dataverse has the last two: a saved change is what it calls an unpublished change, and its publish makes the change take
+effect ([O10](../changing/solution-operations.md#how-dataverse-does-it)).
 
 ### The change feed
 
@@ -54,7 +81,7 @@ component instances and component elements, not lines of text.
 | Review | The base and the head of a pull request |
 | Drift | The source files and an environment |
 | Upgrade preview | The installed solution version of a solution and the next one |
-| Delta delivery | The state to deliver and the state of the target environment |
+| Delta delivery | The state to deliver and the state last delivered ([state of an environment](../changing/solution-operations.md#the-state-of-an-environment)) |
 
 ### Delta delivery
 
@@ -67,20 +94,25 @@ a solution that holds only the changed component instances. Dataverse accepts a 
 the TALXIS command line already has (`txc env`), such as solution import, solution publish and solution export. It never
 writes a component instance through the Web API.
 
+A delivery overwrites what was changed in the environment, and a pull overwrites the source files with what the
+environment holds. Git then shows the difference and merges it. Nothing else merges or finds what both sides changed.
+
 ## Rules
 
-- <a id="mv-1"></a>MV-1 DO publish each state of the effective metadata as a metadata version, and answer what changed
-  since a given metadata version
+- <a id="mv-1"></a>MV-1 DO make each state of the effective metadata a metadata version, and answer what changed since a
+  given metadata version
 - <a id="mv-2"></a>MV-2 DO recompute only what a change touches: its stacks of solution layers, their dependency graph
   edges and the validation rules that read them. A full recomputation, or a reload from disk, can't meet the budgets in
   [performance](../structure/performance.md)
-- <a id="mv-3"></a>MV-3 DO publish whole metadata versions only: an edit of several files, a workspace edit or a Git
-  branch switch publishes one metadata version
-- <a id="mv-4"></a>MV-4 DO show a reader one metadata version for as long as it reads, never a mixture of two
+- <a id="mv-3"></a>MV-3 DO build whole metadata versions only: an edit of several files, a workspace edit or a Git
+  branch switch builds one metadata version
+- <a id="mv-4"></a>MV-4 DO keep a metadata version readable for as long as someone reads it, with no lock, and never
+  show a reader a mixture of two
 - <a id="mv-5"></a>MV-5 DO keep the last readable state of a component instance whose source file became unreadable, and
   report a diagnostic. A half-typed file would otherwise delete the component instance
-- <a id="mv-6"></a>MV-6 DO NOT publish a metadata version for a change that leaves the metadata equal, such as a file
-  rewritten with the same content
+- <a id="mv-6"></a>MV-6 DO stop every step of a change, from reading a file to its diagnostics, where its output equals
+  the previous metadata version's. A change that leaves the metadata equal, such as a file rewritten with the same
+  content, builds no metadata version
 - <a id="mv-7"></a>MV-7 DO give every component instance a content hash of its metadata, independent of the format it
   was read from. Equal component instances are then found without a structural comparison, also across formats
 - <a id="mv-8"></a>MV-8 DO compare states from different metadata sources, such as a commit with an environment or a
@@ -88,15 +120,28 @@ writes a component instance through the Web API.
 - <a id="mv-9"></a>MV-9 DO turn a metadata delta into a solution of only the changed component instances, in the shape
   Dataverse accepts for an update. Send two lists with it: the component instances to delete and those to publish. Carry
   a form as a difference. Either way the import replaces the environment's own unmanaged changes to the form
-  ([M19](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it)), so bring them
-  into the source files first (MV-11)
+  ([M19](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it))
 - <a id="mv-10"></a>MV-10 DO NOT deliver a metadata delta outside a development environment. Test and production get
   whole solution versions through [solution operations](../changing/solution-operations.md)
-- <a id="mv-11"></a>MV-11 DO compare what was last delivered to a development environment
-  ([SO-3](../changing/solution-operations.md#so-3)) with the environment before the next delivery, and report drift. The
-  delivery would otherwise overwrite a change made there unseen
+- <a id="mv-11"></a>MV-11 DO NOT compare a development environment with the source files before a delivery, or merge
+  their changes part by part. The delivery overwrites the environment's own unmanaged changes, and the only merges are
+  Dataverse's import and Git's
 - <a id="mv-12"></a>MV-12 DO NOT write a component instance to an environment through the Web API. Deliver and read only
   through the environment commands of the TALXIS command line
+- <a id="mv-13"></a>MV-13 DO build a change as the next metadata version, never by changing one that exists. The next
+  metadata version shares every component instance the change didn't touch
+- <a id="mv-14"></a>MV-14 DO take the metadata delta of a change from building its metadata version, never from
+  comparing the two metadata versions afterwards
+- <a id="mv-15"></a>MV-15 DO take every change into the core as contribution changes, whatever its source. A second way
+  in would be a second code path that drifts from the first
+- <a id="mv-16"></a>MV-16 DO NOT send a draft to the change feed. It serves only the language features of its editor
+- <a id="mv-17"></a>MV-17 DO send a saved change to the change feed as atomic changes, one for each component instance
+  and component element it changes
+- <a id="mv-18"></a>MV-18 DO publish by moving the name "published" to a metadata version, and send one event to the
+  change feed for it. Roll back by moving the name back
+- <a id="mv-19"></a>MV-19 DO let runtimes read only the published metadata version
+- <a id="mv-20"></a>MV-20 DO overwrite the source files with the state of the environment on a pull, and leave showing
+  and merging the difference to Git. Stop before overwriting a file with uncommitted changes, as `git pull` does
 
 ## How Dataverse does it
 
@@ -117,6 +162,7 @@ writes a component instance through the Web API.
 ## Related
 
 - [Effective metadata](effective-metadata.md): what a metadata version holds
+- [Formats](../loading-and-saving/formats.md): text snapshots, and how a file becomes contribution changes
 - [Metadata API](../serving/metadata-api.md): metadata version stamps and "what changed since" for callers
 - [Language server](../serving/language-server.md): diagnostics refreshed from the change feed
 - [Solution operations](../changing/solution-operations.md): import, update and publish, which delta delivery uses

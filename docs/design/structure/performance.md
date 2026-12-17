@@ -60,6 +60,9 @@ solution contains.
   schemas
 - <a id="pf-6"></a>PF-6 DO read and parse a file only once for each state of its content. A second read can see newer
   content than the first, so two steps disagree
+- <a id="pf-7"></a>PF-7 DO take a `CancellationToken` in every API of the kernel that can run longer than a few
+  milliseconds, validation rules and the entry points of extensions included, and in a browser also yield between
+  component instances. A token added later changes every public signature
 
 ## Related
 

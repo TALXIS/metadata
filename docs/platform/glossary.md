@@ -29,7 +29,10 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="solution-version"></a>Solution version | The four-part version of a solution, in its manifest | | A metadata version, a package version |
 | <a id="effective-metadata"></a>Effective metadata | The metadata that results when the solution layers of every component instance in a workspace or an environment are resolved | `EffectiveMetadata` | |
 | <a id="deployed-metadata"></a>Deployed metadata | Effective metadata without user layers, the same for everyone | | |
-| <a id="metadata-version"></a>Metadata version | One published state of the effective metadata. Every change publishes a new one | | A solution version, a package version |
+| <a id="metadata-version"></a>Metadata version | One immutable state of the effective metadata. A change builds the next one, which shares every component instance the change didn't touch ([MV-13](../design/layering/metadata-versions.md#mv-13)) | | A solution version, a package version |
+| <a id="draft"></a>Draft | A change not saved yet, such as an editor's unsaved text. It serves only that editor's language features and never reaches the change feed ([MV-16](../design/layering/metadata-versions.md#mv-16)) | | A saved change |
+| <a id="saved-change"></a>Saved change | A change that was written or applied: a saved file, an applied call to the backend's API, an applied workspace edit. It goes to the change feed. In an environment, Dataverse calls it an unpublished change ([O10](../design/changing/solution-operations.md#how-dataverse-does-it)) | | A draft, a published metadata version |
+| <a id="published-metadata-version"></a>Published metadata version | The metadata version that runtimes read. Publishing moves the name "published" to another metadata version, and rolling back moves it back ([MV-18](../design/layering/metadata-versions.md#mv-18)). It is the kernel's counterpart of Dataverse's publish, which makes the unpublished changes of an environment take effect | | A nupkg published to a NuGet feed |
 | <a id="metadata-delta"></a>Metadata delta | The component instances added, changed or removed between two metadata versions | `MetadataDelta` | An OData change set |
 | <a id="metadata-snapshot"></a>Metadata snapshot | The effective metadata of one metadata version, written as files in a format the kernel already reads, so programs load it from static storage | `MetadataSnapshot` | An environment snapshot |
 | <a id="workspace"></a>Workspace | The source of a workload: the solutions a repository builds, loaded together with the solutions they depend on | `Workspace` | A workload, an environment |
@@ -43,6 +46,7 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="data-model"></a>Data model | The entities, attributes and relationships of a workload | | A database schema, an XML or JSON schema, the meta model |
 | <a id="solution-framework"></a>Solution framework | How Dataverse's solutions work: component types and component instances, solution layers, dependencies, and the solution operations that change them | | The meta model |
 | <a id="contribution"></a>Contribution | What one solution's files say about one component instance, before its solution layers are stacked | `ComponentContribution` | A solution layer |
+| <a id="contribution-change"></a>Contribution change | One solution's contribution to one component instance, added, changed or removed. The only kind of change the core takes ([MV-15](../design/layering/metadata-versions.md#mv-15)) | | A metadata delta, a workspace edit |
 | <a id="difference"></a>Difference | A solution layer or a user layer that holds only changes against what lies beneath, such as a form over the managed layers beneath it | | A metadata delta |
 | <a id="solution-being-built"></a>Solution being built | In a workspace, a solution whose source files the repository builds. It is the unmanaged layer where it is the target solution of an edit, and a managed layer where it lies beneath the target ([as developed](../design/layering/solution-layers.md#as-developed-and-as-installed), [solutions by concern](../design/loading-and-saving/workspace.md#solutions-by-concern)) | | A solution dependency |
 | <a id="solution-dependency"></a>Solution dependency | One solution a workload depends on but doesn't build, by a project reference or a solution nupkg. The workspace loads it as managed layers, read-only | | A dependency between component instances, a PD package dependency |
@@ -50,7 +54,7 @@ The terms of the documents and of the code of this repository, of TALXIS/backend
 | <a id="dependency"></a>Dependency | In Dataverse's sense: one component instance needs another, as a form needs the attributes it shows. What a workload needs from other solutions is a PD package dependency or a solution dependency | | A solution dependency |
 | <a id="target-solution"></a>Target solution | The solution being built that a workspace edit changes | | A solution dependency |
 | <a id="identity"></a><a id="address"></a>Identity, address | How a component element is found. Its identity names it in every solution layer, metadata source and change; its address locates it in one state and may count positions | | An identity key |
-| <a id="origin"></a>Origin | Where a value was read from: a metadata source, and a position that only that metadata source interprets | | A file path |
+| <a id="origin"></a>Origin | Where a value was read from: a metadata source, and a place in it that only that metadata source interprets. Never a line or another absolute position ([CI-8](../design/metadata/component-instances.md#ci-8)) | | A file path |
 | <a id="coverage"></a>Coverage | Which questions the loaded metadata can answer. A lookup answers found, not found or unknown | | |
 | <a id="capture"></a>Capture | Metadata loaded from a live environment, with what it covers and whether it holds solution layers | | A metadata snapshot, an environment snapshot |
 | <a id="drift"></a>Drift | A difference between an environment and the source files it was deployed from, made directly in the environment | | A difference |
@@ -108,7 +112,7 @@ is, seen from the environment owner. In the order they stack:
 | <a id="channel"></a>Channel | A way a workload is used: a graphical front end, a conversation, an API, an agent | | A surface of a UI component |
 | <a id="coding-agent"></a>Coding agent | Software that changes the source files and the code of a workload or of a TALXIS repository, such as Claude Code or GitHub Copilot | | An AI agent |
 | <a id="ai-agent"></a>AI agent | Software that uses a workload for a person, through the agent server or another channel | | A coding agent, a support engineer who works tickets |
-| <a id="hot-reload"></a>Hot reload | An edit in source files reaching an open screen without a restart, with each step doing work in proportion to the change ([from an edit to the screen](overview.md#from-an-edit-to-the-screen)) | | A restart, a deployment |
+| <a id="hot-reload"></a>Hot reload | A saved change to source files reaching an open screen without a restart, with each step doing work in proportion to the change ([from an edit to the screen](overview.md#from-an-edit-to-the-screen)) | | A restart, a deployment |
 | <a id="runtime"></a>Runtime | What a workload is deployed to and does not modify. The TALXIS runtime is the backend and the frontend together; Dataverse with its own UI is another. Nothing smaller is called a runtime | | The .NET runtime, a controller |
 | <a id="backend"></a><a id="frontend"></a>Backend, frontend | The two halves of the TALXIS runtime, each a repository. Written as one word | | "back end", "front end", written as two words, mean any server side and any UI |
 | <a id="behavior"></a><a id="presentation"></a>Behavior, presentation | What a workload requires, allows, validates or computes; and how it lays out, orders and formats it | | A business rule |
@@ -153,7 +157,7 @@ These follow the Power Platform admin center.
 | <a id="database-table"></a><a id="database-column"></a><a id="database-row"></a>Database table, column, row | The storage of one engine, provisioned from the data model | | An entity, an attribute, a record |
 | <a id="database-schema"></a>Database schema | The database tables and indexes in one engine | | A data model |
 | <a id="environment-snapshot"></a>Environment snapshot | A saved copy of one local environment: its solutions and their solution layers, its database and its files | | A metadata snapshot |
-| <a id="change-feed"></a>Change feed | The metadata deltas in order, which a consumer follows to keep its copy of the metadata current | | An OData change set |
+| <a id="change-feed"></a>Change feed | The metadata deltas of saved changes in order, and an event for each publish, which a consumer follows to keep its copy of the metadata current | | An OData change set |
 | <a id="metadata-version-stamp"></a>Metadata version stamp | The token a caller gives to ask what changed since one metadata version | | A solution version |
 | <a id="resolution-context"></a>Resolution context | Who is asking, and in which app module: the scope that effective metadata and a workload contract are computed for | | An environment, a deployment stage |
 | <a id="recording"></a>Recording | A test fixture captured from a Dataverse environment through its public API: the requests and the responses, or an exported solution | | A test written by hand, an environment snapshot |
@@ -224,7 +228,7 @@ These follow the Power Platform admin center.
 | <a id="extension"></a>Extension | A library that adds validation rules, format packages, metadata sources or runtime profiles to the kernel through one entry point | | The extension model of a control |
 | <a id="seam"></a>Seam | A place where the kernel meets another program, such as the library API, the metadata API or the change feed | | An API package |
 | <a id="file-set"></a>File set | The files a format package reads and writes: a folder, files in memory, or an editor's unsaved documents over a folder. A transactional file set discards every write if one fails | | A directory path |
-| <a id="original-document"></a>Original document | The document a component instance was read from, kept inside its format package to write unchanged bytes back | | A source file |
+| <a id="text-snapshot"></a>Text snapshot | The text of one file at one moment, immutable, with a stamp that changes with each change of the text. An editor's unsaved document is one. The format package reads every file from one ([FM-15](../design/loading-and-saving/formats.md#fm-15)) | | A metadata snapshot, a parsed XML document |
 | <a id="solution-project"></a>Solution project | The project in a repository that builds one solution | | A solution |
 | <a id="build-integration"></a>Build integration | The part of the build SDK that knows how to build a solution project and resolve the solution nupkgs it depends on | | A pipeline |
 | <a id="build-sdk"></a>Build SDK | The MSBuild SDK that builds solution projects into solution zips and solution nupkgs | | The .NET SDK |
@@ -257,7 +261,7 @@ or identifiers listed. Plurals and possessives count. A row with no identifiers 
 | version | solution version, metadata version, package version | |
 | stage | pipeline stage, deployment stage, stage for upgrade | |
 | owner | record owner, environment owner | |
-| snapshot | metadata snapshot, environment snapshot | `MetadataSnapshot`, `EnvironmentSnapshot` |
+| snapshot | metadata snapshot, environment snapshot, text snapshot | `MetadataSnapshot`, `EnvironmentSnapshot` |
 | change set | OData change set | |
 | provider | data provider, metadata provider, entity provider, identity provider, storage provider | `DataProvider`, `MetadataProvider`, `EntityProvider`, `IdentityProvider`, `StorageProvider` |
 | package | PD package, npm package, package version, data package, core package, format package, source package, API package, rules package, storage package, compatibility package, generator package, Package Deployer, package manager | `PdPackage`, `CmtPackage`, `NpmPackage` |

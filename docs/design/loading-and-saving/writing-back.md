@@ -18,7 +18,9 @@ file would have changed.
 ### What is written
 
 The workspace hands the writer the [metadata delta](../../platform/glossary.md#solutions-and-metadata) of a change: the
-component instances it touched. The format package decides the bytes of each file it writes ([FM-2](formats.md#fm-2),
+component instances it touched. The format package decides the bytes of each file it writes. It replaces the span of
+each changed component instance or component element in the file's
+[text snapshot](../../platform/glossary.md#text-snapshot), and keeps every other byte ([FM-2](formats.md#fm-2),
 [FM-3](formats.md#fm-3)).
 
 ### All or nothing
@@ -29,12 +31,12 @@ one fails.
 
 ## Rules
 
-- <a id="wb-1"></a>WB-1 DO write only the component instances that changed, and in each file only the lines that change.
-  A hot reload rebuilds and redraws from what changed, and a diff then shows only the change
+- <a id="wb-1"></a>WB-1 DO write only the component instances that changed, and in each file only the lines that change,
+  by replacing their spans. A hot reload rebuilds and redraws from what changed, and a diff then shows only the change
 - <a id="wb-2"></a>WB-2 DO write the files of one workspace edit through a transactional file set. A failure halfway
   would leave a solution that does not load
-- <a id="wb-3"></a>WB-3 DO refuse a write when a file changed in its file set since the kernel read it. The write would
-  otherwise overwrite a change made by a person or another tool
+- <a id="wb-3"></a>WB-3 DO refuse a write when a file changed in its file set since the kernel last read its
+  text snapshot. The write would otherwise overwrite a change made by a person or another tool
 - <a id="wb-4"></a>WB-4 DO require every workspace edit to name its target solution, even where one solution is being
   built. Write only into that solution's source files. A guess can put a component instance into the wrong solution
 - <a id="wb-5"></a>WB-5 DO write a solution from its own [contributions](../../platform/glossary.md#contribution), never
@@ -49,6 +51,8 @@ one fails.
 - <a id="wb-9"></a>WB-9 DO write a form back into the one file it was read from, and a new form into a `_managed` file.
   Never create the form's other file, which would define the form twice
   ([managed and unmanaged builds](formats.md#managed-and-unmanaged-builds))
+- <a id="wb-10"></a>WB-10 DO NOT write into the repository anything beyond the changes asked for: no journal folder and
+  no file of state. What a process host keeps goes to a temporary folder ([SRC-7](metadata-sources.md#src-7))
 
 ## How Dataverse does it
 
