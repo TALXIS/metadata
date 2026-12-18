@@ -205,3 +205,65 @@ Checks of the build that belong to no milestone.
 | G003 | [NP-9](design/structure/nupkgs.md#np-9) | `TALXIS.Platform.Metadata.Packaging` targets net10.0 only; it runs the SolutionPackager tool (G202) |
 | G004 | [PR-12](design/principles.md#pr-12): no tier references the query library or the data packages library, and their validation rules join as an extension's do ([nupkgs](design/structure/nupkgs.md#libraries-beside-the-tiers)) | `TALXIS.Platform.Metadata.Validation` references both and holds `SavedQueryValidator` and the CMT validators |
 | G005 | No production assembly sees the internals of another ([CR-20](code-rules.md#cr-20)) | `TALXIS.Platform.Metadata.DataMigration` gives `InternalsVisibleTo` to `TALXIS.Platform.Metadata.Validation` |
+
+## Findings of the strategy session, December 2026
+
+Temporary. These are gaps in the design, not in the code: decisions and target-state changes from the owner's strategy
+session that no topic states yet. Each row is applied to a topic, turned into an issue, or dropped. Then this section is
+deleted. A review does not cite it as a rule.
+
+### Direction
+
+The owner's direction, which the topics should reflect wherever they describe purpose or scope.
+
+| Id | Finding |
+|---|---|
+| SF-01 | The platform is the centre of the owner's strategy, as Windows was for Microsoft: the company, its offers and its ecosystem are built on it |
+| SF-02 | The goal is a business assistant: one model from strategy through processes, apps and the system of record to reporting, which any AI assistant can work on safely |
+| SF-03 | The platform supplies what assistants lack: a durable model of the business, rules a caller can't break, evidence for facts, and domain knowledge. It is not an assistant itself |
+| SF-04 | Every part runs locally, self-hosted and as a hosted service from the same packages, from day one. Managed services already run software for customers, so hosting is needed whatever the go-to-market |
+| SF-05 | The pieces are useful alone, before the whole offering exists: a library, a tool or a package that an outsider adopts without the rest |
+| SF-06 | Dataverse's names stay. New names only for concepts Dataverse lacks, such as provenance |
+| SF-07 | The same runtime serves personal use, such as a household or a car's history, as a by-product. It sets no requirement of its own |
+
+### Target state to add or change
+
+| Id | Repository | Where | Finding | Proposed change |
+|---|---|---|---|---|
+| SF-10 | backend | [Environment](https://github.com/TALXIS/backend/blob/master/docs/design/environment/environment.md), BEN-1, BEN-2 | An environment is defined as one disposable folder. A hosted environment is long-lived, backed up, on a database server, with files in object storage | The state of an environment lives in stores behind interfaces: solution state, database, file store, snapshot store. One folder is the local implementation. Save, copy, restore and reset work on every implementation |
+| SF-11 | backend | [Principles](https://github.com/TALXIS/backend/blob/master/docs/design/principles.md), BPR-7 | Local first is stated; the hosted counterpart is not | Add: nothing in a process belongs to one environment unless it is reached through that environment's context, so a process serves one environment or many. The kernel already forbids static state ([PF-4](design/structure/performance.md#pf-4)) |
+| SF-12 | backend | Environment, creation | Every environment starts with Dataverse's own solutions | The solutions an environment starts with are chosen at creation. Dataverse's own solutions are the default, for compatibility. The backend names the few system entities its pipeline needs |
+| SF-13 | backend | [Management API](https://github.com/TALXIS/backend/blob/master/docs/design/requests/management-api.md) | It operates one environment. Nothing manages many | One management API manages many environments: create, list, suspend, delete, back up, install solutions and PD packages, assign users, quotas. The same API locally and hosted; the command line is one client |
+| SF-14 | backend | [Security](https://github.com/TALXIS/backend/blob/master/docs/design/security/security.md), sign-in | Identity stops at one environment | A person signs in once and reaches the environments of their [environment owner](platform/glossary.md#environment-owner). A local environment keeps one configured user |
+| SF-15 | backend | [Process hosts](https://github.com/TALXIS/backend/blob/master/docs/design/hosting/process-hosts.md), BH01 | The SDK for .NET rebuilds addresses from the host name | Every environment of a hosted service is reached at a host name of its own |
+| SF-16 | backend | [Logic](https://github.com/TALXIS/backend/blob/master/docs/design/logic/logic.md) | How plug-ins are isolated is open | State the target, leave the mechanism open: registered code runs isolated from the pipeline's process and from other environments |
+| SF-17 | kernel | [Metadata snapshots](design/loading-and-saving/metadata-snapshots.md), MS-2 | MS-2 forbids content hashes until a budget is missed. A hosted service with many environments on the same solutions is that budget | Snapshot files addressed by content hash; an environment's pointer names a manifest. Environments on the same solutions share one effective metadata in a process ([MV-13](design/layering/metadata-versions.md#mv-13)). A memory budget per environment in [performance](design/structure/performance.md); G308 measured 634 MB for Dataverse's own solutions |
+| SF-18 | frontend, platform | [Overview](platform/overview.md), "One deployment of a host"; [Hosts](https://github.com/TALXIS/base-controls/blob/master/docs/design/hosting/hosts.md) | The TALXIS host is configured per deployment of a workload | The host reads its configuration at runtime, so one static build serves any number of environments. A deployment per workload stays possible |
+| SF-19 | all | No topic | Provenance: where a value comes from. Dataverse has none | Policy as a configured component type: which attributes need evidence, which kinds of source count. Evidence and sources as records of system entities, enforced in the pipeline. Per [BPR-4](https://github.com/TALXIS/backend/blob/master/docs/design/principles.md#bpr-4) it travels in another protocol, never in Dataverse's. The workload contract asks for evidence where the policy requires it. The frontend links each value to its source |
+| SF-20 | kernel, backend | [Solution nupkgs](design/loading-and-saving/solution-nupkgs.md), [configured component types](design/metadata/configured-component-types.md) | Domain templates, as Microsoft's Common Data Model offered them, have no topic | Optional solutions for a domain, shipped as solution nupkgs, chosen when an environment is created. Installed, they get upgrades and are customized by layers; copied, they become the customer's own. A small shared base, domains on top. A template carries its agent guidance and sample data |
+| SF-21 | kernel, frontend | No topic | Features such as reminders, a timeline or a map need each domain to mark its entities alike | Small behavioural contracts on entities (has a deadline, is an event, has a location, is a document), as activity entities are for the timeline. Mechanism open |
+| SF-22 | platform | [Contributing](platform/contributing.md), CN-16 | A breaking change is only named in the pull request | The seams change only by addition. A breaking change needs a new major version and a deprecation period |
+| SF-23 | platform | [Nupkgs](design/structure/nupkgs.md), the frontend's npm package | Packages are defined by what they may depend on, not by what they offer alone | Each package says what it is good for on its own, works offline, and needs no TALXIS service |
+| SF-24 | platform | [Overview](platform/overview.md) | The points where others extend the platform are spread over topics | One list: solutions and solution nupkgs, kernel extensions, configured component types, UI components and controls, connectors |
+| SF-25 | platform | [Overview](platform/overview.md) | The developer's workflow (edit, check, run locally, deliver, review) lives in TALXIS/cli, sdk, templates, skills, agentbox and lab, which have no design documents. The owner's short-term priority, the team's agent-assisted work on Power Platform, lives there | Describe the target workflow, or give those repositories design documents before agents review their pull requests. The lab's pull requests have nothing to be checked against |
+| SF-26 | ubml | None yet | UBML and the apartment model are the same pattern as the kernel: a schema, instances with ids, references, evidence, projections, a gate | In the target, UBML is a set of solutions on the kernel and its YAML holds records. No change now |
+
+### Documents
+
+| Id | Finding | Proposed change |
+|---|---|---|
+| SF-30 | The owner wants only the target state and principles in the repositories, checked by agentic review in CI. Planning and descriptions of the code go stale | `docs/roadmap.md` goes in all three repositories; its order moves to the issue tracker. `docs/gaps.md` stays until the backlog is cleaned up, then goes |
+| SF-31 | 23 places link to the roadmap or the gaps: 14 in the kernel, 5 in the frontend, 4 in the backend. Among them CN-23, CN-24, CN-26, CN-27, RVP-6 and RVP-10 | Remove the links and reword the rules, so that deleting the two files breaks nothing. RVP-10 asks which rule or consumer a pull request serves, not which milestone |
+| SF-32 | 597 rules: 390 in the kernel, 110 in the frontend, 97 in the backend | Say which rules block a merge: the principles always, a topic's rules when the pull request touches the topic. The rest guide |
+| SF-33 | The backend and the frontend link to this repository's `master` | Merge this repository's documents first, then the frontend's and the backend's. The frontend's branch is 2 commits behind its `master` |
+| SF-34 | The frontend's roadmap says the repository is to be renamed `frontend`; several topics name the connectors repository "(planned)" | A plan inside a topic. Rename now or drop the sentence; name the connectors repository without "(planned)" or leave it out |
+
+### Decisions the owner still owes
+
+| Id | Question |
+|---|---|
+| SF-40 | Public wording on the runtime: a local environment for development and tests, compatible with Dataverse; never a replacement. The backend is private today |
+| SF-41 | Where the open platform ends and commercial offers begin: TALPO, assured operations, the hosted service |
+| SF-42 | How evidence travels, given BPR-4: a protocol of its own, or messages of the management API |
+| SF-43 | Whether SF-17 replaces MS-2 now |
+| SF-44 | Licences: deferred by the owner |
