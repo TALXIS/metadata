@@ -49,6 +49,15 @@ A process host keeps what it fetched from environments, and the solution state o
 captures are fetched again, and the next delivery sends the whole solution
 ([SO-7](../changing/solution-operations.md#so-7)).
 
+### Files changed outside the process
+
+People and other tools change files in the workspace folder while a process host keeps the workspace loaded. One such
+process host is the local process of a [local environment](../../platform/glossary.md#local-environment). Watching the
+files is the process host's job. It hands each changed file to the core as contribution changes, and the core reads no
+file ([MV-15](../layering/metadata-versions.md#mv-15)). A Git branch switch or a generator writing many files is one
+burst, which builds one metadata version ([MV-3](../layering/metadata-versions.md#mv-3)). A half-written file keeps its
+last readable state ([MV-5](../layering/metadata-versions.md#mv-5)).
+
 ### Who resolves the inputs
 
 The [build integration](workspace.md#declaring-what-a-workspace-depends-on) or the command line resolves the inputs of a
@@ -78,6 +87,17 @@ load beforehand. It restores nupkgs, signs a person in and chooses the environme
 - <a id="src-10"></a>SRC-10 DO fill in a capture when a lookup answers unknown: the process host fetches the missing
   component instances from the environment, and the kernel builds the next metadata version. The load itself still calls
   no environment (SRC-4)
+- <a id="src-11"></a>SRC-11 DO follow, in a process host that keeps a workspace loaded, the files that people and other
+  tools change in the workspace folder. Its metadata would otherwise describe files that are no longer on disk
+- <a id="src-12"></a>SRC-12 DO confirm each file that a watcher reports by its content hash. An equal file, the echo of
+  the process host's own write included, then changes nothing ([MV-6](../layering/metadata-versions.md#mv-6))
+- <a id="src-13"></a>SRC-13 DO rescan the folder by size and modified time where events may be lost, and read only the
+  files that differ. A watcher loses events when it overflows, and on network shares and container mounts
+- <a id="src-14"></a>SRC-14 DO answer a request only on current metadata, with every file change made before the request
+  in its metadata version. An agent that writes a file and runs a command at once would otherwise get answers about the
+  old content
+- <a id="src-15"></a>SRC-15 DO watch only the files of the solutions being built. The solutions they depend on come from
+  nupkgs, which never change, or from captures that the process host fills in itself
 
 ## How Dataverse does it
 
@@ -93,6 +113,7 @@ load beforehand. It restores nupkgs, signs a person in and chooses the environme
   the source files state
 - A solution loaded from an environment and written out as a SolutionPackager folder loads again with equal metadata
 - After an attribute is added in the environment, a refreshed capture equals a capture read whole
+- After a Git branch switch, the next request is answered on the files of the new branch, from one metadata version
 
 ## Related
 
@@ -102,3 +123,4 @@ load beforehand. It restores nupkgs, signs a person in and chooses the environme
 - [Metadata snapshots](metadata-snapshots.md): effective metadata saved for a fast load
 - [Metadata versions](../layering/metadata-versions.md): drift and the change feed
 - [Writing back](writing-back.md): writes through a transactional file set
+- [Command line and build](../serving/command-line-and-build.md): the local process that keeps a workspace loaded

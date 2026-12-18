@@ -51,11 +51,14 @@ A change passes through up to three states:
 | State | Example | Who reads it |
 |---|---|---|
 | [Draft](../../platform/glossary.md#draft) | An editor's unsaved text | The language features of that editor only |
-| [Saved change](../../platform/glossary.md#saved-change) | A saved file, an applied call to the backend's API, an applied workspace edit | The change feed, and through it the frontend's live preview |
-| [Published metadata version](../../platform/glossary.md#published-metadata-version) | The metadata version that the name "published" points to | Runtimes |
+| [Saved change](../../platform/glossary.md#saved-change) | A saved file, an applied call to the backend's API, an applied workspace edit | The change feed, and through it the frontend's live preview and a runtime that follows saved changes |
+| [Published metadata version](../../platform/glossary.md#published-metadata-version) | The metadata version that the name "published" points to | A runtime in production |
 
 Dataverse has the last two: a saved change is what it calls an unpublished change, and its publish makes the change take
 effect ([O10](../changing/solution-operations.md#how-dataverse-does-it)).
+
+What a runtime follows is a setting ([MV-19](#mv-19)). Working and debugging locally, it follows saved changes. In
+production it reads only the published metadata version, with the settings and optimizations of production.
 
 ### The change feed
 
@@ -104,8 +107,8 @@ environment holds. Git then shows the difference and merges it. Nothing else mer
 - <a id="mv-2"></a>MV-2 DO recompute only what a change touches: its stacks of solution layers, their dependency graph
   edges and the validation rules that read them. A full recomputation, or a reload from disk, can't meet the budgets in
   [performance](../structure/performance.md)
-- <a id="mv-3"></a>MV-3 DO build whole metadata versions only: an edit of several files, a workspace edit or a Git
-  branch switch builds one metadata version
+- <a id="mv-3"></a>MV-3 DO build whole metadata versions only: several edited files, a workspace edit, a Git branch
+  switch or a generator's output builds one metadata version
 - <a id="mv-4"></a>MV-4 DO keep a metadata version readable for as long as someone reads it, with no lock, and never
   show a reader a mixture of two
 - <a id="mv-5"></a>MV-5 DO keep the last readable state of a component instance whose source file became unreadable, and
@@ -139,7 +142,8 @@ environment holds. Git then shows the difference and merges it. Nothing else mer
   and component element it changes
 - <a id="mv-18"></a>MV-18 DO publish by moving the name "published" to a metadata version, and send one event to the
   change feed for it. Roll back by moving the name back
-- <a id="mv-19"></a>MV-19 DO let runtimes read only the published metadata version
+- <a id="mv-19"></a>MV-19 DO make what a runtime follows a setting: saved changes when working or debugging locally,
+  only the published metadata version in production
 - <a id="mv-20"></a>MV-20 DO overwrite the source files with the state of the environment on a pull, and leave showing
   and merging the difference to Git. Stop before overwriting a file with uncommitted changes, as `git pull` does
 

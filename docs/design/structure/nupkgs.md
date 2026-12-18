@@ -38,6 +38,10 @@ The core package holds the solution framework, the same on every runtime. The fa
 [runtime profile](../../platform/glossary.md#solutions-and-metadata). The built-in component type definitions ship with
 the core package, and their component type codes with the Dataverse runtime profile.
 
+The core package loads in a Dataverse plug-in with no further assembly ([NP-2](#np-2), [NP-10](#np-10)). The collections
+that let metadata versions share what a change didn't touch are therefore the kernel's own
+([MV-13](../layering/metadata-versions.md#mv-13)).
+
 The source package of live environments reads Dataverse through the one library of Dataverse access ([NP-12](#np-12));
 the core package depends on none of Dataverse's APIs ([NP-2](#np-2)). Writes to an environment go only through the
 command line's environment commands ([MV-12](../layering/metadata-versions.md#mv-12)).
@@ -73,8 +77,8 @@ validation rules through an entry point, as an extension does ([EX-1](extensions
   .NET Framework from 4.6.2 to 4.8, and only net462 loads in all of them (N01)
 - <a id="np-11"></a>NP-11 DO ship every nupkg of this repository, the two libraries beside the tiers included, with one
   package version in each release
-- <a id="np-12"></a>NP-12 DO sign in to Dataverse and talk with it only through the one library that the command line
-  and every process host share. A second implementation drifts from the first
+- <a id="np-12"></a>NP-12 DO sign in to and talk with Dataverse only through one library in this repository, shared by
+  the command line and every process host. A second implementation drifts from the first
 
 ## How Dataverse does it
 

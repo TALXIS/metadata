@@ -43,7 +43,7 @@ These concerns belong to none of the repositories above:
 |---|---|
 | Flows | A separate service with a repository of its own, never the backend. On Dataverse, Power Automate runs them |
 | Connectors to other services, and the [connector gateway](glossary.md#connector-gateway) | The connectors repository (planned) |
-| An editor extension, which starts the language server when it finds a solution manifest | A repository of its own |
+| An editor extension, which connects an editor to the language server through the command line | A repository of its own |
 | One deployment of a host: its addresses, identity provider and tenant settings | The workload that deploys it |
 
 ## The TALXIS runtime
@@ -61,9 +61,11 @@ backend on one machine.
 ### From an edit to the screen
 
 Development works like a hot reload: a [saved change](glossary.md#saved-change) to source files reaches an open screen
-without a restart, as the frontend's live preview. A [draft](glossary.md#draft) reaches only the editor, and runtimes
-read only the [published metadata version](glossary.md#published-metadata-version). The hot reload holds only if every
-step does work in proportion to the change, never to the size of the workload:
+without a restart, as the frontend's live preview. A [draft](glossary.md#draft) reaches only the editor. What a runtime
+follows is a setting: saved changes when working and debugging locally, only the
+[published metadata version](glossary.md#published-metadata-version) in production
+([MV-19](../design/layering/metadata-versions.md#mv-19)). The hot reload holds only if every step does work in
+proportion to the change, never to the size of the workload:
 
 | Step | Does only | Rule |
 |---|---|---|

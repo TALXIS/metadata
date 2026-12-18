@@ -14,8 +14,11 @@ compiled to WebAssembly, answers the metadata API in the browser where the suppo
 
 ### Budgets
 
-A large workspace is 35 solutions with about 2,000 component instances. A typical solution has about 200. A simple
-implementation that meets the budgets is enough.
+A large workspace is 35 solutions with about 2,000 component instances, together with the base metadata-only solution
+nupkg of Dataverse's own solutions ([SN-4](../loading-and-saving/solution-nupkgs.md#sn-4),
+[SN-5](../loading-and-saving/solution-nupkgs.md#sn-5)). A typical solution has about 200 component instances. For scale,
+Dataverse's own solutions, as a development environment holds them, have about 49,000 component instances, and 102,000
+with web resources, plug-in steps and workflows. A simple implementation that meets the budgets is enough.
 
 | What | Budget |
 |---|---|
@@ -25,9 +28,14 @@ implementation that meets the budgets is enough.
 | Full validation of a large workspace, in a warm process | Under 1 s |
 | One workspace edit from a new process, written to disk | Under 1 s |
 | Comparison of two states of a large workspace | Under 1 s |
+| Retained memory of a loaded workspace | Under 2 KB per component instance |
 | Cold load of a [metadata snapshot](../../platform/glossary.md#solutions-and-metadata) of a typical solution | Under 100 ms |
 | Size of the core package | A few hundred kilobytes |
-| Browser build of the core package, the SolutionPackager format package and the metadata API package | Trims with no warning from this repository's code; under 3 MB compressed with the .NET runtime; ready in under 1 s |
+| Browser build of the core package, the SolutionPackager format package and the metadata API package | Trims with no warning from this repository's code; compiled ahead of time; under about 8 MB compressed with the .NET runtime; ready in under 1 s |
+| Loading what one page needs, in the browser build | Under 100 ms |
+
+The browser build favors a fast start over a small download. A browser downloads it once per release and caches it by
+package version.
 
 ### Runtimes
 

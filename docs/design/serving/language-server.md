@@ -3,7 +3,8 @@
 A language server tells an editor or a coding agent what is wrong while files change. It also lets them change the
 workspace without knowing its file layout. The kernel supplies the language features as an
 [API package](../../platform/glossary.md#behind-the-apis); the command line runs them as a language server process,
-within the budget of [performance](../structure/performance.md).
+within the budget of [performance](../structure/performance.md). An editor such as VS Code connects to that process. The
+command line, not the editor, is the entry point ([CL-3](command-line-and-build.md#cl-3)).
 
 ## Example
 
@@ -54,5 +55,6 @@ document goes to the change feed.
 - [Diagnostics](../checking/diagnostics.md): what a diagnostic holds
 - [Workspace edits](../changing/workspace-edits.md): the edits the language server offers
 - [Performance and portability](../structure/performance.md): the budget from a change to its diagnostics
-- [Platform overview](../../platform/overview.md#repositories): the command line and the editor extension that start the
-  language server
+- [Command line and build](command-line-and-build.md): the entry point, which runs the language server
+- [Platform overview](../../platform/overview.md#repositories): the repositories of the command line and the editor
+  extension

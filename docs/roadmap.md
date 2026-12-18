@@ -66,6 +66,7 @@ with the metadata deltas, so that programs beside the kernel follow changes from
 | [Diagnostics](design/checking/diagnostics.md) | Ranges |
 | [Query library](design/libraries/query.md) | Ranges |
 | [Solution operations](design/changing/solution-operations.md) | Direct changes in a development environment |
+| [Metadata sources](design/loading-and-saving/metadata-sources.md) | Files changed outside the process |
 | [Performance and portability](design/structure/performance.md) | The budgets of a change |
 
 ## 4. Offline loop

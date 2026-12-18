@@ -52,7 +52,10 @@ one fails.
   Never create the form's other file, which would define the form twice
   ([managed and unmanaged builds](formats.md#managed-and-unmanaged-builds))
 - <a id="wb-10"></a>WB-10 DO NOT write into the repository anything beyond the changes asked for: no journal folder and
-  no file of state. What a process host keeps goes to a temporary folder ([SRC-7](metadata-sources.md#src-7))
+  no file of state. What a process host keeps goes to a temporary folder ([SRC-7](metadata-sources.md#src-7)). The
+  build's helpers are not such a write: they add to a solution's source files what is missing and meant to be committed,
+  such as root components and the data files of web resources and plug-in assemblies, and they keep what is there,
+  hand-written ids included
 
 ## How Dataverse does it
 
