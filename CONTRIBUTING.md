@@ -1,43 +1,21 @@
 # Contributing
 
-## Development Setup
+The rules every TALXIS repository shares are in [Contributing across repositories](docs/platform/contributing.md). This
+page adds how to build and test the kernel.
 
-### Prerequisites
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (for building and running tests)
-- Git
+Read [docs/design/README.md](docs/design/README.md) first: the design documents are the target the code converges on.
+[docs/code-rules.md](docs/code-rules.md) holds the code rules and their checks. What the code still lacks is in
+[docs/gaps.md](docs/gaps.md), and the order of work is in [docs/roadmap.md](docs/roadmap.md).
 
-### Build
+## Build and test
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Git.
+
 ```sh
 dotnet build
-```
-
-### Test
-```sh
 dotnet test
 ```
 
-## Project Structure
-
-```
-src/
-  TALXIS.Platform.Metadata/           — Core metadata model (netstandard2.0)
-docs/
-  architecture.md                     — Design and namespace structure
-  roadmap.md                          — Phased implementation plan
-tests/
-  TALXIS.Platform.Metadata.Tests/     — Unit and roundtrip tests
-```
-
-## Design Guidelines
-
-### Roundtrip safety is non-negotiable
-Every serializer must pass: `Load(file) → Save(file) = zero byte diff`. Unknown XML elements and attributes must be preserved, not dropped.
-
-### No external dependencies
-The metadata model must depend only on `System.*` namespaces. No Dataverse SDK, no HTTP clients, no database drivers. Consumers bring their own I/O.
-
-### netstandard2.0
-The library must target netstandard2.0 for maximum consumer compatibility (MSBuild tasks, template scripts, CLI, runtime services).
-
-### Component types are extensible
-New component types should be addable without modifying existing code. Use `ComponentDefinitionRegistry` to register type-specific behavior.
+Continuous integration runs both commands on every pull request. Every check runs in them, offline
+([CN-11](docs/platform/contributing.md#cn-11)). The build also checks C# type names and documents against the
+[glossary](docs/platform/glossary.md) ([code rules](docs/code-rules.md#enforcement)).
