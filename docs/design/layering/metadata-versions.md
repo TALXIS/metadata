@@ -88,7 +88,8 @@ Any two states that resolve to effective metadata can be compared. A state is a 
 package version of a solution nupkg, an environment or a metadata snapshot. The result is a metadata delta in
 component instances and component elements, not lines of text. Both states are compared with the same build parameters
 applied ([what a build changes](../serving/command-line-and-build.md#what-a-build-changes)). A stamped solution version
-or a publisher that the project sets is then no drift.
+or a publisher that the project sets is then no drift. A comparison names every component type it could not compare
+([MV-24](#mv-24)).
 
 | Use | States compared |
 |---|---|
@@ -110,6 +111,7 @@ writes a component instance through the Web API.
 
 A delivery overwrites what was changed in the environment, and a pull overwrites the source files with what the
 environment holds. Git then shows the difference and merges it. Nothing else merges or finds what both sides changed.
+Before a pull, the command line can list what the pull would overwrite, changing nothing ([MV-25](#mv-25)).
 
 ## Rules
 
@@ -164,6 +166,11 @@ environment holds. Git then shows the difference and merges it. Nothing else mer
   per component instance
 - <a id="mv-23"></a>MV-23 DO compare two states, as for drift or a pull, only with the same build parameters applied to
   both. A stamped solution version would otherwise show as drift
+- <a id="mv-24"></a>MV-24 DO name, in the result of a comparison, every component type it could not compare, and fail
+  when the caller asks for a complete comparison. A comparison that skips a component type in silence reports no drift
+  where there is some
+- <a id="mv-25"></a>MV-25 DO let a pull first list the files it would overwrite and what changes in each, and change
+  nothing. A pull overwrites, and nothing merges before Git
 
 ## How Dataverse does it
 

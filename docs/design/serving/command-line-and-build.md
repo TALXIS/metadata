@@ -68,9 +68,12 @@ the stack's OpenTelemetry, not an orchestrator.
 ### Parallel instances
 
 Several agents may work on one machine, each in a folder of its own. Each folder that runs the local stack is one
-instance ([CL-19](#cl-19)). Its listeners take free ports, except where a client allows no other, as the SDK for .NET
-does (BPH-2 in TALXIS/backend). An agent finds its instance's addresses in the JSON output of the command line's status
-command.
+instance ([CL-19](#cl-19)). Its listeners take free ports the first time it starts, and keep them on later starts
+while they are free ([CL-18](#cl-18)). The SDK for .NET ignores the port in the address it is given
+([microsoft/PowerPlatform-DataverseServiceClient#523](https://github.com/microsoft/PowerPlatform-DataverseServiceClient/issues/523)).
+So the command line gives each instance a host name of its own, and sends the client to the instance's port through
+the proxy setting, for its own calls and for the tools it starts ([CL-20](#cl-20), BPH-2 in TALXIS/backend). An agent
+finds its instance's addresses in the JSON output of the command line's status command.
 
 ## Rules
 
@@ -110,10 +113,14 @@ command.
   viewer. Any viewer then works, Aspire's dashboard included
 - <a id="cl-17"></a>CL-17 DO keep source maps and PDBs with every output of a build. A debugger otherwise shows the
   bundle or nothing
-- <a id="cl-18"></a>CL-18 DO give each listener a free port, unless its client allows no other, and record the ports in
-  the user profile. Two instances would otherwise take the same port
+- <a id="cl-18"></a>CL-18 DO give each listener of an instance a free port when the instance first starts, record the
+  ports in the user profile, and keep them on later starts while they are free. Two instances would otherwise take the
+  same port, and an address that changes on every start breaks what tools and browsers keep
 - <a id="cl-19"></a>CL-19 DO name an instance by a hash of its folder's real path, labelled with the folder's name
   unless one is given, never by Git. People use other source control, or lay out folders in other ways
+- <a id="cl-20"></a>CL-20 DO send the command line's own SDK client, and every tool it starts, to an instance through a
+  proxy setting that covers only the instance's host name, and leave the proxy settings of every other host as they
+  are. The SDK for .NET ignores the port, and a proxy setting needs no administrator, certificate or network
 
 ## Acceptance
 
@@ -123,6 +130,8 @@ command.
 - Two `txc` calls that start the local process of one folder at the same time start one process
 - `npm run dev` in the project of a code component of the support desk joins the local stack started in the background
 - Two agents in two folders of one machine each run an instance on free ports, and the status command gives each its own
+- An instance that is stopped and started again has the same addresses
+- Package Deployer, started by the command line, imports a PD package into an instance with no administrator step
 
 ## Related
 
