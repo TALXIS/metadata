@@ -58,17 +58,19 @@ never changes the source files, and no code may assume that Dataverse is the onl
 
 The local process runs the local stack: the local environment, the [local host](../../platform/glossary.md#local-host)
 and a watcher for each code project in use ([build output](../loading-and-saving/metadata-sources.md#build-output)). The
-build SDK names each code project's watch or build command and its output folder. People and agents run the stack with
-`txc run` or `txc start`, and query it with `txc status`, `logs`, `traces`, `wait` and `stop` ([CL-12](#cl-12) to
-[CL-14](#cl-14)). The commands typed first in one project reach the same stack ([CL-15](#cl-15)): `npm run dev` for
-JavaScript, `dotnet run` or F5 for .NET. Aspire's dashboard is one viewer of the stack's OpenTelemetry, not an
-orchestrator.
+build SDK names each code project's watch or build command and its output folder. People and agents run the stack in the
+foreground or in the background, and ask for its status, logs and traces, wait for it and stop it, through commands of
+the command line ([CL-12](#cl-12) to [CL-14](#cl-14)). Their names and their place in the command tree follow the
+command line's own rules for its command surface, in TALXIS/cli. The commands typed first in one project reach the same
+stack ([CL-15](#cl-15)): `npm run dev` for JavaScript, `dotnet run` or F5 for .NET. Aspire's dashboard is one viewer of
+the stack's OpenTelemetry, not an orchestrator.
 
 ### Parallel instances
 
 Several agents may work on one machine, each in a folder of its own. Each folder that runs the local stack is one
 instance ([CL-19](#cl-19)). Its listeners take free ports, except where a client allows no other, as the SDK for .NET
-does (BPH-2 in TALXIS/backend). An agent finds its instance's addresses with `txc status --json`.
+does (BPH-2 in TALXIS/backend). An agent finds its instance's addresses in the JSON output of the command line's status
+command.
 
 ## Rules
 
@@ -94,12 +96,14 @@ does (BPH-2 in TALXIS/backend). An agent finds its instance's addresses with `tx
   and stop it when idle. One watcher can hold hundreds of MB
 - <a id="cl-11"></a>CL-11 DO build every component type through TALXIS's own build targets, never Microsoft's code app
   tooling. Each component type then has the same hot reload and the same way to debug
-- <a id="cl-12"></a>CL-12 DO keep the local stack in the foreground with `txc run`, and run it in the background with
-  `txc start`. An agent kills a command that holds its terminal
-- <a id="cl-13"></a>CL-13 DO make `txc start` idempotent: where the local stack already runs, report its address, logs
-  and process id, and start nothing. An agent starts a second server when nothing tells it one runs
+- <a id="cl-12"></a>CL-12 DO let the command line keep the local stack in the foreground, or run it in the background.
+  An agent kills a command that holds its terminal
+- <a id="cl-13"></a>CL-13 DO make starting in the background idempotent: where the local stack already runs, report its
+  address, logs and process id, and start nothing. An agent starts a second server when nothing tells it one runs
 - <a id="cl-14"></a>CL-14 DO give status, logs, traces, wait and stop commands, each with JSON output, and the same
-  through `txc`'s MCP server. An agent reads output, not a dashboard
+  through the command line's MCP server. Their names follow the command line's rules for its command surface
+  ([contributing to TALXIS/cli](https://github.com/TALXIS/cli/blob/master/CONTRIBUTING.md)). An agent reads output, not
+  a dashboard
 - <a id="cl-15"></a>CL-15 DO make a project's familiar commands, such as `npm run dev` or F5, start or join the local
   stack through the launch lock. Agents try them before `txc`, and a second server would follow the same files
 - <a id="cl-16"></a>CL-16 DO export OpenTelemetry from the local process only when an endpoint is set, and require no
@@ -117,9 +121,8 @@ does (BPH-2 in TALXIS/backend). An agent finds its instance's addresses with `tx
   the support desk
 - `txc workspace validate` reports the same diagnostics in-process, with no local process, and against a local process
 - Two `txc` calls that start the local process of one folder at the same time start one process
-- `npm run dev` in the project of a code component of the support desk joins the local stack that `txc start` began
-- Two agents in two folders of one machine each run an instance on free ports, and `txc status --json` gives each its
-  own
+- `npm run dev` in the project of a code component of the support desk joins the local stack started in the background
+- Two agents in two folders of one machine each run an instance on free ports, and the status command gives each its own
 
 ## Related
 
