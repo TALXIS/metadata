@@ -8,7 +8,7 @@ solution layers.
 ## Example
 
 In the [support desk](../purpose.md#example), `SupportDesk` brings the main form of tickets and the
-[escalation plan](../metadata/configured-component-types.md#example), a component instance of a
+[escalation plan](../metadata/configured-component-types.md#example). The plan is a component instance of a
 [configured component type](../../platform/glossary.md#configured-component-type). `SupportDeskSla` adds the section
 "SLA" to the form and makes the plan escalate after 4 hours. An unmanaged change in a development environment renames
 the tab "General" to "Overview".
@@ -58,9 +58,9 @@ published state unless the caller asks for the unpublished changes (E01).
 
 ### Changes in a running development environment
 
-A runtime under the development setting of [MV-19](metadata-versions.md#mv-19) follows saved changes. It applies each
-change with the lightest step that keeps it correct. .NET's Hot Reload does the same: it applies a method body in place,
-and rebuilds after a rude edit.
+A runtime under the development setting of [MV-19](metadata-versions.md#mv-19) follows saved changes. Each kind of
+change has its step, from applying it in place to a restart ([EM-7](#em-7)). .NET's Hot Reload works the same way: it
+applies a method body in place, and rebuilds after a rude edit.
 
 | Change | What a running development environment does |
 |---|---|
@@ -70,11 +70,10 @@ and rebuilds after a rude edit.
 | A plug-in assembly | Swaps the assembly. Executions in flight finish on the old one |
 | Another attribute type for `sd_priority` | Restarts, or migrates the records of `sd_ticket` |
 
-Where a step can't apply a change, the runtime takes the next heavier one by itself. As .NET code registers a
-`MetadataUpdateHandler`, the backend and the frontend each register an
-[update handler](../../platform/glossary.md#update-handler) for each component type they hold. Only a development
-setting has [hot reload](../../platform/glossary.md#hot-reload): in production a runtime reads only the published
-metadata version.
+Where a step can't apply a change, the runtime takes the next heavier one ([EM-8](#em-8)). The backend and the frontend
+apply the changes of each component type through an [update handler](../../platform/glossary.md#update-handler), as .NET
+code does through a `MetadataUpdateHandler` ([EM-9](#em-9)). [Hot reload](../../platform/glossary.md#hot-reload) belongs
+to the development setting only.
 
 ## Rules
 

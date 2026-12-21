@@ -17,8 +17,8 @@ which loads `sd_/scripts/common.js`. Dataverse tracks these dependencies of the 
 | The attribute `sd_priority` | A cell of the form shows it |
 | The web resource `sd_/scripts/ticket.js` | It is a script library of the form |
 
-It tracks no dependency of `ticket.js` on `common.js` (D19). A solution that leaves out `common.js` lists no missing
-dependency for it.
+Dataverse tracks no dependency of `ticket.js` on `common.js` (D19). A solution that leaves out `common.js` lists no
+missing dependency for it.
 
 ## How it works
 

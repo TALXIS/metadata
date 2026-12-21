@@ -18,7 +18,8 @@ CT-8 is a DO NOT rule, so the finding fails the check ([RVP-4](../platform/revie
 | The topic of the changed code | Its rules, and the behavior of Dataverse it must match |
 | [Code rules](../code-rules.md) | What the build checks: tiers, analyzers and the public API |
 | [Glossary](../platform/glossary.md) | One term for each concept, and the words never used alone |
-| [Contributing](../platform/contributing.md) | What holds in every TALXIS repository: terms, checks, diagnostic codes and documents |
+| [Contributing](../platform/contributing.md) | What holds in every TALXIS repository: terms, checks and diagnostic codes |
+| [Writing documents](../platform/writing-documents.md) | How every TALXIS repository writes its documents |
 | [Gaps](../gaps.md) | What the code still lacks |
 
 ## What to check

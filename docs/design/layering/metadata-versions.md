@@ -27,31 +27,33 @@ answers "what changed since 41" with the attribute. The backend's data service f
 ### A chain of immutable metadata versions
 
 The kernel holds metadata as a chain of immutable metadata versions. A change builds the next metadata version, which
-shares every component instance the change didn't touch, as a Git commit shares the files it didn't change. A reader
-keeps reading its metadata version while the next one is built. Building a metadata version also gives its metadata
-delta: the component instances it replaced.
+shares every component instance the change didn't touch ([MV-13](#mv-13)). Git commits share unchanged files the same
+way. A reader keeps reading its metadata version while the next one is built. Building a metadata version also gives its
+metadata delta: the component instances it replaced ([MV-14](#mv-14)).
 
 ### Changes
 
 A change is anything that alters what a solution contributes. Every change enters the core the same way, as
 [contribution changes](../../platform/glossary.md#contribution-change): a component instance of a solution added,
-changed or removed. The core reads no file. The process host takes the text of each file as a
+changed or removed ([MV-15](#mv-15)). The core reads no file. The process host takes the text of each file as a
 [text snapshot](../../platform/glossary.md#text-snapshot), and the format package turns it into contribution changes
 ([FM-15](../loading-and-saving/formats.md#fm-15)).
 
-Saved files, an editor's documents, workspace edits from `txc`, calls to the backend's API, a Git branch switch, a pull
-from an environment and files that other tools change all come in this way. So do installed or removed solutions, and a
-refreshed capture, which loads the metadata of an environment again. For a changed component instance, the metadata
-delta also says what changed in it.
+Files come in this way, whether saved, open in an editor, changed by another tool or by a Git branch switch. So do
+workspace edits from `txc`, calls to the backend's API, a pull from an environment, and installed or removed solutions.
+A refreshed [capture](../../platform/glossary.md#capture), which loads the metadata of an environment again, comes in
+the same way. For a changed component instance, the metadata delta also says what changed in it.
 
 ### Compiled content
 
 Compiled content is what the build of a [code project](../loading-and-saving/metadata-sources.md#build-output) makes,
 such as a script library's JavaScript or a code component's bundle. Plug-in assemblies and the files of a code app are
-compiled content too. Compiled content is a value, with a content hash, of the component instance that declares it, such
-as the web resource `sd_/scripts/ticket.js`. It is layered like every other value and served with the metadata version.
-A rebuilt bundle is a change of its component instance in the change feed. The bytes stay on disk, found by their
-content hash, and a metadata version holds only the hash ([MV-22](#mv-22)).
+compiled content too.
+
+Compiled content is a value of the component instance that declares it, such as the web resource
+`sd_/scripts/ticket.js`. It is layered like every other value and served with the metadata version. A rebuilt bundle is
+a change of its component instance in the change feed ([MV-21](#mv-21)). The bytes stay on disk, found by their content
+hash, and a metadata version holds only the hash ([MV-22](#mv-22)).
 
 ### Draft, saved and published
 
@@ -66,8 +68,8 @@ A change passes through up to three states:
 Dataverse has the last two: a saved change is what it calls an unpublished change, and its publish makes the change take
 effect ([O10](../changing/solution-operations.md#how-dataverse-does-it)).
 
-What a runtime follows is a setting ([MV-19](#mv-19)). Working and debugging locally, it follows saved changes. In
-production it reads only the published metadata version, with the settings and optimizations of production.
+What a runtime follows is a setting ([MV-19](#mv-19)), like the choice between a development and a production
+environment. The production setting also brings the optimizations of production.
 
 ### The change feed
 
@@ -87,9 +89,8 @@ again (V02).
 Any two states that resolve to effective metadata can be compared. A state is a working tree, a commit, a
 package version of a solution nupkg, an environment or a metadata snapshot. The result is a metadata delta in
 component instances and component elements, not lines of text. Both states are compared with the same build parameters
-applied ([what a build changes](../serving/command-line-and-build.md#what-a-build-changes)). A stamped solution version
-or a publisher that the project sets is then no drift. A comparison names every component type it could not compare
-([MV-24](#mv-24)).
+applied ([what a build changes](../serving/command-line-and-build.md#what-a-build-changes), [MV-23](#mv-23)). A stamped
+solution version or a publisher that the project sets is then no drift.
 
 | Use | States compared |
 |---|---|
@@ -100,18 +101,17 @@ or a publisher that the project sets is then no drift. A comparison names every 
 
 ### Delta delivery
 
-A development environment needs only what changed. An import takes 16 to 26 seconds even when it holds one changed form,
-so a delivery imports once for all its changes and publishes only the entities they touch (V03). Delta delivery sends it
-a solution that holds only the changed component instances. Dataverse accepts a solution that holds part of an entity
-([O12](../changing/solution-operations.md#how-dataverse-does-it)). An import leaves alone what the solution doesn't hold
-([O13](../changing/solution-operations.md#how-dataverse-does-it)), and unmanaged changes take effect only when published
-([O10](../changing/solution-operations.md#how-dataverse-does-it)). A delivery uses only the environment commands that
-the TALXIS command line already has (`txc env`), such as solution import, solution publish and solution export. It never
-writes a component instance through the Web API.
+A development environment needs only what changed. An import takes as long for one changed form as for the whole
+solution (V03). So a delivery imports once for all its changes, and publishes only the entities they touch. Delta
+delivery sends a solution that holds only the changed component instances. Dataverse accepts a solution that holds part
+of an entity ([O12](../changing/solution-operations.md#how-dataverse-does-it)). An import leaves alone what the solution
+doesn't hold ([O13](../changing/solution-operations.md#how-dataverse-does-it)), and unmanaged changes take effect only
+when published ([O10](../changing/solution-operations.md#how-dataverse-does-it)). A delivery uses the environment
+commands of the command line (`txc env`), such as solution import, publish and export ([MV-12](#mv-12)).
 
-A delivery overwrites what was changed in the environment, and a pull overwrites the source files with what the
-environment holds. Git then shows the difference and merges it. Nothing else merges or finds what both sides changed.
-Before a pull, the command line can list what the pull would overwrite, changing nothing ([MV-25](#mv-25)).
+A delivery overwrites what was changed in the environment ([MV-11](#mv-11)). A pull overwrites the source files with
+what the environment holds, and Git then shows the difference and merges it ([MV-20](#mv-20)). Before a pull, the
+command line can list what the pull would overwrite, changing nothing ([MV-25](#mv-25)).
 
 ## Rules
 
@@ -121,9 +121,9 @@ Before a pull, the command line can list what the pull would overwrite, changing
   edges and the validation rules that read them. A full recomputation, or a reload from disk, can't meet the budgets in
   [performance](../structure/performance.md)
 - <a id="mv-3"></a>MV-3 DO build whole metadata versions only: several edited files, a workspace edit, a Git branch
-  switch or a generator's output builds one metadata version
-- <a id="mv-4"></a>MV-4 DO keep a metadata version readable for as long as someone reads it, with no lock, and never
-  show a reader a mixture of two
+  switch or a generator's output is one metadata version
+- <a id="mv-4"></a>MV-4 DO let a reader read one metadata version, with no lock, for as long as it reads, never a
+  mixture of two
 - <a id="mv-5"></a>MV-5 DO keep the last readable state of a component instance whose source file became unreadable, and
   report a diagnostic. A half-typed file would otherwise delete the component instance
 - <a id="mv-6"></a>MV-6 DO stop every step of a change, from reading a file to its diagnostics, where its output equals
@@ -135,15 +135,15 @@ Before a pull, the command line can list what the pull would overwrite, changing
   solution nupkg with a working tree
 - <a id="mv-9"></a>MV-9 DO turn a metadata delta into a solution of only the changed component instances, in the shape
   Dataverse accepts for an update. Send two lists with it: the component instances to delete and those to publish. Carry
-  a form as a difference. Either way the import replaces the environment's own unmanaged changes to the form
+  a form as a difference; the import replaces the environment's own unmanaged changes to the form either way
   ([M19](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it))
 - <a id="mv-10"></a>MV-10 DO NOT deliver a metadata delta outside a development environment. Test and production get
   whole solution versions through [solution operations](../changing/solution-operations.md)
 - <a id="mv-11"></a>MV-11 DO NOT compare a development environment with the source files before a delivery, or merge
   their changes part by part. The delivery overwrites the environment's own unmanaged changes, and the only merges are
   Dataverse's import and Git's
-- <a id="mv-12"></a>MV-12 DO NOT write a component instance to an environment through the Web API. Deliver and read only
-  through the environment commands of the TALXIS command line
+- <a id="mv-12"></a>MV-12 DO NOT write a component instance to an environment through the Web API; deliver and read only
+  through the environment commands of the command line
 - <a id="mv-13"></a>MV-13 DO build a change as the next metadata version, never by changing one that exists. The next
   metadata version shares every component instance the change didn't touch
 - <a id="mv-14"></a>MV-14 DO take the metadata delta of a change from building its metadata version, never from
@@ -159,16 +159,16 @@ Before a pull, the command line can list what the pull would overwrite, changing
   only the published metadata version in production
 - <a id="mv-20"></a>MV-20 DO overwrite the source files with the state of the environment on a pull, and leave showing
   and merging the difference to Git. Stop before overwriting a file with uncommitted changes, as `git pull` does
-- <a id="mv-21"></a>MV-21 DO hold compiled content by content hash as a value of the component instance declaring it,
-  and send a new hash to the change feed. A rebuilt bundle then reaches a screen as an edited form does
+- <a id="mv-21"></a>MV-21 DO hold compiled content as a value of the component instance that declares it, and send a new
+  content hash to the change feed. A rebuilt bundle then reaches a screen as an edited form does
 - <a id="mv-22"></a>MV-22 DO keep the bytes of compiled content on disk, read on demand, and only their content hash in
   a metadata version. A bundle of several MB in memory breaks the [budget](../structure/performance.md#budgets) of 2 KB
   per component instance
 - <a id="mv-23"></a>MV-23 DO compare two states, as for drift or a pull, only with the same build parameters applied to
   both. A stamped solution version would otherwise show as drift
-- <a id="mv-24"></a>MV-24 DO name, in the result of a comparison, every component type it could not compare, and fail
-  when the caller asks for a complete comparison. A comparison that skips a component type in silence reports no drift
-  where there is some
+- <a id="mv-24"></a>MV-24 DO name in the result of a comparison every component type it could not compare, and fail
+  where the caller asks for a complete one. A comparison that skips a component type in silence reports no drift where
+  there is some
 - <a id="mv-25"></a>MV-25 DO let a pull first list the files it would overwrite and what changes in each, and change
   nothing. A pull overwrites, and nothing merges before Git
 

@@ -21,7 +21,7 @@ A pull request to the kernel adds a validation rule. The reviewer reads the rule
 
 | Source | Read from |
 |---|---|
-| The rules every repository shares: this page, [Contributing](contributing.md), the [glossary](glossary.md), the kernel's [principles](../design/principles.md) PR-1 to PR-6, PR-10 and PR-11, and the [code rules](../code-rules.md) that hold in the backend too | The default branch of TALXIS/metadata, or the base branch in the kernel |
+| The rules every repository shares: this page, [Contributing](contributing.md), [Writing documents](writing-documents.md), the [glossary](glossary.md), the kernel's [principles](../design/principles.md) PR-1 to PR-6, PR-10 and PR-11, and the [code rules](../code-rules.md) that hold in the backend too | The default branch of TALXIS/metadata, or the base branch in the kernel |
 | The repository's own rules: its `docs/design/` and, in the kernel, `docs/code-rules.md` | The base branch |
 | What the code still lacks: `docs/gaps.md` | The base branch |
 | The change | The diff of the pull request |
@@ -42,7 +42,7 @@ request is a short reading guide and doesn't answer them.
 | Checks | What fails when a rule about code that it adds is broken? | [CN-10](contributing.md#cn-10) |
 | Breaking changes | Does it break a consumer of the public API, and does the matching change for that consumer come with it? | [CN-16](contributing.md#cn-16) |
 | Confidentiality | Does it add a customer name, a project code, a customer's solution, or text from a source that isn't public? | [CN-34](contributing.md#cn-34), [CN-35](contributing.md#cn-35) |
-| Documents | Does it remove the rows of the gaps it closes? | [CN-26](contributing.md#cn-26) |
+| Documents | Does it remove the rows of the gaps it closes? | [WD-2](writing-documents.md#wd-2) |
 
 ### What the reviewer writes
 
@@ -60,7 +60,7 @@ the GitHub organization can bypass the required check.
 ### Pull requests that change documents
 
 Continuous integration checks line length and links, and runs the glossary's analyzer and the search for status words.
-The review judges the other [rules for documents](contributing.md#documents) ([RVP-7](#rvp-7)).
+The review judges the other [rules for documents](writing-documents.md#rules) ([RVP-7](#rvp-7)).
 
 ### The pull request check
 

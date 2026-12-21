@@ -31,8 +31,8 @@ contact is another component instance.
 Files write a GUID component instance id in different forms: in braces or without, in upper or lower case. A logical
 name is always lowercase.
 
-A component instance has one identity in its source files and in every output of a build. Where a build needs an id that
-the source files lack, such as a new web resource's, the build's helpers write it there once
+A component instance has one identity in its source files and in every output of a build ([CI-9](#ci-9)). Where a build
+needs an id that the source files lack, such as a new web resource's, the build's helpers write it there once
 ([WB-10](../loading-and-saving/writing-back.md#wb-10)). Later builds read it from there. Build output supplies content
 to component instances and declares none of its own ([SRC-16](../loading-and-saving/metadata-sources.md#src-16)).
 
@@ -58,8 +58,9 @@ A [user layer](../layering/user-layers.md) changes presentation only. The
 
 Each component instance records its origin: the identity of its
 [metadata source](../../platform/glossary.md#solutions-and-metadata) and a place in it. Writing back finds the files to
-change from it. The origin holds no line: a diagnostic takes its line from the span of the component instance in the
-[text snapshot](../../platform/glossary.md#text-snapshot) of its file.
+change from it. The origin holds no line ([CI-8](#ci-8)). A diagnostic takes its line, when shown, from the span of the
+component instance in the [text snapshot](../../platform/glossary.md#text-snapshot) of its file
+([FM-2](../loading-and-saving/formats.md#fm-2)).
 
 ### Solutions
 
@@ -82,8 +83,7 @@ Each component instance belongs to one or more solutions. What a solution and it
 - <a id="ci-7"></a>CI-7 DO NOT give the public C# types of the metadata setters or mutable collections. A change goes
   through builders or `With…` methods ([MV-13](../layering/metadata-versions.md#mv-13))
 - <a id="ci-8"></a>CI-8 DO NOT hold an absolute position, such as a line number, in a component instance or its content
-  hash. Take it, when a diagnostic is shown, from a table from component instance to span, kept for each text snapshot
-  of a file. An inserted line would otherwise change every component instance below it
+  hash. An inserted line would otherwise change every component instance below it
 - <a id="ci-9"></a>CI-9 DO give a component instance one identity in its source files and every build output, never an
   id that each build mints again. Such an id differs between machines and environments
 

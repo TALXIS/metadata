@@ -61,10 +61,9 @@ backend on one machine.
 ### From an edit to the screen
 
 Development works like a hot reload: a [saved change](glossary.md#saved-change) to source files reaches an open screen
-without a restart, as the frontend's live preview. A [draft](glossary.md#draft) reaches only the editor. What a runtime
-follows is a setting: saved changes when working and debugging locally, only the
-[published metadata version](glossary.md#published-metadata-version) in production
-([MV-19](../design/layering/metadata-versions.md#mv-19)). The hot reload holds only if every step does work in
+without a restart, as the frontend's live preview. A [draft](glossary.md#draft) reaches only the editor. Whether a
+runtime follows saved changes or only the [published metadata version](glossary.md#published-metadata-version) is a
+setting ([MV-19](../design/layering/metadata-versions.md#mv-19)). The hot reload holds only if every step does work in
 proportion to the change, never to the size of the workload:
 
 | Step | Does only | Rule |
@@ -106,5 +105,6 @@ The kernel meets every other program at a [seam](glossary.md#seam):
 - [Glossary](glossary.md): the terms every repository uses
 - [Contributing across repositories](contributing.md): the rules every repository shares, diagnostic codes included
 - [Reviewing a pull request](review.md): how every pull request is checked against the documents
+- [Writing documents](writing-documents.md): how every repository writes its documents
 - [Kernel design](../design/README.md): the kernel's documents
 - [Frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the frontend's documents

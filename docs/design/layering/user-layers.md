@@ -56,9 +56,8 @@ record ([component types](../metadata/component-types.md#sub-parts-with-solution
 ## Rules
 
 - <a id="ul-1"></a>UL-1 DO hold a user layer as differences against what lies beneath it, as a managed layer of a form
-  does
-  ([form, sitemap and app module differences](../platform-component-types/form-sitemap-and-app-module-differences.md)).
-  A copy misses every later deployment (U04)
+  does ([differences](../platform-component-types/form-sitemap-and-app-module-differences.md)). A copy misses every
+  later deployment (U04)
 - <a id="ul-2"></a>UL-2 DO apply a user layer again after each deployment that changes the component instance beneath,
   and drop each difference whose component element is gone. Report each dropped difference to the user or team that owns
   the user layer

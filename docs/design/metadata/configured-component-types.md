@@ -1,11 +1,13 @@
 # Configured component types
 
 A configured component type is an entity whose records Dataverse handles as component instances: solutions carry them,
-stack them in [solution layers](../../platform/glossary.md#layers) and uninstall them. Most configuration is records of
-an ordinary entity instead, and a new component type needs the reasons of [CT-11 to CT-13](component-types.md#ct-11).
-Dataverse's `Solution Component Framework` (SCF) makes a component type of a
+stack them in [solution layers](../../platform/glossary.md#layers) and uninstall them. Dataverse's
+`Solution Component Framework` (SCF) makes a component type of a
 [solution-aware entity](../../platform/glossary.md#solution-aware-entity) that an author creates, with settings the
-author chooses. The topic covers those settings, the files an export writes, and where code can hook in.
+author chooses. This topic covers those settings, the files an export writes, and where code can hook in.
+
+Most configuration is records of an ordinary entity instead. A new component type needs the reasons of
+[CT-11 to CT-13](component-types.md#ct-11).
 
 ## Example
 
@@ -123,8 +125,8 @@ The lifecycle messages are private, so plug-in registration tools don't offer th
 - <a id="cct-10"></a>CCT-10 DO mark an attribute that a service writes at runtime as not layered
   ([T11](component-types.md#how-dataverse-does-it)). Each write would otherwise create an unmanaged layer above the
   managed layers
-- <a id="cct-11"></a>CCT-11 DO make a part that solutions above change alone a child under a parent-child relationship,
-  ordered by an attribute where order matters ([T17](component-types.md#how-dataverse-does-it),
+- <a id="cct-11"></a>CCT-11 DO make a part that solutions above change separately a child of a parent-child
+  relationship, ordered by an attribute where needed ([T17](component-types.md#how-dataverse-does-it),
   [T18](component-types.md#how-dataverse-does-it))
 - <a id="cct-12"></a>CCT-12 DO enable soft delete where a solution above must remove a component instance or a child
   that it doesn't own ([L26](../layering/solution-layers.md#how-dataverse-does-it),
@@ -140,8 +142,8 @@ The lifecycle messages are private, so plug-in registration tools don't offer th
 | Id | Behavior | [Evidence](../principles.md#evidence) |
 |---|---|---|
 | CC01 | Dataverse creates a `solutioncomponentdefinition` record for an entity made solution-aware, and the Web API returns it. It holds the component type's `name`, its component type code (`objecttypecode`), its primary entity, and the path `<entity set>/<logical name>` of its XML elements in `customizations.xml`. It marks the component type as not merged | Observed: [Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/) for the Web API, `name` and `objecttypecode`; the rest is observed |
-| CC02 | A solution carries a configured component type as its entity, with `IsSolutionAware` 1 and its export key marked `IsExportKey` 1 in `Entity.xml`, and as its `solutioncomponentconfiguration` records. Those records are component instances themselves, in `Assets/solutioncomponentconfigurations.xml`. The solution holds no `solutioncomponentdefinition` record; the environment creates one when the import creates the entity | Observed: fixture `tests/TALXIS.Platform.Metadata.Tests/TestData/SolutionAwareDataWorkspace` for the files; the rest is observed |
-| CC03 | An export key has at most two attributes of its own. Defining the first alternate key of a solution-aware entity, an export key or not, makes Dataverse add `componentstate` and `overwritetime` to that alternate key, and make its attributes `SystemRequired` and not valid for update. Deleting the alternate key doesn't undo that. An attribute of such an alternate key must be valid for create, so it can't name `componentstate` itself. Dataverse refuses an export key value that ends in a dot | Observed; the alternate keys and required levels: recording of 9.2.26112, 2026-12 |
+| CC02 | A solution carries a configured component type as its entity, with `IsSolutionAware` 1 and its export key marked `IsExportKey` 1 in `Entity.xml`, and as its `solutioncomponentconfiguration` records. Those records are component instances themselves, in `Assets/solutioncomponentconfigurations.xml`. The solution holds no `solutioncomponentdefinition` record; the environment creates one when the import creates the entity | Observed: [fixture](../../../tests/TALXIS.Platform.Metadata.Tests/TestData/SolutionAwareDataWorkspace) for the files; the rest is observed |
+| CC03 | An export key has at most two attributes of its own. Defining the first alternate key of a solution-aware entity, an export key or not, makes Dataverse add `componentstate` and `overwritetime` to that alternate key. Its attributes become `SystemRequired` and not valid for update. Deleting the alternate key doesn't undo that. An attribute of such an alternate key must be valid for create, so it can't name `componentstate` itself. Dataverse refuses an export key value that ends in a dot | Observed; the alternate keys and required levels: recording of 9.2.26112, 2026-12 |
 | CC04 | `allowexportkeywithoutprefix` of a `solutioncomponentconfiguration` allows export key values without a publisher's prefix. Without it, a value starts with the prefix of the publisher of its solution | Documentation for the attribute: [solutioncomponentconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentconfiguration#allowexportkeywithoutprefix); the prefix is assumed from the fixture's value |
 | CC05 | Besides `primaryentitydependencytype` and `secondaryentitydependencytype` ([D23](../layering/dependencies.md#how-dataverse-does-it)), a `solutioncomponentrelationshipconfiguration` has `addrelatedcomponents` (default yes), `cascaderemovecomponents`, `forceaddingmanagedrelatedcomponents`, `respectparentrootcomponentbehavior` and `nomissingdependencyforapimanagedsolution` (default no). The last leaves a relationship to a component instance of an API-managed solution out of the missing dependencies | Documentation: [solutioncomponentrelationshipconfiguration](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponentrelationshipconfiguration#writable-columns-attributes); what the other four do is assumed |
 | CC06 | The three lifecycle messages of [T10](component-types.md#how-dataverse-does-it), `ImportComponent`, `ExportComponent` and `UninstallComponent`, are private (`isprivate` of `sdkmessage`), so plug-in registration tools don't list them. No supported way lets a third party register a plug-in on them in Dataverse online | Documentation for `isprivate`: [sdkmessage](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/sdkmessage#writable-columns-attributes). Observed that they exist and are private: recording of 9.2.26112, 2026-12. Assumed for Dataverse online |

@@ -45,9 +45,9 @@ solution version, its solution layers and the content it was installed from. Wit
 delete, and an uninstall restores what lies beneath. An update or an upgrade can then process only the
 component instances that changed, as Dataverse does for managed solutions (O15).
 
-For a development environment it also holds the content hashes of what
-[delta delivery](../layering/metadata-versions.md#delta-delivery) last sent there. They only keep the next delivery
-minimal, and nothing else depends on them.
+For a development environment, the kernel also keeps the content hashes of what
+[delta delivery](../layering/metadata-versions.md#delta-delivery) last sent there ([SO-6](#so-6)). They only keep the
+next delivery minimal, and nothing else depends on them.
 
 ### Development environments
 

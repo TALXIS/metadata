@@ -30,9 +30,9 @@ metadata-only solution nupkg holds only part of its solution, so it records what
 
 ### Dataverse's own solutions
 
-TALXIS ships Dataverse's own solutions as metadata-only solution nupkgs through NuGet, as Microsoft shipped reference
-assemblies for .NET Framework. Each package version holds the exact schema of one Dataverse release. They are never
-imported (SN-3), and the kernel hard-codes none of their content ([WS-7](workspace.md#ws-7)).
+TALXIS ships Dataverse's own solutions as metadata-only solution nupkgs through NuGet ([SN-4](#sn-4)), as Microsoft
+shipped reference assemblies for .NET Framework. Each package version holds the exact schema of one Dataverse release.
+They are never imported (SN-3), and the kernel hard-codes none of their content ([WS-7](workspace.md#ws-7)).
 
 | Nupkg | Holds |
 |---|---|
@@ -53,11 +53,11 @@ whole graph, and the build integration hands it to the kernel
   lookup cannot tell a component instance the solution lacks from one the nupkg left out
 - <a id="sn-3"></a>SN-3 DO NOT install a metadata-only solution nupkg or put it in a PD package. It holds only what
   checking needs, not the solution an environment needs
-- <a id="sn-4"></a>SN-4 DO ship Dataverse's own solutions as metadata-only solution nupkgs of TALXIS, with one
-  package version for each Dataverse release that holds its exact schema
-- <a id="sn-5"></a>SN-5 DO split them into a base nupkg of the system entities every solution needs and nupkgs apart
-  from it for domain-specific entities, such as `account` and `contact`. More of Microsoft's metadata, such as another
-  of its products, is then one more nupkg with no change to the kernel
+- <a id="sn-4"></a>SN-4 DO ship Dataverse's own solutions as metadata-only solution nupkgs of TALXIS, one
+  package version for each Dataverse release, with its exact schema
+- <a id="sn-5"></a>SN-5 DO keep the system entities every solution needs in a base nupkg, and domain-specific entities,
+  such as `account` and `contact`, in nupkgs of their own. More of Microsoft's metadata, such as another of its
+  products, is then one more nupkg with no change to the kernel
 
 ## Acceptance
 

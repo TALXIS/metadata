@@ -38,7 +38,7 @@ At design time a position points into a source file. At run time a diagnostic ab
 into the query text, and names no file.
 
 A problem in what a build produced, such as a code component's bundle, points to the span in the source files that
-produced it. The build's copy of the source files and its output are never a position.
+produced it ([DG-8](#dg-8)). The build's copy of the source files and its output are never a position.
 
 ### Descriptors
 

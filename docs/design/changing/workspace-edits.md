@@ -45,12 +45,12 @@ projection. In a Dataverse development environment it depends the same way on wh
 | Beneath the component instance | The workspace edit changes | Dataverse's export of the same change |
 |---|---|---|
 | No [managed layer](../../platform/glossary.md#layers): the target solution creates it | Its whole source | The component instance is unmanaged, and every export writes it whole ([M36](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it)) |
-| A managed layer of a solution beneath the target: a solution being built that is imported before it, or a solution the workspace depends on | The target solution's contribution, in the shape that [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) gives for its component type: a difference for a form, for an entity a shell, which names the entity, holds none of its properties and holds only the attributes that change, the whole component instance for a view | The change goes into the unmanaged layer above the managed layers, and the export writes only that ([R12](../layering/merging.md#how-dataverse-does-it), [O12](solution-operations.md#how-dataverse-does-it)) |
+| A managed layer of a solution beneath the target: a solution being built that is imported before it, or a solution the workspace depends on | The target solution's contribution, in the shape that [layer merge behaviors](../layering/merging.md#layer-merge-behaviors) gives for its component type. A form gets a difference; an entity a shell with none of its properties and only the attributes that change; a view the whole component instance | The change goes into the unmanaged layer above the managed layers, and the export writes only that ([R12](../layering/merging.md#how-dataverse-does-it), [O12](solution-operations.md#how-dataverse-does-it)) |
 
 ### Applying a workspace edit
 
 A workspace edit carries the content hashes ([MV-7](../layering/metadata-versions.md#mv-7)) of the component instances
-it read and of those it changes. Applying it has three outcomes:
+it read and of those it changes ([WE-7](#we-7)). Applying it has three outcomes ([WE-8](#we-8)):
 
 | Outcome | When |
 |---|---|
@@ -77,8 +77,8 @@ A developer's workspace edit changes the attribute `sd_priority`, and an agent's
   the target solution hold. The target's development environment does not have it
 - <a id="we-7"></a>WE-7 DO carry in a workspace edit the content hashes of the component instances it read and of those
   it changes
-- <a id="we-8"></a>WE-8 DO apply a workspace edit only when what it read is unchanged, answer "already applied" when the
-  workspace already equals what it would produce, and refuse it as a conflict otherwise
+- <a id="we-8"></a>WE-8 DO apply a workspace edit, answer "already applied" or refuse it as a conflict, as
+  [Applying a workspace edit](#applying-a-workspace-edit) says
 - <a id="we-9"></a>WE-9 DO derive the values of new identity keys from the workspace edit and what it read, never at
   random. A dry run then predicts the values of the real run ([PR-15](../principles.md#pr-15))
 

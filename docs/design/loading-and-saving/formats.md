@@ -27,8 +27,9 @@ back. What it reads becomes the [contributions](../../platform/glossary.md#contr
 core package stacks the contributions of all solutions into [solution layers](../../platform/glossary.md#layers).
 
 The format package reads each file from a [text snapshot](../../platform/glossary.md#text-snapshot) and hands the core
-[contribution changes](../../platform/glossary.md#contribution-change). It keeps the text and the spans only where a
-solution is written back, which then replaces the spans of what changed ([writing back](writing-back.md)).
+[contribution changes](../../platform/glossary.md#contribution-change) ([FM-15](#fm-15)). It keeps the text and the span
+of each component instance and component element only where a solution is written back ([FM-2](#fm-2), [FM-16](#fm-16)).
+Writing back then replaces the spans of what changed ([writing back](writing-back.md)).
 
 The [component type definition](../metadata/component-types.md#what-a-component-type-definition-says) says how its
 component instances are stored in each format. Most component types differ only in the name of their XML element, their
@@ -62,8 +63,8 @@ The generic reader and writer serve the first two shapes and the layout of
 
 SolutionPackager leaves some content as it is. An XML element that it can't split stays in `Other/Customizations.xml`,
 and a file that no component type claims keeps its path (F08, F17). A folder may lack files that `/map` supplies when it
-is packed (F21). Source files also often lack the content of a web resource, a plug-in assembly or a code component,
-which [build output](metadata-sources.md#build-output) supplies.
+is packed (F21). Source files can also lack the content of a web resource, a plug-in assembly or a code component, which
+[build output](metadata-sources.md#build-output) then supplies.
 
 ### Managed and unmanaged builds
 
@@ -120,8 +121,8 @@ The build packs from these files a managed solution zip for test and production,
 
 ### Configured component types
 
-SolutionPackager knows no configured component type. Dataverse's export already writes their component instances into
-the solution zip, by the [file scope](../../platform/glossary.md#file-scope) and the file format their author chose
+SolutionPackager knows no configured component type. Dataverse's export itself writes their component instances into the
+solution zip, by the [file scope](../../platform/glossary.md#file-scope) and the file format their author chose
 ([settings](../metadata/configured-component-types.md#the-settings)). SolutionPackager extracts those files unchanged
 and packs them back (F05, F08). The format package therefore reads one layout from a solution zip and from a folder.
 
@@ -140,9 +141,8 @@ component instance (F27). The configuration records of a configured component ty
 
 - <a id="fm-1"></a>FM-1 DO write every component instance from its metadata alone, without the text it was read from. A
   component instance created in memory, or read from another format, has no such text
-- <a id="fm-2"></a>FM-2 DO keep, for a file of a solution being built, its text snapshot and the span of each
-  component instance and component element in it, never a parsed document. Only the format package uses them, to keep
-  the bytes of unchanged content
+- <a id="fm-2"></a>FM-2 DO keep a file of a solution being built as its text snapshot and spans, never as a parsed
+  document. Only the format package uses them, to keep the bytes of unchanged content
 - <a id="fm-3"></a>FM-3 DO make the SolutionPackager format package write an unchanged solution back without a changed
   byte. A rewritten file hides the real change in noise
 - <a id="fm-4"></a>FM-4 DO NOT require byte-for-byte output from another format package, or test a feature by its bytes.
@@ -167,12 +167,12 @@ component instance (F27). The configuration records of a configured component ty
   Report a form that both files hold, and load it once (F29)
 - <a id="fm-13"></a>FM-13 DO take managed or unmanaged as a parameter of the pack, and never change a source file to
   switch between them (F30)
-- <a id="fm-14"></a>FM-14 DO pack an unmanaged solution zip from a staging copy of the source files, in which each
-  form's `_managed` file is also written under its plain file name. SolutionPackager leaves the form out otherwise (F32)
+- <a id="fm-14"></a>FM-14 DO pack an unmanaged solution zip from a staging copy that also holds each form's `_managed`
+  file under its plain file name. SolutionPackager leaves the form out otherwise (F32)
 - <a id="fm-15"></a>FM-15 DO read every file from a text snapshot, an editor's unsaved document included, and hand the
   core only contribution changes ([MV-15](../layering/metadata-versions.md#mv-15))
-- <a id="fm-16"></a>FM-16 DO NOT keep anything of a solution that is never written back, such as Dataverse's own
-  solutions and other solution dependencies, beyond its contributions
+- <a id="fm-16"></a>FM-16 DO NOT keep more than the contributions of a solution that is never written back, such as any
+  solution dependency, Dataverse's own solutions included
 
 ## How Dataverse does it
 
@@ -181,7 +181,7 @@ component instance (F27). The configuration records of a configured component ty
 | F01 | SolutionPackager reads and writes two folder layouts. The XML format holds the solution in `Other/Solution.xml` and `Other/Customizations.xml`. The YAML source control format is the one Dataverse Git integration writes. SolutionPackager takes the YAML format when it finds `solutions/*/solution.yml`, and the XML format otherwise | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#source-control-file-formats) |
 | F02 | SolutionPackager's `/localize` option extracts all string resources into RESX files, and merges them back on pack | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#solutionpackager-command-line-arguments) |
 | F03 | With `/localize`, the XML files still hold every label inline | Assumed |
-| F05 | Dataverse's export writes the component instances of a configured component type by file scope, and its import reads them back. None keeps them in `customizations.xml` (F25). Individual writes `<entity set>/<key>/<logical name>.<xml or json>`, and Global `Assets/<entity set>.<xml or json>`, beside `customizations.xml` in the solution zip. The component instances of a child component type are written the same way inside the folder of their parent component instance; a one-to-one child has no folder of its own | Documentation of the same layout with children, for custom APIs: [create a custom API with solution files](https://learn.microsoft.com/power-apps/developer/data-platform/create-custom-api-solution#step-2-add-the-definition-of-the-custom-api). Observed for Individual and Global: fixture `tests/TALXIS.Platform.Metadata.Tests/TestData/SolutionAwareDataWorkspace`; the rest is observed |
+| F05 | Dataverse's export writes the component instances of a configured component type by file scope, and its import reads them back. None keeps them in `customizations.xml` (F25). Individual writes `<entity set>/<key>/<logical name>.<xml or json>`, and Global `Assets/<entity set>.<xml or json>`, beside `customizations.xml` in the solution zip. The component instances of a child component type are written the same way inside the folder of their parent component instance. A one-to-one child has no folder of its own | Documentation of the same layout with children, for custom APIs: [create a custom API with solution files](https://learn.microsoft.com/power-apps/developer/data-platform/create-custom-api-solution#step-2-add-the-definition-of-the-custom-api). Observed for Individual and Global: [fixture](../../../tests/TALXIS.Platform.Metadata.Tests/TestData/SolutionAwareDataWorkspace); the rest is observed |
 | F07 | A many-to-many relationship between two solution-aware entities has a solution-aware intersect entity. Each association is a component instance of that intersect entity, exported like other configured component instances, and keyed by its two lookups. A lookup from one configured component instance to another is written as the other's export key, so it resolves in another environment | Documentation of a lookup written as an export key, for custom APIs: [create a custom API with solution files](https://learn.microsoft.com/power-apps/developer/data-platform/create-custom-api-solution#set-a-relation-to-a-plug-in-type-optional); the rest is observed |
 | F08 | A solution zip holds `solution.xml`, `customizations.xml` and `[Content_Types].xml` at its root, and a file for each binary or file-backed component instance. SolutionPackager moves the component instances of each component type it knows out of `customizations.xml` into files of their own. What remains goes to `Other/Customizations.xml` unchanged. A file of the solution zip that no component type claims is extracted unchanged at its path. Packing adds such files back, except those under `bin` and `obj` | Documentation for the three files at the root: [error codes](https://learn.microsoft.com/power-apps/developer/data-platform/reference/web-service-error-codes#microsoft-dataverse-errors) (`0x80048060`); that SolutionPackager splits a solution zip into files: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool); the rest is assumed |
 | F09 | In `customizations.xml`, the component instances of one component type sit in one XML element under the root XML element `ImportExportXml`, named as [the table](#where-solutionpackager-puts-each-component-type) says. Other XML elements there, such as `Languages`, hold no component instances | Documentation: [customization solutions file schema](https://learn.microsoft.com/power-apps/developer/data-platform/customization-solutions-file-schema); `Maps` is observed; `serviceplans` and `serviceplanappmodulesset` are assumed |
@@ -207,7 +207,7 @@ component instance (F27). The configuration records of a configured component ty
 | F29 | Source files from which managed solution zips are packed can hold a form only as its `_managed` file: whole where the form has no managed layer beneath, a difference otherwise. An extract of both kinds made while an unmanaged export still wrote such a form whole holds it twice: whole in the file without the suffix, the difference in the `_managed` file | Observed |
 | F30 | SolutionPackager turns no solution zip into one of the other kind; only an import into Dataverse and an export of the other kind can. It packs either kind from one folder: `/packagetype` chooses. A solution project chooses with `SolutionPackageType`, or else by its build configuration, Debug unmanaged and Release managed | Documentation: [SolutionPackager tool](https://learn.microsoft.com/power-platform/alm/solution-packager-tool#managed-and-unmanaged-solutions), [solution projects](https://learn.microsoft.com/power-platform/alm/component-framework#package-and-deploy-a-code-component) |
 | F31 | `Managed` in `Other/Solution.xml` is 0 for an unmanaged solution and 1 for a managed one. SolutionPackager packs a managed solution zip from source files whose `Solution.xml` says 2. With 0 it complains | Observed |
-| F32 | SolutionPackager packs an unmanaged solution zip from a folder that holds a form only as its `_managed` file without an error, and leaves the form out: the zip holds an empty `FormXml` XML element. With `Managed` 1 in `Other/Solution.xml`, the unmanaged pack fails with exit code 2 and no message | Observed: recording of 9.2.26112, 2026-12, SolutionPackager run through txc |
+| F32 | Packing an unmanaged solution zip from a folder that holds a form only as its `_managed` file succeeds, and leaves the form out. The zip then holds an empty `FormXml` XML element. With `Managed` 1 in `Other/Solution.xml`, the unmanaged pack fails with exit code 2 and no message | Observed: recording of 9.2.26112, 2026-12, SolutionPackager run through txc |
 
 ## Acceptance
 
@@ -217,8 +217,8 @@ component instance (F27). The configuration records of a configured component ty
 - The same solution read from a solution zip and from a SolutionPackager folder gives equal metadata
 - A component instance created in memory is written where SolutionPackager's extract would put it, in its shape, folder
   and file name
-- A folder extracted with `/packagetype:Both` loads as the managed solution from its `_managed` files where they exist,
-  and as the unmanaged solution from its other files. A form loads once, from its `_managed` file (FM-12)
+- A folder extracted with `/packagetype:Both` loads the managed solution from its `_managed` files where they exist, and
+  the unmanaged one from its other files. A form loads once, from its `_managed` file (FM-12)
 - Source files with one file for each form pack into a managed and an unmanaged solution zip, with no file changed
   between builds. Dataverse imports both
 - The component instances of one configured component type load with equal metadata from file scope None, Individual and

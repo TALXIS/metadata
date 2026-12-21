@@ -78,8 +78,8 @@ it over.
 
 An app module lists the component instances it includes, its sitemap among them
 ([D17](tracked-dependencies.md#how-dataverse-does-it)). Its solution layers merge by that list, not node by node: each
-managed layer adds to the list beneath (R08). Of its list, an export over a managed layer writes only what the
-unmanaged layer adds or removes, with marks (R13, R14). The sitemap of an app module is a component instance of its own,
+managed layer adds to the list beneath (R08). An export over a managed layer writes only what the unmanaged layer adds
+to the list or removes from it, with marks (R13, R14). The sitemap of an app module is a component instance of its own,
 exported over a managed layer as a sitemap difference (M37).
 
 ## Rules

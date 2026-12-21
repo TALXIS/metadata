@@ -8,7 +8,7 @@ component instance, and [merging](merging.md) resolves each stack into what user
 ## Example
 
 In the [support desk](../purpose.md#example), `SupportDesk` creates the attribute `sd_priority` and the
-[escalation plan](../metadata/configured-component-types.md#example), a component instance of a
+[escalation plan](../metadata/configured-component-types.md#example). The plan is a component instance of a
 [configured component type](../../platform/glossary.md#configured-component-type). `SupportDeskSla`, installed later,
 changes both. In another team's development environment both solutions are installed as managed, and a developer there
 changes `sd_priority` directly:
@@ -33,7 +33,7 @@ unmanaged layer, with Dataverse's command Remove active customizations, makes th
 | Managed layers | One for each managed solution that holds the component instance, a later one above an earlier one | L02 |
 | Base | The lowest managed layer. The publisher of its solution owns the component instance and its managed properties | L07 |
 | Unmanaged layer | One for all unmanaged solutions and direct changes, shown as Active on top | L09, L14, L29 |
-| Top | The highest solution layer, in effect as it is where the top solution layer wins ([merging](merging.md)) | L01 |
+| Top | The highest solution layer. Where the top solution layer wins, it is in effect as it is ([merging](merging.md)) | L01 |
 | [User layers](user-layers.md) | Above the solution layers: data, not solutions | |
 | Vendor and customer layers | Names of a solution layer by whose it is, seen from the environment owner ([glossary](../../platform/glossary.md#layers)) | |
 
@@ -96,8 +96,7 @@ configured component types differ in these points:
 ## Rules
 
 - <a id="sl-1"></a>SL-1 DO keep one stack of solution layers for each component instance. Assemble a component instance
-  from its own stack and the stacks of its subcomponents, such as an entity with its attributes or a parent with its
-  children
+  from its own stack and those of its subcomponents, such as an entity's attributes or a parent's children
 - <a id="sl-2"></a>SL-2 DO make only the target solution the unmanaged layer of the as-developed projection, never
   several solutions being built together. In one unmanaged layer nothing has a managed layer beneath, so every solution
   would hold a merged component instance whole (L09, L29, [R12](merging.md#how-dataverse-does-it),
@@ -142,7 +141,7 @@ configured component types differ in these points:
 | L16 | Every solution-aware entity has the attributes `solutionid`, `overwritetime`, `componentstate` ([L13](../changing/solution-operations.md#how-dataverse-does-it)), `componentidunique`, `ismanaged` and `supportingsolutionid`. Learn marks `overwritetime`, `componentstate`, `componentidunique` and `supportingsolutionid` for internal use | Documentation: [savedquery](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/savedquery#read-only-columns-attributes) |
 | L17 | A component instance has one record for each of its solution layers, told apart by `solutionid` and ordered by `overwritetime`. The record in effect carries a fixed minimum date, and each record beneath carries the time a solution layer above covered it. When the record in effect is marked deleted, the component instance is deleted. The alternate keys of a solution-aware entity include `componentstate` and `overwritetime`, so the records of one component instance repeat its alternate key values | Observed |
 | L18 | An import places a new managed layer by the first rule that applies. The solution's own managed layer is changed where it is. A patch or a pending upgrade goes directly above the solution layers of its parent solution. A requested position applies (L06, L20). Where the environment allows it, the managed layer goes directly above the top solution layer of a solution of the same publisher. Otherwise it goes on top of the managed layers, below the unmanaged layer | Observed |
-| L19 | A new developer environment doesn't apply the publisher rule of L18: a managed layer of the publisher of the base went on top, above a managed layer of another publisher, not directly above the base | Observed: recording of 9.2.26112, 2026-12 |
+| L19 | A new developer environment doesn't apply the publisher rule of L18. A managed layer of the base's publisher went on top, above another publisher's managed layer, not directly above the base | Observed: recording of 9.2.26112, 2026-12 |
 | L20 | A requested position asks to go below or above named solutions, or to be the base. It can't name the unmanaged, default or basic solution, nor a solution with a pending upgrade. A request to go below can name only solutions of the same publisher | Observed |
 | L21 | An unmanaged change to a publishable component instance is held as an unpublished record above the published one until it is published ([O10](../changing/solution-operations.md#how-dataverse-does-it), L13) | Observed |
 | L22 | Package Deployer imports the solutions of a PD package in the order that its `ImportConfig.xml` lists them. `pac package add-solution` sets that place with `--import-order` | Documentation: [ALM with Package Deployer](https://learn.microsoft.com/power-platform/architecture/reference-architectures/implement-alm-approach#workflow), [`pac package add-solution`](https://learn.microsoft.com/power-platform/developer/cli/reference/package#pac-package-add-solution) |

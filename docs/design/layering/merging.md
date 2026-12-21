@@ -42,7 +42,7 @@ The layer merge behavior also decides what an export writes for a component inst
 
 | [Kind](../metadata/component-types.md#kinds-of-component-types) | Layer merge behavior |
 |---|---|
-| [Platform component types](../../platform/glossary.md#platform-component-type) | Forms, sitemaps, app modules, ribbons, option sets and security roles merge or have rules of their own, fixed in Dataverse's server code (T07, [platform component types](../README.md#platform-component-types)). The rest take the top solution layer |
+| [Platform component types](../../platform/glossary.md#platform-component-type) | Forms, sitemaps, app modules and ribbons merge, and option sets and security roles have rules of their own (T07, [platform component types](../README.md#platform-component-types)). Dataverse's server code fixes each of these. The rest take the top solution layer |
 | [Transitional](../../platform/glossary.md#transitional-component-type) and configured component types | Top wins. No setting and no extension point merges the parts of a record (T03, [T16](../metadata/component-types.md#how-dataverse-does-it)). A part that needs solution layers of its own is a child of a parent-child relationship, resolved from its own stack ([T17](../metadata/component-types.md#how-dataverse-does-it)) |
 
 ## Rules

@@ -3,8 +3,8 @@
 The kernel's design documents describe where the kernel will end up. The code converges on them, and a review of every
 pull request checks the change against their rules ([Review](review.md)).
 
-Each topic answers one question under the headings of [CN-30](../platform/contributing.md#cn-30). Each rule has an
-anchor that a review comment cites, such as [CT-8](metadata/component-types.md#ct-8).
+Each topic answers one question under the [topic headings](../platform/writing-documents.md#topic-headings). Each rule
+has an anchor that a review comment cites, such as [CT-8](metadata/component-types.md#ct-8).
 
 The documents describe the target, never the code as it is. What the code still lacks is in [Gaps](../gaps.md), and the
 order of work is in [Roadmap](../roadmap.md). The design documents take precedence over an issue, a pull request

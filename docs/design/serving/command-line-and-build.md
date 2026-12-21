@@ -19,10 +19,9 @@ line and the build call the same library.
 
 ### The entry point
 
-The command line is the entry point for people and coding agents. `txc` starts, stops and restores a
-[local environment](../../platform/glossary.md#local-environment), and runs environment operations against it as it does
-against a Dataverse environment. The local environment runs in a local process of the backend, which also keeps the
-workspace loaded between commands and follows its files
+For people and coding agents, the command line is the entry point ([CL-3](#cl-3)). A
+[local environment](../../platform/glossary.md#local-environment) runs in a local process of the backend. That process
+also keeps the workspace loaded between commands, and follows its files
 ([metadata sources](../loading-and-saving/metadata-sources.md#files-changed-outside-the-process)).
 
 A command runs in one of three ways:
@@ -45,35 +44,34 @@ the same files in its own build.
 A build also changes metadata in what it packs, never in the source files. It stamps the solution version, takes the
 publisher and the prefix from the project, and writes the names of plug-in assemblies. These are kernel steps with
 explicit parameters, which the build integration hands over with the graph of solutions
-([WS-3](../loading-and-saving/workspace.md#ws-3)). The build, a process host and the language server run the same steps,
-as a .NET design-time build computes what the compiler will see. Managed or unmanaged is one such parameter
-([FM-13](../loading-and-saving/formats.md#fm-13)).
+([WS-3](../loading-and-saving/workspace.md#ws-3)). The build, a process host and the language server run the same steps
+([CL-8](#cl-8)), as a .NET design-time build computes what the compiler will see. Managed or unmanaged is one such
+parameter ([FM-13](../loading-and-saving/formats.md#fm-13)).
 
-A target will be another parameter of the build: which runtime, Dataverse or the TALXIS runtime, and which output.
-Outputs are a solution zip, a PD package, an import into a TALXIS environment and a self-contained bundle. A target
-never changes the source files, and no code may assume that Dataverse is the only runtime
-([PR-7](../principles.md#pr-7)).
+A target is another parameter of the build: which runtime, Dataverse or the TALXIS runtime, and which output. Outputs
+are a solution zip, a PD package, an import into a TALXIS environment and a self-contained bundle. A target never
+changes the source files. Dataverse is one runtime among others ([PR-7](../principles.md#pr-7)).
 
 ### The development loop
 
 The local process runs the local stack: the local environment, the [local host](../../platform/glossary.md#local-host)
 and a watcher for each code project in use ([build output](../loading-and-saving/metadata-sources.md#build-output)). The
-build SDK names each code project's watch or build command and its output folder. People and agents run the stack in the
-foreground or in the background, and ask for its status, logs and traces, wait for it and stop it, through commands of
-the command line ([CL-12](#cl-12) to [CL-14](#cl-14)). Their names and their place in the command tree follow the
-command line's own rules for its command surface, in TALXIS/cli. The commands typed first in one project reach the same
-stack ([CL-15](#cl-15)): `npm run dev` for JavaScript, `dotnet run` or F5 for .NET. Aspire's dashboard is one viewer of
-the stack's OpenTelemetry, not an orchestrator.
+build SDK names each code project's watch or build command and its output folder ([CL-9](#cl-9)).
+
+People and agents run the stack through the command line, in the foreground or in the background ([CL-12](#cl-12)). They
+ask it for status, logs and traces, wait for it and stop it ([CL-14](#cl-14)). The command typed first in a project
+reaches the same stack: `npm run dev` for JavaScript, `dotnet run` or F5 for .NET ([CL-15](#cl-15)). Aspire's dashboard
+is one viewer of the stack's OpenTelemetry, not an orchestrator ([CL-16](#cl-16)).
 
 ### Parallel instances
 
 Several agents may work on one machine, each in a folder of its own. Each folder that runs the local stack is one
-instance ([CL-19](#cl-19)). Its listeners take free ports the first time it starts, and keep them on later starts
-while they are free ([CL-18](#cl-18)). The SDK for .NET ignores the port in the address it is given
+instance ([CL-19](#cl-19)). Its listeners take free ports the first time it starts, and keep them on later starts while
+they are free ([CL-18](#cl-18)). Dataverse's SDK for .NET ignores the port in the address it is given
 ([microsoft/PowerPlatform-DataverseServiceClient#523](https://github.com/microsoft/PowerPlatform-DataverseServiceClient/issues/523)).
-So the command line gives each instance a host name of its own, and sends the client to the instance's port through
-the proxy setting, for its own calls and for the tools it starts ([CL-20](#cl-20), BPH-2 in TALXIS/backend). An agent
-finds its instance's addresses in the JSON output of the command line's status command.
+So each instance gets a host name of its own. The command line sends its own calls, and those of the tools it starts, to
+the instance's port through a proxy setting ([CL-20](#cl-20), BPH-2 in TALXIS/backend). An agent finds its instance's
+addresses in the JSON output of the command line's status command.
 
 ## Rules
 
@@ -81,8 +79,8 @@ finds its instance's addresses in the JSON output of the command line's status c
   edits and runs validation rules. A check that only one of them runs lets a solution pass one and fail the other
 - <a id="cl-2"></a>CL-2 DO return diagnostics and results to the caller, never write to the console or set an exit code.
   The kernel then stays usable in a language server and a browser
-- <a id="cl-3"></a>CL-3 DO make the command line the entry point: it starts, stops and restores the local process, and
-  runs environment operations against it as against Dataverse. A coding agent often has nothing else
+- <a id="cl-3"></a>CL-3 DO make the command line the entry point: let it start, stop and restore the local process, and
+  run environment operations against it as against Dataverse. A coding agent often has nothing else
 - <a id="cl-4"></a>CL-4 DO give a command the same result in-process and out of process, in the foreground or the
   background. A check that passes one way and fails another can't be trusted
 - <a id="cl-5"></a>CL-5 DO run a command in-process when no local process can be reached. A command then never fails for
@@ -91,10 +89,10 @@ finds its instance's addresses in the JSON output of the command line's status c
   as a process that can't be reached. Its results could differ from the command line's
 - <a id="cl-7"></a>CL-7 DO start the local process of an instance under a launch lock, so that parallel calls for it
   start one process
-- <a id="cl-8"></a>CL-8 DO make each change a build makes to metadata a kernel step with explicit parameters, which a
-  process host and the language server run too. They would otherwise see other metadata than the build packs
-- <a id="cl-9"></a>CL-9 DO let the local process run the watch or build command that the build SDK names for each code
-  project, and follow its output folder. Any bundler then works
+- <a id="cl-8"></a>CL-8 DO make each change that a build makes to metadata a kernel step with explicit parameters, which
+  process hosts and the language server run too. They would otherwise see other metadata than the build packs
+- <a id="cl-9"></a>CL-9 DO let the local process run each code project's watch or build command, as the build SDK names
+  it, and follow its output folder. Any bundler then works
 - <a id="cl-10"></a>CL-10 DO start a code project's watcher only when its sources change or its output is first needed,
   and stop it when idle. One watcher can hold hundreds of MB
 - <a id="cl-11"></a>CL-11 DO build every component type through TALXIS's own build targets, never Microsoft's code app
@@ -104,23 +102,23 @@ finds its instance's addresses in the JSON output of the command line's status c
 - <a id="cl-13"></a>CL-13 DO make starting in the background idempotent: where the local stack already runs, report its
   address, logs and process id, and start nothing. An agent starts a second server when nothing tells it one runs
 - <a id="cl-14"></a>CL-14 DO give status, logs, traces, wait and stop commands, each with JSON output, and the same
-  through the command line's MCP server. Their names follow the command line's rules for its command surface
-  ([contributing to TALXIS/cli](https://github.com/TALXIS/cli/blob/master/CONTRIBUTING.md)). An agent reads output, not
-  a dashboard
+  through the command line's MCP server. Their names and their place in the command tree follow the command line's rules
+  for its command surface ([contributing to TALXIS/cli](https://github.com/TALXIS/cli/blob/master/CONTRIBUTING.md)). An
+  agent reads output, not a dashboard
 - <a id="cl-15"></a>CL-15 DO make a project's familiar commands, such as `npm run dev` or F5, start or join the local
   stack through the launch lock. Agents try them before `txc`, and a second server would follow the same files
 - <a id="cl-16"></a>CL-16 DO export OpenTelemetry from the local process only when an endpoint is set, and require no
   viewer. Any viewer then works, Aspire's dashboard included
 - <a id="cl-17"></a>CL-17 DO keep source maps and PDBs with every output of a build. A debugger otherwise shows the
   bundle or nothing
-- <a id="cl-18"></a>CL-18 DO give each listener of an instance a free port when the instance first starts, record the
-  ports in the user profile, and keep them on later starts while they are free. Two instances would otherwise take the
-  same port, and an address that changes on every start breaks what tools and browsers keep
-- <a id="cl-19"></a>CL-19 DO name an instance by a hash of its folder's real path, labelled with the folder's name
-  unless one is given, never by Git. People use other source control, or lay out folders in other ways
-- <a id="cl-20"></a>CL-20 DO send the command line's own SDK client, and every tool it starts, to an instance through a
-  proxy setting that covers only the instance's host name, and leave the proxy settings of every other host as they
-  are. The SDK for .NET ignores the port, and a proxy setting needs no administrator, certificate or network
+- <a id="cl-18"></a>CL-18 DO give an instance's listeners free ports at its first start, record them in the user
+  profile, and keep them on later starts while free. An address that changes on every start breaks what tools and
+  browsers keep
+- <a id="cl-19"></a>CL-19 DO name an instance by a hash of its folder's real path, labeled with the folder's name or a
+  given one, never by Git. People use other source control, or lay out folders in other ways
+- <a id="cl-20"></a>CL-20 DO route the command line's SDK client and every tool it starts to an instance through a proxy
+  setting for the instance's host name only, and leave every other host's proxy setting as it is. Dataverse's SDK for
+  .NET ignores the port, and a proxy setting needs no administrator, certificate or network
 
 ## Acceptance
 

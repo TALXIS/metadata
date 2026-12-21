@@ -54,8 +54,8 @@ any content in `<fetchxml>`, so only the query library's checks see mistakes the
 - <a id="vr-2"></a>VR-2 DO give a validation rule read-only access to the effective metadata and to the
   component instance it checks. A validation rule that changes metadata makes the result depend on the order the
   validation rules run in
-- <a id="vr-3"></a>VR-3 DO let a validation rule read metadata only through a context that records what it reads, and
-  run it again after a change only when what it read changed. A list of reads declared by hand drifts from the code
+- <a id="vr-3"></a>VR-3 DO let a validation rule read metadata only through a context that records what it reads. A list
+  of reads declared by hand drifts from the code
 - <a id="vr-4"></a>VR-4 DO NOT let a validation rule pass because what it checks against is not loaded; report
   incomplete coverage instead
 - <a id="vr-5"></a>VR-5 DO report an XML file whose root XML element no XML schema declares as a warning, never as an
@@ -64,8 +64,8 @@ any content in `<fetchxml>`, so only the query library's checks see mistakes the
   never an XML schema, also inside `customizations.xml`
 - <a id="vr-7"></a>VR-7 DO check the FetchXML of every view, in each of its three forms, with the query library's
   checks. Report each finding at its line and column in the view file
-- <a id="vr-8"></a>VR-8 DO mark a validation rule that must see the whole workspace, such as uniqueness across solutions
-  or cycles, and run it apart from the rules of single component instances
+- <a id="vr-8"></a>VR-8 DO mark a validation rule that needs the whole workspace, such as one for cycles or for
+  uniqueness across solutions, so it runs apart
 
 ## How Dataverse does it
 

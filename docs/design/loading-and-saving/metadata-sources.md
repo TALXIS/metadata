@@ -36,36 +36,34 @@ to source files the same way.
 
 ### Combined metadata sources
 
-A workspace can take solution dependencies that have no source, such as another vendor's solutions, from a capture of a
-live environment, with the solutions being built stacked above them. The capture fills in as lookups need it. When a
-lookup answers unknown, the process host fetches the missing component instances from the environment into the capture,
-and the kernel builds the next [metadata version](../layering/metadata-versions.md). Where Dataverse's own solutions
+A workspace can take a solution dependency that has no source, such as another vendor's solution, from a capture of a
+live environment ([SRC-9](#src-9)). The solutions being built stack above it. The capture fills in as lookups need it,
+one [metadata version](../layering/metadata-versions.md) at a time ([SRC-10](#src-10)). Where Dataverse's own solutions
 come from [metadata-only solution nupkgs](solution-nupkgs.md#dataverses-own-solutions), the first load touches no
 environment.
 
 ### What a process host keeps
 
 A process host keeps what it fetched from environments, and the solution state of a development environment
-([SO-6](../changing/solution-operations.md#so-6)), in a temporary folder. A cleaned folder costs only a rebuild:
-captures are fetched again, and the next delivery sends the whole solution
+([SO-6](../changing/solution-operations.md#so-6)), in a temporary folder ([SRC-7](#src-7), [SRC-8](#src-8)). A cleaned
+folder costs only a rebuild: captures are fetched again, and the next delivery sends the whole solution
 ([SO-7](../changing/solution-operations.md#so-7)).
 
 ### Files changed outside the process
 
 People and other tools change files in the workspace folder while a process host keeps the workspace loaded. One such
 process host is the local process of a [local environment](../../platform/glossary.md#local-environment). Watching the
-files is the process host's job. It hands each changed file to the core as contribution changes, and the core reads no
-file ([MV-15](../layering/metadata-versions.md#mv-15)). A Git branch switch or a generator writing many files is one
-burst, which builds one metadata version ([MV-3](../layering/metadata-versions.md#mv-3)). A half-written file keeps its
-last readable state ([MV-5](../layering/metadata-versions.md#mv-5)).
+files is the process host's job ([SRC-11](#src-11)). It hands each changed file to the core as contribution changes, and
+the core reads no file ([MV-15](../layering/metadata-versions.md#mv-15)). A Git branch switch or a generator writing
+many files is one burst, which builds one metadata version ([MV-3](../layering/metadata-versions.md#mv-3)). A
+half-written file keeps its last readable state ([MV-5](../layering/metadata-versions.md#mv-5)).
 
 ### Build output
 
 A code project is a project whose build compiles content that a solution declares, such as a script library, a plug-in
 or a code component. Its output folder is one more metadata source: a file set that a process host follows like the
 source files (SRC-11 to SRC-15). It supplies [compiled content](../layering/metadata-versions.md#compiled-content) to
-component instances that the source files declare, such as the web resource `sd_/scripts/ticket.js`, and declares none
-of its own.
+component instances that the source files declare, such as the web resource `sd_/scripts/ticket.js` ([SRC-16](#src-16)).
 
 ### Who resolves the inputs
 
@@ -93,9 +91,9 @@ load beforehand. It restores nupkgs, signs a person in and chooses the environme
   profile, repository and branch it belongs to. Nothing then mixes between them
 - <a id="src-9"></a>SRC-9 DO let a workspace take solution dependencies without source from a capture of a live
   environment, with the solutions being built above them
-- <a id="src-10"></a>SRC-10 DO fill in a capture when a lookup answers unknown: the process host fetches the missing
-  component instances from the environment, and the kernel builds the next metadata version. The load itself still calls
-  no environment (SRC-4)
+- <a id="src-10"></a>SRC-10 DO fill in a capture when a lookup answers unknown. The process host fetches the missing
+  component instances from the environment, and the kernel builds the next metadata version. The load itself calls no
+  environment (SRC-4)
 - <a id="src-11"></a>SRC-11 DO follow, in a process host that keeps a workspace loaded, the files that people and other
   tools change in the workspace folder. Its metadata would otherwise describe files that are no longer on disk
 - <a id="src-12"></a>SRC-12 DO confirm each file that a watcher reports by its content hash. An equal file, the echo of

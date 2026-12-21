@@ -96,55 +96,13 @@ Every [diagnostic](glossary.md#diagnostic) has a code: a prefix that names who i
 
 ## Documents
 
-The documents of each repository describe its target: where it will end up. Two files describe the work instead:
-`docs/gaps.md`, what the code still lacks, and `docs/roadmap.md`, the order of work.
-
-### Topic headings
-
-| Heading | Holds |
-|---|---|
-| Example | One case, usually from the [support desk](../design/purpose.md#example) |
-| How it works | Concepts, examples and tables; no requirement |
-| Rules | Each requirement once |
-| How Dataverse does it | One behavior to a row, with its [evidence](../design/principles.md#evidence) |
-| Acceptance | Scenarios the rules don't make obvious |
-| Related | Links |
-
-### Limits
-
-| Item | Limit |
-|---|---|
-| Sentence | One idea, at most 25 words |
-| Rule | One sentence; a reason only as [CN-33](#cn-33) says |
-| Example | A line or a small table |
-| List of like things | A table |
-| Topic | About 100 lines; long Dataverse tables excepted |
-
-### Rules for documents
+How to write the documents of every repository is in [Writing documents](writing-documents.md).
 
 - <a id="cn-23"></a>CN-23 DO reach every milestone of a roadmap through a thin slice first: one entity, one form and one
   view through the whole path, then wider. A slice shows early where the parts don't fit, while each part is still small
   enough to change
-- <a id="cn-24"></a>CN-24 DO NOT describe the code as it is, work in progress, or who works on what and when, outside
-  `docs/gaps.md` and `docs/roadmap.md`. Such text goes stale with every pull request
 - <a id="cn-25"></a>CN-25 DO change the direction in a pull request that changes only documents. Code for the new
   direction waits until it merges, because the review reads the base branch ([RVP-1](review.md#rvp-1))
-- <a id="cn-26"></a>CN-26 DO remove a row of `docs/gaps.md` in the pull request that closes the gap. Add one in the pull
-  request that gives the design something the code lacks
-- <a id="cn-27"></a>CN-27 DO say in a gap row what the code does instead, naming the C# type, member or module, or
-  "None" where no code exists. Link the rule or the Dataverse behavior the row concerns
-- <a id="cn-28"></a>CN-28 DO refer to a table row, such as a gap or a behavior of Dataverse, by its id in issues, pull
-  requests and tests. Never reuse an id
-- <a id="cn-29"></a>CN-29 DO keep one fact in one place, and link to it from elsewhere. A parent document states each
-  child's point in one sentence and links to it
-- <a id="cn-30"></a>CN-30 DO write a topic under the [topic headings](#topic-headings), in that order, and leave out
-  those it doesn't need
-- <a id="cn-31"></a>CN-31 DO make each block readable alone: its first sentence names its subject, and a term a
-  Dataverse developer doesn't know links to the glossary at its first use
-- <a id="cn-32"></a>CN-32 DO keep a document within the [limits](#limits)
-- <a id="cn-33"></a>CN-33 DO give each rule an anchor with its topic's prefix and number, and the word DO, DO NOT,
-  CONSIDER or AVOID. Give a reason only where a reader would otherwise ask why. A review cites the anchor, and the word
-  decides whether a finding fails the check ([RVP-4](review.md#rvp-4))
 
 ## Confidentiality
 
@@ -164,7 +122,7 @@ Other repositories also link these pages and headings of the kernel:
 | `docs/design/principles.md#evidence` | The kinds of evidence in every "How Dataverse does it" table |
 | `docs/design/structure/performance.md#budgets` | The kernel's budgets |
 | `docs/platform/contributing.md#checks` | The rules for checks |
-| `docs/platform/contributing.md#documents` | The rules for documents |
+| `docs/platform/writing-documents.md`, and its headings `#topic-headings` and `#gap-rows` | How to write documents, the headings of a topic, and the form of a gap row |
 
 - <a id="cn-36"></a>CN-36 DO merge a change that spans repositories in this order: the kernel, then the backend and the
   frontend. A link or a reference to the kernel then resolves when it lands
@@ -181,4 +139,5 @@ Other repositories also link these pages and headings of the kernel:
 - [Platform overview](overview.md): the repositories and what each owns
 - [Glossary](glossary.md): the terms of every repository
 - [Reviewing a pull request](review.md): how a review cites these rules
+- [Writing documents](writing-documents.md): how every repository writes its documents
 - [Code rules](../code-rules.md): the kernel's code rules and the checks that enforce them
