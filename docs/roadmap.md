@@ -44,7 +44,7 @@ environment is the metadata source.
 | [Form, sitemap and app module differences](design/platform-component-types/form-sitemap-and-app-module-differences.md) | All |
 | [Option sets, security roles and ribbons](design/platform-component-types/option-sets-security-roles-and-ribbons.md) | All |
 | [Labels](design/metadata/labels.md) | All |
-| [Effective metadata](design/layering/effective-metadata.md) | All but resolution contexts |
+| [Effective metadata](design/layering/effective-metadata.md) | All but resolution contexts and changes in a running development environment |
 | [Dependencies](design/layering/dependencies.md) | The dependency graph |
 | [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md) | All |
 | [Component types](design/metadata/component-types.md) | Configured component types |
@@ -61,12 +61,13 @@ with the metadata deltas, so that programs beside the kernel follow changes from
 | Topic | Part this milestone adds |
 |---|---|
 | [Language server](design/serving/language-server.md) | All |
-| [Metadata versions](design/layering/metadata-versions.md) | Metadata deltas, the change feed, incremental work, comparison, delta delivery to a development environment |
+| [Metadata versions](design/layering/metadata-versions.md) | Metadata deltas, the change feed, incremental work, comparison, delta delivery to a development environment, compiled content |
+| [Effective metadata](design/layering/effective-metadata.md) | Changes in a running development environment |
 | [Workspace edits](design/changing/workspace-edits.md) | Described as data, returned as text edits |
 | [Diagnostics](design/checking/diagnostics.md) | Ranges |
 | [Query library](design/libraries/query.md) | Ranges |
 | [Solution operations](design/changing/solution-operations.md) | Direct changes in a development environment |
-| [Metadata sources](design/loading-and-saving/metadata-sources.md) | Files changed outside the process |
+| [Metadata sources](design/loading-and-saving/metadata-sources.md) | Files changed outside the process, build output |
 | [Performance and portability](design/structure/performance.md) | The budgets of a change |
 
 ## 4. Offline loop

@@ -70,6 +70,7 @@ proportion to the change, never to the size of the workload:
 | Step | Does only | Rule |
 |---|---|---|
 | Write the source files | The lines of the component instances that changed | [WB-1](../design/loading-and-saving/writing-back.md#wb-1) |
+| Build compiled content | The code projects whose sources changed, each with its own watch or build command | [CL-10](../design/serving/command-line-and-build.md#cl-10) |
 | Recompute the effective metadata | What the change touches, as a metadata delta | [MV-2](../design/layering/metadata-versions.md#mv-2) |
 | Regenerate code | The files whose entities or messages changed | [CG-7](../design/serving/code-generation.md#cg-7) |
 | Apply it to a local environment | The changed component instances, announced by id | BWF-4 in TALXIS/backend, workspace following |

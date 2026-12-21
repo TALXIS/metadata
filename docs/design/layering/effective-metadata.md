@@ -56,6 +56,26 @@ configured component types whose entity says so
 ([O10 and O21](../changing/solution-operations.md#how-dataverse-does-it)). Dataverse's metadata API answers with the
 published state unless the caller asks for the unpublished changes (E01).
 
+### Changes in a running development environment
+
+A runtime under the development setting of [MV-19](metadata-versions.md#mv-19) follows saved changes. It applies each
+change with the lightest step that keeps it correct. .NET's Hot Reload does the same: it applies a method body in place,
+and rebuilds after a rude edit.
+
+| Change | What a running development environment does |
+|---|---|
+| A label, a form | Applies it in place |
+| A new attribute | Applies it once the data service has run its [schema plan](../../platform/glossary.md#schema-plan) |
+| A code component's bundle | Reloads the part that uses it: each instance of the control |
+| A plug-in assembly | Swaps the assembly. Executions in flight finish on the old one |
+| Another attribute type for `sd_priority` | Restarts, or migrates the records of `sd_ticket` |
+
+Where a step can't apply a change, the runtime takes the next heavier one by itself. As .NET code registers a
+`MetadataUpdateHandler`, the backend and the frontend each register an
+[update handler](../../platform/glossary.md#update-handler) for each component type they hold. Only a development
+setting has [hot reload](../../platform/glossary.md#hot-reload): in production a runtime reads only the published
+metadata version.
+
 ## Rules
 
 - <a id="em-1"></a>EM-1 DO read the effective metadata in a consumer ([PR-11](../principles.md#pr-11)), and extend the
@@ -71,6 +91,13 @@ published state unless the caller asks for the unpublished changes (E01).
 - <a id="em-6"></a>EM-6 DO keep the published and the unpublished state of a component instance apart where a metadata
   source holds both. Answer the published state by default, and the unpublished state to a caller that asks for it, as
   `RetrieveAsIfPublished` does (E01)
+- <a id="em-7"></a>EM-7 DO apply each saved change in a running development environment with the lightest step of
+  [the table](#changes-in-a-running-development-environment) that keeps it correct. A restart for every change makes
+  each one as slow as a start
+- <a id="em-8"></a>EM-8 DO fall back to the next heavier step by itself where a lighter one can't apply a change. A
+  developer can't tell which change needs which step
+- <a id="em-9"></a>EM-9 DO let the backend and the frontend each register, for each component type, the update handler
+  that its changes run. The code that holds a cache knows what a change invalidates
 
 ## How Dataverse does it
 

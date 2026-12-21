@@ -20,6 +20,7 @@ and the team works in source control from then on.
 | [File set](../../platform/glossary.md#file-set) | The files a format package reads and writes |
 | Solution nupkgs | [Solution nupkgs](solution-nupkgs.md) in the NuGet cache, each carrying one solution zip |
 | Metadata snapshot | Effective metadata saved earlier ([metadata snapshots](metadata-snapshots.md)) |
+| Build output | The output folder of a code project, as a file set: compiled content for component instances that the source files declare ([build output](#build-output)) |
 | Live environment | A Dataverse environment or a local environment, read through its APIs with the one library of Dataverse access ([NP-12](../structure/nupkgs.md#np-12)). Entities come from `RetrieveMetadataChanges` ([V01](../layering/metadata-versions.md#how-dataverse-does-it)), other component instances as records ([A05](../serving/metadata-api.md#how-dataverse-does-it)), and solutions and solution layers as H01 and H02 say |
 
 ### Live environments and captures
@@ -57,6 +58,14 @@ files is the process host's job. It hands each changed file to the core as contr
 file ([MV-15](../layering/metadata-versions.md#mv-15)). A Git branch switch or a generator writing many files is one
 burst, which builds one metadata version ([MV-3](../layering/metadata-versions.md#mv-3)). A half-written file keeps its
 last readable state ([MV-5](../layering/metadata-versions.md#mv-5)).
+
+### Build output
+
+A code project is a project whose build compiles content that a solution declares, such as a script library, a plug-in
+or a code component. Its output folder is one more metadata source: a file set that a process host follows like the
+source files (SRC-11 to SRC-15). It supplies [compiled content](../layering/metadata-versions.md#compiled-content) to
+component instances that the source files declare, such as the web resource `sd_/scripts/ticket.js`, and declares none
+of its own.
 
 ### Who resolves the inputs
 
@@ -98,6 +107,8 @@ load beforehand. It restores nupkgs, signs a person in and chooses the environme
   old content
 - <a id="src-15"></a>SRC-15 DO watch only the files of the solutions being built. The solutions they depend on come from
   nupkgs, which never change, or from captures that the process host fills in itself
+- <a id="src-16"></a>SRC-16 DO load build output as a metadata source that only supplies content to component instances
+  that the source files declare. A second declaration gives one component instance two identities
 
 ## How Dataverse does it
 

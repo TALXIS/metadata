@@ -37,6 +37,9 @@ that does not exist:
 At design time a position points into a source file. At run time a diagnostic about a query stored in a record points
 into the query text, and names no file.
 
+A problem in what a build produced, such as a code component's bundle, points to the span in the source files that
+produced it. The build's copy of the source files and its output are never a position.
+
 ### Descriptors
 
 A descriptor holds the diagnostic code, the title and the default severity of one validation rule's diagnostics. Tools
@@ -56,6 +59,8 @@ list, document and configure validation rules from their descriptors without run
 - <a id="dg-6"></a>DG-6 DO NOT decide anything from the message of a diagnostic; decide from its code
 - <a id="dg-7"></a>DG-7 DO report each mistake once: one check owns each kind of mistake, and other checks leave it
   alone. Two diagnostics for one mistake hide whether one fix ends both
+- <a id="dg-8"></a>DG-8 DO report a problem in what a build produced at the span in the source files that produced it. A
+  person fixes the source files, and the next build replaces its copy and output
 
 ## Acceptance
 

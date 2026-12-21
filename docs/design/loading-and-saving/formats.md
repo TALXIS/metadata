@@ -62,7 +62,8 @@ The generic reader and writer serve the first two shapes and the layout of
 
 SolutionPackager leaves some content as it is. An XML element that it can't split stays in `Other/Customizations.xml`,
 and a file that no component type claims keeps its path (F08, F17). A folder may lack files that `/map` supplies when it
-is packed (F21).
+is packed (F21). Source files also often lack the content of a web resource, a plug-in assembly or a code component,
+which [build output](metadata-sources.md#build-output) supplies.
 
 ### Managed and unmanaged builds
 

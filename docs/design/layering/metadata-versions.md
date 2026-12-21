@@ -44,6 +44,15 @@ from an environment and files that other tools change all come in this way. So d
 refreshed capture, which loads the metadata of an environment again. For a changed component instance, the metadata
 delta also says what changed in it.
 
+### Compiled content
+
+Compiled content is what the build of a [code project](../loading-and-saving/metadata-sources.md#build-output) makes,
+such as a script library's JavaScript or a code component's bundle. Plug-in assemblies and the files of a code app are
+compiled content too. Compiled content is a value, with a content hash, of the component instance that declares it, such
+as the web resource `sd_/scripts/ticket.js`. It is layered like every other value and served with the metadata version.
+A rebuilt bundle is a change of its component instance in the change feed. The bytes stay on disk, found by their
+content hash, and a metadata version holds only the hash ([MV-22](#mv-22)).
+
 ### Draft, saved and published
 
 A change passes through up to three states:
@@ -77,7 +86,9 @@ again (V02).
 
 Any two states that resolve to effective metadata can be compared. A state is a working tree, a commit, a
 package version of a solution nupkg, an environment or a metadata snapshot. The result is a metadata delta in
-component instances and component elements, not lines of text.
+component instances and component elements, not lines of text. Both states are compared with the same build parameters
+applied ([what a build changes](../serving/command-line-and-build.md#what-a-build-changes)). A stamped solution version
+or a publisher that the project sets is then no drift.
 
 | Use | States compared |
 |---|---|
@@ -146,6 +157,13 @@ environment holds. Git then shows the difference and merges it. Nothing else mer
   only the published metadata version in production
 - <a id="mv-20"></a>MV-20 DO overwrite the source files with the state of the environment on a pull, and leave showing
   and merging the difference to Git. Stop before overwriting a file with uncommitted changes, as `git pull` does
+- <a id="mv-21"></a>MV-21 DO hold compiled content by content hash as a value of the component instance declaring it,
+  and send a new hash to the change feed. A rebuilt bundle then reaches a screen as an edited form does
+- <a id="mv-22"></a>MV-22 DO keep the bytes of compiled content on disk, read on demand, and only their content hash in
+  a metadata version. A bundle of several MB in memory breaks the [budget](../structure/performance.md#budgets) of 2 KB
+  per component instance
+- <a id="mv-23"></a>MV-23 DO compare two states, as for drift or a pull, only with the same build parameters applied to
+  both. A stamped solution version would otherwise show as drift
 
 ## How Dataverse does it
 
