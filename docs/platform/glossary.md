@@ -1,7 +1,7 @@
 # Glossary
 
 The terms of the documents and of the code of this repository, of TALXIS/backend and of
-[TALXIS/base-controls](https://github.com/TALXIS/base-controls).
+[TALXIS/frontend](https://github.com/TALXIS/frontend).
 
 ## Solutions and metadata
 
@@ -197,14 +197,14 @@ These follow the Power Platform admin center.
 | <a id="page"></a>Page | What a host shows in its main area, a dialog or a side pane: a form, a view, a dashboard, a web resource, a custom page or a control page | | The web page of a host |
 | <a id="page-input"></a>Page input | The TypeScript type of the frontend that addresses a page: what `Xrm.Navigation.navigateTo` takes, and control pages | | An address |
 | <a id="form-logic"></a>Form logic | What holds on a form only, such as an event handler or a form script, never a rule for every caller | | A business rule scoped to the entity |
-| <a id="theme"></a>Theme | What a customer chooses for the look: brand colors, logo, navigation layout, density and content width ([design system](https://github.com/TALXIS/base-controls/blob/master/docs/design/look/design-system.md)) | | A token |
+| <a id="theme"></a>Theme | What a customer chooses for the look: brand colors, logo, navigation layout, density and content width ([design system](https://github.com/TALXIS/frontend/blob/master/docs/design/look/design-system.md)) | | A token |
 | <a id="token"></a>Token | A named value for one drawn property, such as a color, a font or a space | | A sign-in token, a metadata version stamp |
 | <a id="region"></a>Region | A part of the shell that a theme colors: navigation, command bar, page, form header, panel | | An area of a sitemap |
 | <a id="process-host"></a>Process host | A process that runs the kernel or the backend: the command line, the build, an editor, a server | | A host |
 | <a id="control-page"></a>Control page | A control shown as a whole page | | A custom page, which in Dataverse is a canvas page |
 | <a id="controller"></a>Controller | The object that holds the state and the lifecycle of one control | `Controller`, `I<Composite>Controller`, `useController`, replacing `Runtime` | A runtime |
 | <a id="extension-model"></a>Extension model | How code extends one control: its controller, modules, UI parts, services, hooks, slots, regions and adapters | | The levels of extension, from metadata to a code app |
-| <a id="level-of-extension"></a>Level of extension | One of the six ways a workload gets a screen, from declarations (level 1) to a code app (level 6). Each costs more to own than the one below it ([extension levels](https://github.com/TALXIS/base-controls/blob/master/docs/design/extending/extension-levels.md)) | | The extension model of a control |
+| <a id="level-of-extension"></a>Level of extension | One of the six ways a workload gets a screen, from declarations (level 1) to a code app (level 6). Each costs more to own than the one below it ([extension levels](https://github.com/TALXIS/frontend/blob/master/docs/design/extending/extension-levels.md)) | | The extension model of a control |
 | <a id="lint-rule"></a>Lint rule | A rule that runs on code using the frontend. Its diagnostics have the prefix `TXF` | | A validation rule |
 | <a id="guidance-for-agents"></a>Guidance for agents | The instructions for coding agents that the npm package of the frontend carries, in the package version of the code they describe | | The design documents |
 

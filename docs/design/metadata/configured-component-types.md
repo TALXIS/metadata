@@ -11,7 +11,7 @@ author chooses. The topic covers those settings, the files an export writes, and
 
 In the [support desk](../purpose.md#example), the escalation plan is a task plan that only deployments change. The
 frontend ships a configured component type for task plans, here the entity `talxis_taskplan`
-([composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md)).
+([composite definitions](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/composite-definitions.md)).
 Its author chose:
 
 | Setting | Choice |
@@ -166,5 +166,5 @@ The lifecycle messages are private, so plug-in registration tools don't offer th
 - [Solution layers](../layering/solution-layers.md): records for each solution layer, and soft delete
 - [Dependencies](../layering/dependencies.md): soft dependencies and the solution that defines a component type
 - [Validation rules](../checking/validation-rules.md): checks of a component instance against its entity
-- [Composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md)
+- [Composite definitions](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/composite-definitions.md)
   in the frontend: the configured component types it ships

@@ -191,5 +191,5 @@ differ.
   configured component type
 - [Formats](../loading-and-saving/formats.md): how component instances are stored in each file format
 - [Data packages](../libraries/data-packages.md): records that move with a deployment
-- [Composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md)
+- [Composite definitions](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/composite-definitions.md)
   in the frontend: the configured component types it ships

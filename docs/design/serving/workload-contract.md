@@ -91,6 +91,6 @@ contract, for every channel, is in the [platform overview](../../platform/overvi
 - [Component types](../metadata/component-types.md): when presentation becomes a configured component type
 - [Metadata API](metadata-api.md): what an API caller reads
 - [Dependencies](../layering/dependencies.md): references from acceptance tests and scripts
-- [Other channels](https://github.com/TALXIS/base-controls/blob/master/docs/design/channels/other-channels.md) in the
+- [Other channels](https://github.com/TALXIS/frontend/blob/master/docs/design/channels/other-channels.md) in the
   frontend: a conversation rendered from the workload contract
 - TALXIS/backend: the server agents connect to, the data API and the enforcement of business rules

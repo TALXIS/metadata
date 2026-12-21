@@ -81,7 +81,7 @@ This milestone and milestones of two other repositories need each other:
 |---|---|---|
 | TALXIS/backend, milestone 1 | The workspace, and the API packages of the metadata API and of the solution messages, with the import and uninstall of this milestone | The process of a local environment |
 | TALXIS/backend, milestone 2 | Also the change feed (milestone 3) and the query library | The data API |
-| TALXIS/base-controls, milestones 2 to 4 | The browser build of this milestone | The rendering of declarations, the local host, and data providers for the backend, which the click-through needs |
+| TALXIS/frontend, milestones 2 to 4 | The browser build of this milestone | The rendering of declarations, the local host, and data providers for the backend, which the click-through needs |
 
 | Topic | Part this milestone adds |
 |---|---|

@@ -84,5 +84,5 @@ frontend's metadata provider in a browser ([platform overview](../../platform/ov
 - [Performance and portability](../structure/performance.md): the browser build and its budgets
 - [User layers](../layering/user-layers.md#ul-8): why the kernel runs in a browser over Dataverse
 - [Workload contract](workload-contract.md): what a caller may do, beyond the metadata
-- [Data providers](https://github.com/TALXIS/base-controls/blob/master/docs/design/data/data-providers.md) in the
+- [Data providers](https://github.com/TALXIS/frontend/blob/master/docs/design/data/data-providers.md) in the
   frontend: the metadata provider that calls this API package

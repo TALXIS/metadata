@@ -14,7 +14,7 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 | The kernel performs that workspace edit and checks the whole workload, with no environment | TALXIS/metadata |
 | `dotnet build` validates the solution and packs it as a solution nupkg | TALXIS/sdk |
 | `txc` starts a local environment with sample data, which imports the solution as Dataverse would | TALXIS/cli, TALXIS/backend |
-| A tester opens the app module "Support desk" and the main form of tickets | TALXIS/base-controls |
+| A tester opens the app module "Support desk" and the main form of tickets | TALXIS/frontend |
 | A scenario in plain language checks that a new ticket gets a priority | TALXIS/testkit |
 | The same solution imports into Dataverse, where Unified Interface shows the same form | Dataverse |
 
@@ -33,7 +33,7 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 | Build | [TALXIS/ubml](https://github.com/TALXIS/ubml) | UBML, a notation for what a business needs, which gives coding agents direction |
 | Understand and check | [TALXIS/metadata](https://github.com/TALXIS/metadata), the kernel | What solutions mean, as a library without a process: solution layers, effective metadata, validation, workspace edits, typed code, and the answers at its [seams](#seams). Beside it, the query library and the data packages library |
 | Run | TALXIS/backend, private | The server side of the TALXIS runtime: its process, Dataverse's Web API and organization service, messages with plug-ins and business rules, records and their security, sign-in by token, environment snapshots, the agent server |
-| Present | [TALXIS/base-controls](https://github.com/TALXIS/base-controls), the frontend | The UI side of the TALXIS runtime: controls, composites, the look, data and metadata providers, lint rules, and the [TALXIS host](glossary.md#talxis-host): the shell, the pages and the host services as one static website |
+| Present | [TALXIS/frontend](https://github.com/TALXIS/frontend), the frontend | The UI side of the TALXIS runtime: controls, composites, the look, data and metadata providers, lint rules, and the [TALXIS host](glossary.md#talxis-host): the shell, the pages and the host services as one static website |
 | Test | [TALXIS/testkit](https://github.com/TALXIS/testkit) | UI tests in plain language, with their step bindings, run against every host |
 | Prototype | TALXIS/designkit, private | Clickable prototypes from solution source files, rendered with the frontend on sample data |
 
@@ -50,9 +50,9 @@ These concerns belong to none of the repositories above:
 
 The backend and the frontend together are the TALXIS [runtime](glossary.md#runtime). A workload reaches it through
 metadata and the frontend's
-[levels of extension](https://github.com/TALXIS/base-controls/blob/master/docs/design/extending/extension-levels.md).
-The frontend's UI components also run inside Unified Interface, as the frontend's topic
-[Unified Interface](https://github.com/TALXIS/base-controls/blob/master/docs/design/hosting/unified-interface.md)
+[levels of extension](https://github.com/TALXIS/frontend/blob/master/docs/design/extending/extension-levels.md). The
+frontend's UI components also run inside Unified Interface, as the frontend's topic
+[Unified Interface](https://github.com/TALXIS/frontend/blob/master/docs/design/hosting/unified-interface.md)
 describes.
 
 The kernel belongs to neither runtime, and both use it. A [local environment](glossary.md#local-environment) is the
@@ -74,7 +74,7 @@ proportion to the change, never to the size of the workload:
 | Recompute the effective metadata | What the change touches, as a metadata delta | [MV-2](../design/layering/metadata-versions.md#mv-2) |
 | Regenerate code | The files whose entities or messages changed | [CG-7](../design/serving/code-generation.md#cg-7) |
 | Apply it to a local environment | The changed component instances, announced by id | BWF-4 in TALXIS/backend, workspace following |
-| Redraw the screen | The changed component instances; the route, the open record and unsaved input stay | [FDP-4](https://github.com/TALXIS/base-controls/blob/master/docs/design/data/data-providers.md#fdp-4) |
+| Redraw the screen | The changed component instances; the route, the open record and unsaved input stay | [FDP-4](https://github.com/TALXIS/frontend/blob/master/docs/design/data/data-providers.md#fdp-4) |
 
 ## Seams
 
@@ -96,10 +96,10 @@ The kernel meets every other program at a [seam](glossary.md#seam):
 
 | Concept | Kernel | Backend | Frontend |
 |---|---|---|---|
-| User layers | Resolves them: [user layers](../design/layering/user-layers.md) | Stores and serves them | Lets a person change, switch and reset them: [user layers](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/user-layers.md) |
-| Configured component types | Reads and checks them: [component types](../design/metadata/component-types.md) | None | Ships the configured component types for composite definitions that only deployments change: [composite definitions](https://github.com/TALXIS/base-controls/blob/master/docs/design/rendering/composite-definitions.md) |
-| Query model | Defines it: [query library](../design/libraries/query.md) | Plans queries in it | Has its own: [data providers](https://github.com/TALXIS/base-controls/blob/master/docs/design/data/data-providers.md) |
-| Code apps | Generates their TypeScript types: [code generation](../design/serving/code-generation.md) | Serves their data | Hosts them: [hosts](https://github.com/TALXIS/base-controls/blob/master/docs/design/hosting/hosts.md) |
+| User layers | Resolves them: [user layers](../design/layering/user-layers.md) | Stores and serves them | Lets a person change, switch and reset them: [user layers](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/user-layers.md) |
+| Configured component types | Reads and checks them: [component types](../design/metadata/component-types.md) | None | Ships the configured component types for composite definitions that only deployments change: [composite definitions](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/composite-definitions.md) |
+| Query model | Defines it: [query library](../design/libraries/query.md) | Plans queries in it | Has its own: [data providers](https://github.com/TALXIS/frontend/blob/master/docs/design/data/data-providers.md) |
+| Code apps | Generates their TypeScript types: [code generation](../design/serving/code-generation.md) | Serves their data | Hosts them: [hosts](https://github.com/TALXIS/frontend/blob/master/docs/design/hosting/hosts.md) |
 
 ## Related
 
@@ -107,4 +107,4 @@ The kernel meets every other program at a [seam](glossary.md#seam):
 - [Contributing across repositories](contributing.md): the rules every repository shares, diagnostic codes included
 - [Reviewing a pull request](review.md): how every pull request is checked against the documents
 - [Kernel design](../design/README.md): the kernel's documents
-- [Frontend design](https://github.com/TALXIS/base-controls/blob/master/docs/design/README.md): the frontend's documents
+- [Frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the frontend's documents

@@ -100,6 +100,6 @@ request from a fork, it runs once a maintainer adds the label `design-review`.
 
 - [Contributing across repositories](contributing.md): the rules every TALXIS repository shares
 - [Kernel review](../design/review.md): what a review of a kernel pull request asks
-- [Frontend design](https://github.com/TALXIS/base-controls/blob/master/docs/design/README.md): the frontend's
+- [Frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the frontend's
   documents, its review included
 - [Platform overview](overview.md): every TALXIS repository, the private backend included
