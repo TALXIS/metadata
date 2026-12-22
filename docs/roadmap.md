@@ -1,8 +1,9 @@
 # Roadmap
 
 The roadmap gives the order of the kernel's milestones. Each milestone lists the topics of the
-[design](design/README.md) and of [local development](platform/local-development/running-the-local-stack.md) it reaches
-and the part of each topic it adds. A milestone is done when the Acceptance scenarios of those parts hold.
+[design](design/README.md), and those of [local development](platform/local-development/from-edit-to-screen.md) that
+cross the repositories, with the part of each topic it adds. A milestone is done when the Acceptance scenarios of those
+parts hold.
 
 The roadmap carries no dates and no status. What the code still lacks is in [Gaps](gaps.md), by milestone; work in
 flight is in the issue tracker.
@@ -47,7 +48,6 @@ environment is the metadata source.
 | [Dataverse's own solutions](design/workspace/dataverses-own-solutions.md) | All |
 | [Metadata sources](design/workspace/metadata-sources.md) | The rest of the topic |
 | [Captures of environments](design/workspace/captures-of-environments.md) | Live environments |
-| [Where local state lives](platform/local-development/where-local-state-lives.md) | What is fetched from environments |
 | [Solution formats](design/formats/solution-formats.md) | The solution zip |
 | [Format packages](design/formats/format-packages.md) | The solution zip |
 | [Managed and unmanaged builds](design/formats/managed-and-unmanaged-builds.md) | All |
@@ -82,24 +82,22 @@ environment is the metadata source.
 
 ## 3. Feedback on edit
 
-A language server over the kernel is the first process host that runs the whole path from a change to its diagnostics.
-From this milestone on, that path meets its [budget](design/structure/performance.md#budgets). The change feed comes
-with the metadata deltas, so that programs beside the kernel follow changes from here on.
+The language features are the first to run the whole path from a change to its diagnostics. TALXIS/cli runs them as the
+[language server process](https://github.com/TALXIS/cli/blob/master/docs/design/language-server-process.md). From this
+milestone on, that path meets its [budget](design/structure/performance.md#budgets). The change feed comes with the
+metadata deltas, so that programs beside the kernel follow changes from here on.
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Language server](design/apis-and-tools/language-server.md) | All |
+| [Language server](design/apis-and-tools/language-server.md) | All: the API package of the language features |
 | [Metadata versions](design/versions/metadata-versions.md) | All |
 | [Change feed](design/versions/change-feed.md) | All |
 | [Draft, saved and published](design/versions/draft-saved-and-published.md) | The rest of the topic |
 | [Comparing states](design/versions/comparing-states.md) | All |
 | [Compiled content](design/versions/compiled-content.md) | All |
 | [Delta solutions](design/changing/delta-solutions.md) | All |
-| [Syncing with a development environment](platform/local-development/syncing-with-a-development-environment.md) | All |
 | [State of an environment](design/changing/state-of-an-environment.md) | What the last delivery sent to a development environment |
-| [Where local state lives](platform/local-development/where-local-state-lives.md) | The solution state of a development environment |
-| [Following workspace files](platform/local-development/following-workspace-files.md) | All |
-| [From an edit to the screen](platform/local-development/from-edit-to-screen.md) | All |
+| [From an edit to the screen](platform/local-development/from-edit-to-screen.md) | All but the budget of the whole path |
 | [Workspace edits](design/changing/workspace-edits.md) | Described as data, returned as text edits |
 | [Diagnostics](design/checking/diagnostics.md) | Ranges |
 | [Query library](design/libraries/query-library.md) | Ranges |
@@ -111,12 +109,13 @@ with the metadata deltas, so that programs beside the kernel follow changes from
 A workload is built or changed, checked, run and clicked through on one machine with no network. The kernel also runs in
 a browser from this milestone on.
 
-This milestone and milestones of two other repositories need each other:
+This milestone and milestones of three other repositories need each other:
 
 | Repository | Needs from the kernel | Gives this milestone |
 |---|---|---|
-| TALXIS/backend, milestone 1 | The workspace, and the API packages of the metadata API and of the solution messages, with the import and uninstall of this milestone | The process of a local environment |
-| TALXIS/backend, milestone 2 | Also the change feed (milestone 3) and the query library | The data API |
+| TALXIS/cli, its local stack | The workspace and the build steps, and the metadata versions (milestone 3) that keep the workspace current | The local process, which a local environment runs in |
+| TALXIS/backend, a local environment that takes solutions | The workspace, and the API packages of the metadata API and of the solution messages, with the import and uninstall of this milestone | The nupkgs that the local process loads |
+| TALXIS/backend, the data API of a local environment | Also the change feed (milestone 3) and the query library | The data API |
 | TALXIS/frontend, milestones 2 to 4 | The browser build of this milestone | The rendering of declarations, the local host, and data providers for the backend, which the click-through needs |
 
 | Topic | Part this milestone adds |
@@ -127,15 +126,12 @@ This milestone and milestones of two other repositories need each other:
 | [Component types in C#](design/metadata/component-types-in-csharp.md) | Creating the component instances a workload consists of |
 | [Command line and build](design/apis-and-tools/command-line-and-build.md) | All |
 | [Build steps](design/apis-and-tools/build-steps.md) | All |
-| [Running the local stack](platform/local-development/running-the-local-stack.md) | All |
-| [Parallel instances and ports](platform/local-development/parallel-instances-and-ports.md) | All |
-| [Building code projects](platform/local-development/building-code-projects.md) | All |
-| [Debugging and tracing](platform/local-development/debugging-and-tracing.md) | All |
+| [Building code projects](platform/local-development/building-code-projects.md) | All: what TALXIS/sdk and TALXIS/templates give |
+| [From an edit to the screen](platform/local-development/from-edit-to-screen.md) | The budget of the whole path |
 | [Code generation](design/apis-and-tools/code-generation.md) | All |
 | [Metadata API](design/apis-and-tools/metadata-api.md) | Served by a local environment, and answered in a browser |
 | [Solution messages](design/apis-and-tools/solution-messages.md) | Import and uninstall of a solution zip |
 | [Diagnostics](design/checking/diagnostics.md) | Every unresolved reference |
-| [Workload contract](design/apis-and-tools/workload-contract.md) | An acceptance test that clicks through an app module |
 | [Supported runtimes](design/structure/supported-runtimes.md) | The browser build |
 
 ## 5. Solution lifecycle
@@ -173,7 +169,7 @@ presentation in forms, views and commands.
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Workload contract](design/apis-and-tools/workload-contract.md) | The rest of the topic |
+| [Workload contract](design/apis-and-tools/workload-contract.md) | All |
 | [Behavior and presentation](design/metadata/behavior-and-presentation.md) | All |
 
 ## 8. Deployed metadata and user layers

@@ -19,14 +19,18 @@ The kernel meets every other program at a [seam](glossary.md#seam):
 | [Format packages](../design/formats/format-packages.md) and [metadata sources](../design/workspace/metadata-sources.md) | The C# types that a new format or metadata source implements | [Extensions](../design/structure/extensions.md) |
 | External references | The identities of component instances, as documents outside a solution name them | Tests, scripts, plug-in code and descriptions of the business |
 
+The backend tells each connected caller, such as the frontend, a new metadata version with the ids of the changed
+component instances, as the change feed names them. Open: the protocol and the payload of these change notifications.
+
 ## Concepts that cross repositories
 
-| Concept | Kernel | Backend | Frontend |
-|---|---|---|---|
-| User layers | Resolves them: [user layers](../design/layering/user-layers.md) | Stores and serves them | Lets a person change, switch and reset them: [user layers](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/user-layers.md) |
-| Configured component types | Reads and checks them: [configured component types](../design/configured-component-types/configured-component-types.md) | None | Ships the configured component types for composite definitions that only deployments change: [composite definition carriers](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/where-composite-definitions-are-stored.md) |
-| Query model | Defines it: [query library](../design/libraries/query-library.md) | Plans queries in it | Has its own: [data providers](https://github.com/TALXIS/frontend/blob/master/docs/design/data/data-providers.md) |
-| Code apps | Generates their TypeScript types: [code generation](../design/apis-and-tools/code-generation.md) | Serves their data | Hosts them: [hosts](https://github.com/TALXIS/frontend/blob/master/docs/design/hosts/hosts.md) |
+| Concept | Kernel | Command line | Backend | Frontend |
+|---|---|---|---|---|
+| Local environment | Loads the workspace and builds each [metadata version](../design/versions/metadata-versions.md) | Builds and runs the [local process](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/running-the-local-stack.md) | Applies the metadata versions, in nupkgs that the local process loads | Supplies the local host: [hosts](https://github.com/TALXIS/frontend/blob/master/docs/design/hosts/hosts.md) |
+| User layers | Resolves them: [user layers](../design/layering/user-layers.md) | | Stores and serves them | Lets a person change, switch and reset them: [user layers](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/user-layers.md) |
+| Configured component types | Reads and checks them: [configured component types](../design/configured-component-types/configured-component-types.md) | | None | Ships the configured component types for composite definitions that only deployments change: [composite definition carriers](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/where-composite-definitions-are-stored.md) |
+| Query model | Defines it: [query library](../design/libraries/query-library.md) | | Plans queries in it | Has its own: [data providers](https://github.com/TALXIS/frontend/blob/master/docs/design/data/data-providers.md) |
+| Code apps | Generates their TypeScript types: [code generation](../design/apis-and-tools/code-generation.md) | | Serves their data | Hosts them: [hosts](https://github.com/TALXIS/frontend/blob/master/docs/design/hosts/hosts.md) |
 
 ## Related
 

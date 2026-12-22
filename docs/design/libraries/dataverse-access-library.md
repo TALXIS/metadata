@@ -6,8 +6,7 @@ The Dataverse access library signs in to Dataverse and talks with it. The comman
 ## How it works
 
 The source package of live environments reads Dataverse through this library. The core package depends on none of
-Dataverse's APIs ([NP-2](../structure/nupkgs.md#np-2)). Writes to an environment go only through the command line's
-environment commands ([SYN-3](../../platform/local-development/syncing-with-a-development-environment.md#syn-3)).
+Dataverse's APIs ([NP-2](../structure/nupkgs.md#np-2)).
 
 ## Rules
 
@@ -21,5 +20,6 @@ environment commands ([SYN-3](../../platform/local-development/syncing-with-a-de
 - [Nupkgs](../structure/nupkgs.md): the tiers, and why the core package depends on no Dataverse SDK
 - [Command line and build](../apis-and-tools/command-line-and-build.md): the process hosts that developers and agents
   run most
-- [Syncing with a development environment](../../platform/local-development/syncing-with-a-development-environment.md#delta-delivery):
-  what is delivered to an environment and pulled from it
+- [Syncing with a development environment](https://github.com/TALXIS/cli/blob/master/docs/design/environments/syncing-with-a-development-environment.md)
+  in TALXIS/cli: what is delivered to an environment and pulled from it, and by which commands
+  ([SYN-3](https://github.com/TALXIS/cli/blob/master/docs/design/environments/syncing-with-a-development-environment.md#syn-3))

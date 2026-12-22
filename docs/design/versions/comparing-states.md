@@ -33,6 +33,6 @@ solution version or a publisher that the project sets is then no drift.
 - [Metadata versions](metadata-versions.md): the metadata delta that a change gives without a comparison
 - [Captures of environments](../workspace/captures-of-environments.md): the environment's side when drift is looked for
 - [Delta solutions](../changing/delta-solutions.md): a metadata delta made into a solution
-- [Syncing with a development environment](../../platform/local-development/syncing-with-a-development-environment.md):
-  deliveries and pulls
+- [Syncing with a development environment](https://github.com/TALXIS/cli/blob/master/docs/design/environments/syncing-with-a-development-environment.md)
+  in TALXIS/cli: deliveries and pulls
 - [Metadata snapshots](../formats/metadata-snapshots.md): a state of the metadata saved as files

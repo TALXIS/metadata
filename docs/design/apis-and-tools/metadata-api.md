@@ -72,11 +72,11 @@ frontend's metadata provider in a browser
 
 ## Acceptance
 
-- A local environment answers the metadata API and the data API from the support desk's workspace. The frontend renders
-  the app module "Support desk" from them, and no front end parses a solution file
+- From the support desk's workspace, the metadata API package answers the metadata API and projects the records of the
+  app module "Support desk"
 - A changed label of `sd_priority` in a source file shows in the next answer within the budget of
   [performance](../structure/performance.md), without a restart
-- In a browser with no backend, the frontend's metadata provider gets the answer to the query in the example
+- In a browser with no backend, the metadata API package answers the query in the example
 
 ## Related
 

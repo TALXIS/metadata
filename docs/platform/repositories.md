@@ -25,14 +25,14 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 | Learn | [TALXIS/lab](https://github.com/TALXIS/lab) | A workshop that builds a workload with coding agents. Its checkpoints run the acceptance scenarios of all repositories together |
 | Learn | [TALXIS/docs](https://github.com/TALXIS/docs) | The public documentation at docs.talxis.com |
 | Learn | TALXIS/docs-patterns-practices, private | Patterns and practices for building workloads |
-| Build | [TALXIS/cli](https://github.com/TALXIS/cli) | `txc`, the command line: workspace edits as commands, templates mapped to them, deployment, sign-in, local environments, the language server's process |
+| Build | [TALXIS/cli](https://github.com/TALXIS/cli) | `txc`, the command line: workspace edits as commands, templates mapped to them, deployment, sign-in, local environments with the [local process](glossary.md#local-process) they run in, the language server's process |
 | Build | [TALXIS/sdk](https://github.com/TALXIS/sdk) | The build SDK: building, validating and packing solution projects, solution versions, and the graph of solutions the kernel loads, resolved from references |
 | Build | [TALXIS/templates](https://github.com/TALXIS/templates) | The template pack |
 | Build | [TALXIS/skills](https://github.com/TALXIS/skills) | Skills and plugins for coding agents in Claude Code and GitHub Copilot |
 | Build | [TALXIS/agentbox](https://github.com/TALXIS/agentbox) | The container coding agents run in: tools, offline caches, the backend |
 | Build | [TALXIS/ubml](https://github.com/TALXIS/ubml) | UBML, a notation for what a business needs, which gives coding agents direction |
 | Understand and check | [TALXIS/metadata](https://github.com/TALXIS/metadata), the kernel | What solutions mean, as a library without a process: solution layers, effective metadata, validation, workspace edits, typed code, and the answers at its [seams](interfaces-between-repositories.md#seams). Beside it, the query library and the data packages library |
-| Run | TALXIS/backend, private | The server side of the TALXIS runtime: its process, Dataverse's Web API and organization service, messages with plug-ins and business rules, records and their security, sign-in by token, environment snapshots, the agent server |
+| Run | TALXIS/backend, private | The server side of the TALXIS runtime: the nupkgs that the local process loads, the hosted service, Dataverse's Web API and organization service, messages with plug-ins and business rules, records and their security, sign-in by token, environment snapshots, the agent server |
 | Present | [TALXIS/frontend](https://github.com/TALXIS/frontend), the frontend | The UI side of the TALXIS runtime: controls, composites, the look, data and metadata providers, lint rules, and the [TALXIS host](glossary.md#talxis-host): the shell, the pages and the host services as one static website |
 | Test | [TALXIS/testkit](https://github.com/TALXIS/testkit) | UI tests in plain language, with their step bindings, run against every host |
 | Prototype | TALXIS/designkit, private | Clickable prototypes from solution source files, rendered with the frontend on sample data |
@@ -65,4 +65,6 @@ backend on one machine.
 - [Glossary](glossary.md): the terms every repository uses
 - [Contributing across repositories](../contributing/README.md): the rules every repository shares
 - [Kernel design](../design/README.md): the kernel's documents
+- [Command line design](https://github.com/TALXIS/cli/blob/master/docs/design/README.md): the documents of the command
+  line
 - [Frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the frontend's documents

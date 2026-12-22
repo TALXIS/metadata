@@ -10,9 +10,9 @@ code component's bundle. Plug-in assemblies and the files of a code app are comp
 A code project is a project whose build compiles content that a solution declares, such as a script library, a plug-in
 or a code component. Its output folder is one more [metadata source](../../platform/glossary.md#solutions-and-metadata):
 a file set that a process host follows like the source files
-([FOL-1](../../platform/local-development/following-workspace-files.md#fol-1) to
-[FOL-5](../../platform/local-development/following-workspace-files.md#fol-5)). It supplies compiled content to
-component instances that the source files declare ([CMC-1](#cmc-1)).
+([FOL-1](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/following-workspace-files.md#fol-1) to
+[FOL-5](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/following-workspace-files.md#fol-5)). It
+supplies compiled content to component instances that the source files declare ([CMC-1](#cmc-1)).
 
 ### In a metadata version
 
@@ -34,8 +34,10 @@ hash, and a metadata version holds only the hash ([CMC-3](#cmc-3)).
 ## Related
 
 - [Metadata sources](../workspace/metadata-sources.md): the other metadata sources of a workspace
-- [Building code projects](../../platform/local-development/building-code-projects.md): the builds that make compiled
-  content while a developer works
+- [Building code projects](../../platform/local-development/building-code-projects.md): what the build SDK names and
+  keeps for each code project
+- [Watching code projects](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/watching-code-projects.md)
+  in TALXIS/cli: those builds while a developer works
 - [The change feed](change-feed.md): how a rebuilt bundle reaches its consumers
 - [Component instances](../metadata/component-instances.md): the values that a component instance holds
 - [Performance](../structure/performance.md): the budget of memory for each component instance

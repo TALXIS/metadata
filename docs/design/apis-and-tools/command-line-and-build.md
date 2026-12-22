@@ -32,6 +32,6 @@ the build call the same library.
   the build integration hands over
 - [Workspace edits](../changing/workspace-edits.md): the edits the command line lists and runs
 - [Diagnostics](../checking/diagnostics.md): what both report
-- [Running the local stack](../../platform/local-development/running-the-local-stack.md#the-entry-point): the command
-  line as the entry point of a developer's machine
+- [Running the local stack](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/running-the-local-stack.md#run-1)
+  in TALXIS/cli: the command line as the entry point of a developer's machine
 - [Nupkgs](../structure/nupkgs.md): what the kernel may know of commands and builds

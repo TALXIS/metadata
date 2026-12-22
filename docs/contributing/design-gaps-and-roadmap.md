@@ -9,7 +9,7 @@ page says what each holds, and which pull request changes it.
 
 | File | Holds |
 |---|---|
-| `docs/design/`, and in the kernel `docs/platform/local-development/` | The target design: concepts, rules and Dataverse's behavior |
+| `docs/design/`, and in the kernel `docs/platform/local-development/` for what crosses the repositories | The target design: concepts, rules and Dataverse's behavior |
 | `docs/gaps.md` | What the code still lacks, a row for each gap, by milestone of the roadmap |
 | `docs/roadmap.md` | The order of work: capabilities in order, each linking the topic whose Acceptance says when it is done |
 

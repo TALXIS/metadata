@@ -86,9 +86,9 @@ An agent in a container with no network reads the workload, finds the cause of a
 - <a id="pr-15"></a>PR-15 DO make output deterministic and machine-readable. The same input gives the same output, in
   the same order, with no timestamp and nothing that depends on the machine. Otherwise a diff, or an agent that compares
   runs, shows a change where there is none
-- <a id="pr-16"></a>PR-16 DO let an agent learn from the tools what exists and what it can do, such as the commands and
-  [workspace edits](../platform/glossary.md#solutions-and-metadata) on offer. A capability an agent can't discover goes
-  unused
+- <a id="pr-16"></a>PR-16 DO describe as data what a tool can offer, such as the
+  [workspace edits](../platform/glossary.md#solutions-and-metadata) ([WE-1](changing/workspace-edits.md#we-1)). A
+  capability an agent can't discover goes unused
 
 ## Related
 
@@ -97,3 +97,4 @@ An agent in a container with no network reads the workload, finds the cause of a
   does it" and their evidence
 - [Review questions](review-questions.md): how a review cites these rules
 - [Interfaces between repositories](../platform/interfaces-between-repositories.md): the seams
+- [Output for agents](https://github.com/TALXIS/cli/blob/master/docs/design/output-for-agents.md), in TALXIS/cli

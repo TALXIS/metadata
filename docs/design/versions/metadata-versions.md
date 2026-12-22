@@ -48,8 +48,8 @@ the same way. For a changed component instance, the metadata delta also says wha
 - <a id="mv-2"></a>MV-2 DO recompute only what a change touches: its stacks of solution layers, their dependency graph
   edges and the validation rules that read them. A full recomputation, or a reload from disk, can't meet the budgets in
   [performance](../structure/performance.md)
-- <a id="mv-3"></a>MV-3 DO build whole metadata versions only: several edited files, a workspace edit, a Git branch
-  switch or a generator's output is one metadata version
+- <a id="mv-3"></a>MV-3 DO build one whole metadata version from all contribution changes handed over together, such as
+  those of several edited files or a workspace edit
 - <a id="mv-4"></a>MV-4 DO let a reader read one metadata version, with no lock, for as long as it reads, never a
   mixture of two
 - <a id="mv-5"></a>MV-5 DO keep the last readable state of a component instance whose source file became unreadable, and
@@ -77,5 +77,7 @@ the same way. For a changed component instance, the metadata delta also says wha
 - [Draft, saved and published](draft-saved-and-published.md): which changes the change feed carries, and to whom
 - [Compiled content](compiled-content.md): built code in a metadata version
 - [Format packages](../formats/format-packages.md): text snapshots, and how a file becomes contribution changes
+- [Following workspace files](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/following-workspace-files.md#fol-6)
+  in TALXIS/cli: how the files of a Git branch switch or of a generator are handed over together
 - [Performance](../structure/performance.md): the budgets that a change must meet
 - [Metadata snapshots](../formats/metadata-snapshots.md): a metadata version saved to load fast

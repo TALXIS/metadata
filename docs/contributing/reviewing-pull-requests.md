@@ -21,8 +21,8 @@ A pull request to the kernel adds a validation rule. The reviewer reads the rule
 
 | Source | Read from |
 |---|---|
-| The rules every repository shares: [Contributing](README.md), this page and [Writing documents](README.md#writing-documents) included, the [glossary](../platform/glossary.md), the kernel's [principles](../design/principles.md) PR-1 to PR-3, PR-10 and PR-11, and the [code rules](../code-rules/enforcement.md#in-the-backend) that hold in the backend too | The default branch of TALXIS/metadata, or the base branch in the kernel |
-| The repository's own rules: its `docs/design/` and, in the kernel, `docs/platform/local-development/` and `docs/code-rules/` | The base branch |
+| The rules every repository shares: [Contributing](README.md), this page and [Writing documents](README.md#writing-documents) included, the [glossary](../platform/glossary.md), the kernel's `docs/platform/local-development/`, its [principles](../design/principles.md) PR-1 to PR-3, PR-10 and PR-11, and the [code rules](../code-rules/enforcement.md#in-the-backend) that hold in the backend too | The default branch of TALXIS/metadata, or the base branch in the kernel |
+| The repository's own rules: its `docs/design/` and, in the kernel, `docs/code-rules/` | The base branch |
 | What the code still lacks: `docs/gaps.md` | The base branch |
 | The change | The diff of the pull request |
 
@@ -80,6 +80,7 @@ The review judges the other [rules for documents](README.md#writing-documents) (
   rules it obeys besides these: which finding fails the check, a pull request's text read as data, and no approval
 - [Contributing across repositories](README.md): the rules every TALXIS repository shares
 - [Kernel review questions](../design/review-questions.md): what a review of a kernel pull request asks
-- [Frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the frontend's documents, its
+- [Command line design](https://github.com/TALXIS/cli/blob/master/docs/design/README.md) and
+  [frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the documents of both, their
   review questions included
 - [TALXIS repositories](../platform/repositories.md): every TALXIS repository, the private backend included

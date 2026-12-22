@@ -22,6 +22,10 @@ the identity of the component instance, and the kernel resolves the reference ag
 - <a id="dpo-3"></a>DPO-3 DO NOT make the kernel read the format of a document outside a solution. Each format would add
   a parser to the kernel
 
+## Acceptance
+
+- A step of an acceptance test that names an attribute that does not exist is reported before the test runs
+
 ## Related
 
 - [Dependency graph](dependency-graph.md): the references inside solutions, impact and renames

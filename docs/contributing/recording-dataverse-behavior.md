@@ -13,7 +13,7 @@ kernel. No sentence above the table repeats them.
 
 | Column | Form |
 |---|---|
-| Id | Letters and two digits: T07 or SP01 in the kernel, B and a letter in the backend, such as BP01, F and a letter in the frontend, such as FR01. A new row takes the number after the highest its letters have had |
+| Id | Letters and two digits: T07 or SP01 in the kernel, T and a letter in the command line, such as TH01, B and a letter in the backend, such as BP01, F and a letter in the frontend, such as FR01. A new row takes the number after the highest its letters have had. A row that moves to another repository keeps its id ([RUL-4](writing-a-rule.md#rul-4)) |
 | Behavior | One behavior of Dataverse in our own words. A choice of TALXIS goes under Rules ([PR-3](../design/principles.md#pr-3)) |
 | Evidence | `Documentation:` and a Microsoft Learn link; `Observed:` and a link to a recording or a write-up, or `Observed` alone where none is public; `Assumed`; `Open` and what is unknown ([DVB-2](#dvb-2)) |
 
@@ -24,7 +24,7 @@ The evidence column of every "How Dataverse does it" table holds one of these:
 | Evidence | Meaning |
 |---|---|
 | Documentation | A Microsoft Learn page says so, and the row links it. An entity reference page counts when it names the attribute and its values |
-| Observed | Seen in how Dataverse behaves. The row links a [recording](../platform/glossary.md#recording) or a published write-up where one exists. A test written by hand is no recording: it shows what the kernel does |
+| Observed | Seen in how Dataverse behaves. The row links a [recording](../platform/glossary.md#recording) or a published write-up where one exists. A test written by hand is no recording: it shows what the kernel does. A test that runs Microsoft's own client counts for how that client behaves |
 | Assumed | Neither documented nor observed. Code may build on it within the limit of [DVB-3](#dvb-3) |
 | Open | Sources disagree, or nobody knows. The row says what is unknown until an observation settles it |
 

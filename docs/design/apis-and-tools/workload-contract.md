@@ -79,13 +79,9 @@ contract, for every channel, is in
 
 ## Acceptance
 
-- A Critical ticket without a description is refused with the same message from the graphical front end, the data API
-  and an agent
-- Through the workload contract and without a browser, an agent creates, finds and escalates a ticket in the app module
-  "Support desk". It gets the attributes, views and commands a person has there
+- The workload contract of the support desk holds once, for every channel, the rule that a Critical ticket needs a
+  description
 - A front end written against the metadata API and the data API alone presents the same workload
-- An acceptance test that clicks through the app module "Support desk" passes against a local environment and against
-  Dataverse. A step that names an attribute that does not exist is reported before the test runs
 
 ## Related
 
@@ -97,4 +93,6 @@ contract, for every channel, is in
   references from acceptance tests and scripts
 - [Screens for AI agents and tests](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/screens-for-ai-agents-and-tests.md)
   in the frontend: a conversation rendered from the workload contract
+- [Where logic belongs](https://github.com/TALXIS/frontend/blob/master/docs/design/extending/where-logic-belongs.md) in
+  the frontend: a refusal of the back end, shown on the form
 - TALXIS/backend: the server agents connect to, the data API and the enforcement of business rules

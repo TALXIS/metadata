@@ -47,9 +47,8 @@ explains how a workspace declares solution layers and how an environment's histo
   [L07](../layering/uninstalling-and-deleting.md#how-dataverse-does-it) describe. Refusals for what depends on a
   component instance follow [DPS-4](../dependencies/dependencies-between-solutions.md#dps-4)
 - <a id="so-4"></a>SO-4 DO change the [deployed metadata](../../platform/glossary.md#solutions-and-metadata) of a test
-  or production environment only through solution operations. Direct changes go only into the
-  [unmanaged layer](../../platform/glossary.md#layers) of a development environment, and are exported back to source
-  files
+  or production environment only through solution operations. Take direct changes only into the
+  [unmanaged layer](../../platform/glossary.md#layers) of a development environment
 - <a id="so-5"></a>SO-5 DO match the unique names of solutions without regard to case (O17)
 
 ## How Dataverse does it
@@ -89,5 +88,5 @@ explains how a workspace declares solution layers and how an environment's histo
 - [Dependencies between solutions](../dependencies/dependencies-between-solutions.md): what an uninstall and an upgrade
   must not break
 - [Solution messages](../apis-and-tools/solution-messages.md): the requests that start these operations
-- [Syncing with a development environment](../../platform/local-development/syncing-with-a-development-environment.md):
-  delivering only what changed
+- [Syncing with a development environment](https://github.com/TALXIS/cli/blob/master/docs/design/environments/syncing-with-a-development-environment.md)
+  in TALXIS/cli: delivering only what changed, and pulling direct changes back to source files

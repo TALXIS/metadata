@@ -18,7 +18,8 @@ and the team works in source control from then on.
 A Dataverse environment or a local environment is read through its APIs with the one library of Dataverse access
 ([DVA-1](../libraries/dataverse-access-library.md#dva-1)). Entities come from `RetrieveMetadataChanges`
 ([V01](../versions/change-feed.md#how-dataverse-does-it)), other component instances as records
-([A05](../apis-and-tools/metadata-api.md#how-dataverse-does-it)), and solutions and solution layers as H01 and H02 say.
+([A05](../apis-and-tools/metadata-api.md#how-dataverse-does-it), V04), and solutions and solution layers as H01 and H02
+say.
 
 ### What a capture holds
 
@@ -28,7 +29,8 @@ A capture holds either the solution layers of each component instance or only th
 
 Comparing a capture with the source files finds drift: changes made in the environment that the source files lack
 ([comparing states](../versions/comparing-states.md)). A change made directly in a development environment comes back to
-source files the same way, in a [pull](../../platform/local-development/syncing-with-a-development-environment.md#pull).
+source files the same way, in a
+[pull](https://github.com/TALXIS/cli/blob/master/docs/design/environments/syncing-with-a-development-environment.md#syn-4).
 
 ### Combined metadata sources
 
@@ -48,9 +50,9 @@ come from [metadata-only solution nupkgs](dataverses-own-solutions.md), the firs
   expired ([V02](../versions/change-feed.md#how-dataverse-does-it))
 - <a id="cap-4"></a>CAP-4 DO let a workspace take solution dependencies without source from a capture of a live
   environment, with the solutions being built above them
-- <a id="cap-5"></a>CAP-5 DO fill in a capture when a lookup answers unknown. The process host fetches the missing
-  component instances from the environment, and the kernel builds the next metadata version. The load itself calls no
-  environment ([SRC-4](metadata-sources.md#src-4))
+- <a id="cap-5"></a>CAP-5 DO fill in a capture when a lookup answers unknown, by building the next metadata version from
+  the component instances that the process host fetched. The load itself calls no environment
+  ([SRC-4](metadata-sources.md#src-4))
 
 ## How Dataverse does it
 
@@ -58,6 +60,7 @@ come from [metadata-only solution nupkgs](dataverses-own-solutions.md), the firs
 |---|---|---|
 | H01 | Solutions and the component instances they include are records of `solution` and `solutioncomponent` | Documentation: [solutioncomponent](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/solutioncomponent) |
 | H02 | Records of the virtual entity `msdyn_componentlayer` hold the solution layers of a component instance. Each names its solution and order, and holds its changes and the component instance as JSON | Documentation: [msdyn_componentlayer](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/msdyn_componentlayer) |
+| V04 | The records of component instances carry `versionnumber`, which every change moves, and every import moves too, also where nothing changed. A form has no `modifiedon`. Change tracking works for forms and views; for forms, only published changes appear in it. Unpublished changes to forms, sitemaps and app modules are read only through `RetrieveUnpublished` and `RetrieveUnpublishedMultiple`; ordinary reads, the solution layers and an export give the published state | Observed: recording of 9.2.26112, 2026-12 |
 
 ## Acceptance
 
@@ -71,6 +74,7 @@ come from [metadata-only solution nupkgs](dataverses-own-solutions.md), the firs
   environment
 - [Comparing states](../versions/comparing-states.md): how drift is found
 - [The change feed](../versions/change-feed.md): what carries each change to the consumers
-- [Where local state lives](../../platform/local-development/where-local-state-lives.md): where a process host keeps a
-  capture
+- [Where local state lives](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/where-local-state-lives.md)
+  in TALXIS/cli: where a process host keeps a capture, and how it fetches what a lookup answered unknown
+  ([LST-4](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/where-local-state-lives.md#lst-4))
 - [Format packages](../formats/format-packages.md): how a captured solution is written out as files

@@ -14,7 +14,7 @@ A rule is one bullet under Rules, such as this one from [Solutions](../design/me
 
 | Part | Form |
 |---|---|
-| Anchor and id | The topic's prefix, which no other topic of the three repositories uses, and a number. A new topic numbers its rules from 1 in reading order; a rule added later takes the number after the highest its prefix has had, wherever it stands. A number never changes |
+| Anchor and id | The topic's prefix, which no other topic of any TALXIS repository uses, and a number. A new topic numbers its rules from 1 in reading order; a rule added later takes the number after the highest its prefix has had, wherever it stands. A number never changes |
 | Word | DO, DO NOT, CONSIDER or AVOID. Only a finding on a DO NOT rule fails the check ([PRC-1](automated-pull-request-review.md#prc-1)) |
 | Requirement | One, specific enough for a review to cite. A rule that another topic states is linked, never repeated |
 | Reason | Only where a reader would otherwise ask why |

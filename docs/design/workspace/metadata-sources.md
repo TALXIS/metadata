@@ -18,8 +18,10 @@ therefore gives the same answers whichever metadata source it was loaded from.
 
 ### Who resolves the inputs
 
-The [build integration](workspace-dependencies.md#declaring-what-a-workspace-depends-on) or the command line resolves
-the inputs of a load beforehand. It restores nupkgs, signs a person in and chooses the environment.
+The caller resolves the inputs of a load beforehand ([SRC-4](#src-4)): it restores nupkgs, signs a person in and chooses
+the environment. In a build, that is the
+[build integration](workspace-dependencies.md#declaring-what-a-workspace-depends-on). For its own loads, it is the
+command line ([loading a workspace](https://github.com/TALXIS/cli/blob/master/docs/design/loading-a-workspace.md)).
 
 ## Rules
 

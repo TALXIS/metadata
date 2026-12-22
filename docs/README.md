@@ -3,7 +3,7 @@
 | Folder or page | Holds |
 |---|---|
 | [Platform](platform/repositories.md) | What every TALXIS repository shares: which repository owns what, and the [glossary](platform/glossary.md) |
-| [Local development](platform/local-development/running-the-local-stack.md) | What runs on a developer's machine, across the repositories: the local stack, its [parallel instances and ports](platform/local-development/parallel-instances-and-ports.md), [code projects](platform/local-development/building-code-projects.md), [debugging and tracing](platform/local-development/debugging-and-tracing.md), [following files](platform/local-development/following-workspace-files.md), [local state](platform/local-development/where-local-state-lives.md), the way [from an edit to the screen](platform/local-development/from-edit-to-screen.md) and [syncing with a development environment](platform/local-development/syncing-with-a-development-environment.md) |
+| [Local development](platform/local-development/from-edit-to-screen.md) | What crosses the repositories on a developer's machine: the way from an edit to the screen, and [code projects](platform/local-development/building-code-projects.md). The local stack, its instances and ports, local state, following files, debugging, tracing and syncing with a development environment are in [TALXIS/cli](https://github.com/TALXIS/cli/blob/master/docs/design/README.md) |
 | [Contributing](contributing/README.md) | How people and coding agents work in every TALXIS repository |
 | [Design](design/README.md) | Where the kernel will end up, one question to a page |
 | [Code rules](code-rules/enforcement.md) | How the kernel's C# code is written |

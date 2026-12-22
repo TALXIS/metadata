@@ -175,7 +175,7 @@ What other programs get from the kernel.
 |---|---|
 | [Metadata API](apis-and-tools/metadata-api.md) | Dataverse's metadata requests, answered on a server or in a browser |
 | [Solution messages](apis-and-tools/solution-messages.md) | The requests that import, export and uninstall solutions |
-| [Language server](apis-and-tools/language-server.md) | What is wrong right after a change, told to an editor or a coding agent |
+| [Language server](apis-and-tools/language-server.md) | The language features: what is wrong right after a change, told to an editor or a coding agent |
 | [Workload contract](apis-and-tools/workload-contract.md) | What a workload offers to people and AI agents, described once for every channel |
 | [Code generation](apis-and-tools/code-generation.md) | Typed C# and TypeScript code from the effective metadata |
 | [Command line and build](apis-and-tools/command-line-and-build.md) | What the command line and the build SDK take from the kernel |

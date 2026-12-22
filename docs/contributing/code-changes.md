@@ -1,7 +1,7 @@
 # Code changes
 
 A change to the code of a TALXIS repository follows the rules on this page, whether it is made in the kernel, the
-backend or the frontend.
+command line, the backend or the frontend.
 
 ## Rules
 

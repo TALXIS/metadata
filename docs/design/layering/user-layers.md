@@ -33,20 +33,18 @@ personal views are (U01).
 ### On Dataverse
 
 Dataverse holds no user layers, only personal views, charts and dashboards (U05). The kernel resolves user layers in the
-browser there ([UL-8](#ul-8)). Open: where Dataverse stores them. The intended way is configured component types for
-user-defined attributes, forms and sitemaps, first in solutions of TALXIS, later known to the kernel by name. Until
-then, nothing stores general user layers on Dataverse. Each solution layer of a configured component type holds a whole
-record ([subcomponents](../metadata/subcomponents.md#sub-parts-with-solution-layers-of-their-own)).
+browser there ([UL-8](#ul-8)). Where Dataverse stores them is open
+([frontend: user layers](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/user-layers.md)).
 
 ## Rules
 
 - <a id="ul-1"></a>UL-1 DO hold a user layer as differences against what lies beneath it, as a managed layer of a form
   does ([differences](../platform-component-types/form-differences.md)). A copy misses every later deployment (U04)
 - <a id="ul-2"></a>UL-2 DO apply a user layer again after each deployment that changes the component instance beneath,
-  and drop each difference whose component element is gone. Report each dropped difference to the user or team that owns
-  the user layer
-- <a id="ul-6"></a>UL-6 DO let a person keep several variants of a component instance, such as two arrangements of a
-  view, and choose the one in use. Removing the user layer of a variant resets it
+  and drop each difference whose component element is gone. Return each dropped difference with the user or team that
+  owns the user layer
+- <a id="ul-6"></a>UL-6 DO resolve only the variant in use, where a person keeps several variants of a
+  component instance, such as two arrangements of a view
 - <a id="ul-7"></a>UL-7 DO NOT put a user layer or a personal change into a solution
 - <a id="ul-8"></a>UL-8 DO resolve user layers in the kernel, which receives them as contributions with the user or team
   that owns each. The kernel also runs in a browser, so the frontend can apply user layers over Dataverse, which knows
@@ -85,3 +83,5 @@ record ([subcomponents](../metadata/subcomponents.md#sub-parts-with-solution-lay
   user
 - [Form differences](../platform-component-types/form-differences.md): how a difference is held and applied
 - [Solution layers](solution-layers.md): the stack that user layers sit above
+- [Frontend: user layers](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/user-layers.md): where a
+  person makes, chooses and removes a user layer

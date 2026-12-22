@@ -37,14 +37,14 @@ The parameters of an import are Dataverse's (S12), and so is what `StageSolution
 
 ### Protocols
 
-The API package holds no protocol. A [protocol binding](../../platform/glossary.md#behind-the-apis) of TALXIS/backend
-receives Dataverse's Web API or its organization service and calls the API package with the message.
+The API package holds no protocol. A [protocol binding](../../platform/glossary.md#behind-the-apis) receives Dataverse's
+Web API or its organization service and calls the API package with the message.
 
 ### Results and refusals
 
 The API package keeps the results of a message in the
-[state of the environment](../changing/state-of-an-environment.md#the-state-of-an-environment). TALXIS/backend projects
-that state as Dataverse's records, such as `importjob` and `solutioncomponent`.
+[state of the environment](../changing/state-of-an-environment.md#the-state-of-an-environment). The program that hosts
+the API package projects that state as Dataverse's records, such as `importjob` and `solutioncomponent`.
 
 A message is refused when its solution operation is refused, for the causes that
 [solution operations](../changing/solution-operations.md) lists. The error codes are Dataverse's (S07 to S09, S11).
@@ -56,8 +56,8 @@ A message is refused when its solution operation is refused, for the causes that
 - <a id="sm-2"></a>SM-2 DO refuse with the error code Dataverse documents for the cause, such as `0x8004F042` for a
   patch that is already installed (S07, S11)
 - <a id="sm-3"></a>SM-3 DO describe deploying a PD package as its solution messages in order, each with
-  Package Deployer's decision: skip, update or upgrade (S06). The command line runs Package Deployer, and with it the
-  code of the PD package; the kernel runs neither
+  Package Deployer's decision: skip, update or upgrade (S06). The kernel runs neither Package Deployer nor the code of
+  the PD package
 - <a id="sm-4"></a>SM-4 DO write an exported solution through the solution zip format package. A second writer of
   solution zips in the API package would drift from the first
 
@@ -95,4 +95,6 @@ A message is refused when its solution operation is refused, for the causes that
 - [Metadata API](metadata-api.md): what an environment reports after a message
 - [Lifecycle plug-ins](../configured-component-types/lifecycle-plug-ins.md#how-dataverse-does-it): T10, the messages
   Dataverse runs for each component instance of a configured component type during an import, an export or an uninstall
+- [Deploying solutions and PD packages](https://github.com/TALXIS/cli/blob/master/docs/design/environments/deploying-solutions-and-pd-packages.md)
+  in TALXIS/cli: what runs Package Deployer, and with it the code of the PD package
 - TALXIS/backend: the protocol bindings and the local environment that call this API package

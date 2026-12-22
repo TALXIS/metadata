@@ -11,9 +11,10 @@ installed from. With the content an upgrade knows what to delete, and an uninsta
 or an upgrade can then process only the component instances that changed, as Dataverse does for managed solutions (O15).
 
 For a development environment, the kernel also keeps the content hashes of what
-[delta delivery](../../platform/local-development/syncing-with-a-development-environment.md#delta-delivery) last sent
-there ([LST-3](../../platform/local-development/where-local-state-lives.md#lst-3)). They only keep the next delivery
-minimal, and nothing else depends on them.
+[delta delivery](https://github.com/TALXIS/cli/blob/master/docs/design/environments/syncing-with-a-development-environment.md)
+last sent there
+([LST-3](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/where-local-state-lives.md#lst-3)). They only
+keep the next delivery minimal, and nothing else depends on them.
 
 ## Rules
 
@@ -29,8 +30,8 @@ minimal, and nothing else depends on them.
 ## Related
 
 - [Solution operations](solution-operations.md): the operations that read this state and change it
-- [Syncing with a development environment](../../platform/local-development/syncing-with-a-development-environment.md):
-  the deliveries whose content hashes are kept
-- [Where local state lives](../../platform/local-development/where-local-state-lives.md): the folder that holds the
-  state on a developer's machine
+- [Syncing with a development environment](https://github.com/TALXIS/cli/blob/master/docs/design/environments/syncing-with-a-development-environment.md)
+  in TALXIS/cli: the deliveries whose content hashes are kept
+- [Where local state lives](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/where-local-state-lives.md)
+  in TALXIS/cli: the folder that holds the state on a developer's machine
 - [Metadata versions](../versions/metadata-versions.md): the content hash of a component instance

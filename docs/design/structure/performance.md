@@ -59,7 +59,9 @@ solution contains.
 
 - [Supported runtimes](supported-runtimes.md): the runtimes the kernel runs on, and what they forbid
 - [Nupkgs](nupkgs.md): what keeps the core package small
-- [Language server](../apis-and-tools/language-server.md): the process host that runs the whole path within the budget
+- [Language server](../apis-and-tools/language-server.md): the language features, which run the path from a change to
+  its diagnostics within the budget
+- [From an edit to the screen](../../platform/local-development/from-edit-to-screen.md): the budget of the whole path
 - [Metadata API](../apis-and-tools/metadata-api.md): what the browser build answers
 - [Metadata snapshots](../formats/metadata-snapshots.md): fast start
 - [Metadata versions](../versions/metadata-versions.md): what one change rebuilds

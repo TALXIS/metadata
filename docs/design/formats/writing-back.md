@@ -50,8 +50,9 @@ one fails.
   Never create the form's other file, which would define the form twice
   ([managed and unmanaged builds](managed-and-unmanaged-builds.md#managed-and-unmanaged-builds))
 - <a id="wb-10"></a>WB-10 DO NOT write into the repository anything beyond the changes asked for, such as a journal
-  folder or a file of state ([LST-1](../../platform/local-development/where-local-state-lives.md#lst-1)). The build's
-  helpers, which fill in source files meant to be committed, are no such write
+  folder or a file of state
+  ([LST-1](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/where-local-state-lives.md#lst-1)). The
+  build's helpers, which fill in source files meant to be committed, are no such write
   ([what a build changes](../apis-and-tools/build-steps.md#what-a-build-changes))
 
 ## How Dataverse does it

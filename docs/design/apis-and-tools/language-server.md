@@ -2,10 +2,9 @@
 
 A language server tells an editor or a coding agent what is wrong while files change. It also lets them change the
 workspace without knowing its file layout. The kernel supplies the language features as an
-[API package](../../platform/glossary.md#behind-the-apis); the command line runs them as a language server process,
-within the budget of [performance](../structure/performance.md). An editor such as VS Code connects to that process. The
-command line, not the editor, is the entry point
-([RUN-1](../../platform/local-development/running-the-local-stack.md#run-1)).
+[API package](../../platform/glossary.md#behind-the-apis), within the budget of
+[performance](../structure/performance.md). TALXIS/cli runs them as a process
+([language server process](https://github.com/TALXIS/cli/blob/master/docs/design/language-server-process.md)).
 
 ## Example
 
@@ -34,17 +33,10 @@ them. A saved document goes to the change feed.
 - <a id="ls-1"></a>LS-1 DO treat an open document, saved or not, as the content of its file. Diagnostics for the file on
   disk would describe what the person no longer sees
 - <a id="ls-2"></a>LS-2 DO refresh the diagnostics of every file that depends on an edited file
-- <a id="ls-3"></a>LS-3 DO return a workspace edit that the editor asked for as text edits it applies, never write files
-  from the language server. A write to disk would overwrite changes the editor holds unsaved
+- <a id="ls-3"></a>LS-3 DO return a workspace edit that an editor asks for as text edits, and write no file from the
+  language features. A write to disk would overwrite changes the editor holds unsaved
 - <a id="ls-4"></a>LS-4 DO offer completion and navigation across the whole workspace, dependencies included. A form
   often names attributes of an entity from another solution
-- <a id="ls-5"></a>LS-5 DO give a coding agent the same diagnostics and workspace edits after each edit as an editor
-  gets
-- <a id="ls-6"></a>LS-6 DO keep the `version` that LSP requires for each open document. A workspace edit is checked by
-  content hashes all the same ([WE-8](../changing/workspace-edits.md#we-8))
-- <a id="ls-7"></a>LS-7 DO write a workspace edit from another client, such as `txc`, to disk, and merge it into an
-  editor's unsaved buffer through LSP `workspace/applyEdit`. Where both touch the same lines, write to disk only and
-  tell the user
 
 ## Acceptance
 
@@ -56,7 +48,7 @@ them. A saved document goes to the change feed.
 - [Diagnostics](../checking/diagnostics.md): what a diagnostic holds
 - [Workspace edits](../changing/workspace-edits.md): the edits the language server offers
 - [Performance](../structure/performance.md): the budget from a change to its diagnostics
-- [Running the local stack](../../platform/local-development/running-the-local-stack.md): the entry point, which runs
-  the language server
+- [Language server process](https://github.com/TALXIS/cli/blob/master/docs/design/language-server-process.md) in
+  TALXIS/cli: what an editor connects to, and what a coding agent gets
 - [TALXIS repositories](../../platform/repositories.md#repositories): the repositories of the command line and the
   editor extension

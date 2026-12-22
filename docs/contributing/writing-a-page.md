@@ -54,7 +54,7 @@ why it matters. Its headings follow in this order:
 | Loss check | A fact, decision or rule of the text before a change that the text after it no longer holds | [WD-20](#wd-20) |
 
 Continuous integration runs the first four in each repository
-([review](reviewing-pull-requests.md#pull-requests-that-change-documents)). The writer runs the links across the three
+([review](reviewing-pull-requests.md#pull-requests-that-change-documents)). The writer runs the links across the
 repositories ([WD-19](#wd-19)) and the loss check.
 
 ## Rules
@@ -66,8 +66,9 @@ repositories ([WD-19](#wd-19)) and the loss check.
 - <a id="wd-24"></a>WD-24 DO show as part of a solution, in an example, only what developers change through a
   deployment. Show what users or administrators change at runtime as records
   ([ACT-2](../design/metadata/adding-a-component-type.md#act-2))
-- <a id="wd-17"></a>WD-17 DO keep one fact in one place, in all three repositories, and link to it elsewhere. A parent
-  document states each child's point in one sentence and links to it
+- <a id="wd-17"></a>WD-17 DO keep one fact in one place, across all repositories, and link to it elsewhere
+  ([CN-40](working-across-repositories.md#cn-40)). A parent document states each child's point in one sentence and links
+  to it
 - <a id="wd-19"></a>WD-19 DO make every link and anchor resolve, in this repository and in the repositories it links
 - <a id="wd-20"></a>WD-20 DO keep every fact, decision and rule when rewording, in place or where it belongs. Drop one
   only as a duplicate, as wrong or as trivial

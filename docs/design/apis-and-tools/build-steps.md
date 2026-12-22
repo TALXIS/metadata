@@ -27,7 +27,7 @@ changes the source files. Dataverse is one runtime among others ([PR-7](../princ
 ## Rules
 
 - <a id="bst-1"></a>BST-1 DO make each change that a build makes to metadata a kernel step with explicit parameters,
-  which process hosts and the language server run too. They would otherwise see other metadata than the build packs
+  which every process host can run
 
 ## Related
 
@@ -36,4 +36,6 @@ changes the source files. Dataverse is one runtime among others ([PR-7](../princ
   solution zip from one folder
 - [Writing back](../formats/writing-back.md): what the kernel writes into source files
 - [Compiled content](../versions/compiled-content.md#compiled-content): what the build of a code project supplies
-- [Language server](language-server.md): a process host that runs the same steps
+- [Loading a workspace](https://github.com/TALXIS/cli/blob/master/docs/design/loading-a-workspace.md) in TALXIS/cli:
+  where the command line, the local process and the language server run the same steps
+  ([LDW-1](https://github.com/TALXIS/cli/blob/master/docs/design/loading-a-workspace.md#ldw-1))

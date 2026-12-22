@@ -39,9 +39,8 @@ kernel ([PR-11](../principles.md#pr-11)).
 
 ### Publishing
 
-The kernel writes the files of a metadata snapshot and reads them. Uploading them and telling which metadata version an
-environment runs belong to the deployment in TALXIS/cli. Caching and deciding who may read them belong to the host that
-serves the files.
+The kernel writes the files of a metadata snapshot and reads them. A deployment in TALXIS/cli uploads them
+([publishing metadata snapshots](https://github.com/TALXIS/cli/blob/master/docs/design/environments/publishing-metadata-snapshots.md)).
 
 ## Rules
 
@@ -61,14 +60,11 @@ serves the files.
   would show one user's changes to everybody
 - <a id="ms-8"></a>MS-8 DO keep the files of a metadata version immutable, and change only the file that names the
   metadata version an environment runs. A CDN and a browser then cache the rest forever
-- <a id="ms-9"></a>MS-9 DO NOT let a host serve a metadata snapshot to a caller who may not read that environment's
-  metadata. Entity names, attributes and forms describe a customer's business
 - <a id="ms-10"></a>MS-10 DO NOT treat a metadata snapshot as a source of truth, or change one in place. It is rebuilt
   from its metadata sources, so a change made only in it is lost
 
 ## Acceptance
 
-- The frontend opens the app module "Support desk" from a metadata snapshot in static storage, with no server code
 - Progressive loading fetches only the files of the component instances the page uses; complete loading answers the same
   queries
 - A metadata snapshot of a typical solution, about 200 component instances, loads within its budget in

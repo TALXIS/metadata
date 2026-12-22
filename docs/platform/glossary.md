@@ -1,7 +1,7 @@
 # Glossary
 
-The terms of the documents and of the code of this repository, of TALXIS/backend and of
-[TALXIS/frontend](https://github.com/TALXIS/frontend).
+The terms of the documents and of the code of this repository, of [TALXIS/cli](https://github.com/TALXIS/cli), of
+TALXIS/backend and of [TALXIS/frontend](https://github.com/TALXIS/frontend).
 
 ## Solutions and metadata
 
@@ -126,6 +126,9 @@ These follow the Power Platform admin center.
 |---|---|---|---|
 | <a id="environment"></a>Environment | One instance of a runtime, with its data and its deployed metadata: a Dataverse environment, a TALXIS environment, a local environment | | A workspace, a runtime |
 | <a id="local-environment"></a>Local environment | An environment of the backend on one machine, with a small database and sample data, which the command line starts. It stands in for a Dataverse environment in tests and prototypes | | A local host |
+| <a id="local-process"></a>Local process | The process on a developer's machine that a local environment runs in, one for each instance. It runs the local stack, keeps the workspace loaded between commands and follows its files. TALXIS/cli builds it, and the command line starts and stops it ([running the local stack](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/running-the-local-stack.md)) | | A process host, which is any process that runs the kernel or the backend |
+| <a id="local-stack"></a>Local stack | What runs a workload on one machine while people and coding agents change it: the local environment, the local host and a watcher for each code project in use ([running the local stack](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/running-the-local-stack.md)) | | A local environment |
+| <a id="instance"></a>Instance | One workspace folder in which one user runs the local stack, with a name, a host name and ports of its own ([parallel instances and ports](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/parallel-instances-and-ports.md)) | | A component instance |
 | <a id="development-environment"></a>Development environment | An environment of the development deployment stage, the only one whose metadata changes outside solution operations ([SO-4](../design/changing/solution-operations.md#so-4)) | | A local environment |
 | <a id="solution-state"></a>Solution state | What the kernel keeps for an environment between solution operations ([EST-1](../design/changing/state-of-an-environment.md#est-1)) | | Effective metadata |
 | <a id="file-store"></a>File store | Where an environment of the backend keeps the contents of file and image attributes, beside its database | | A file set |
@@ -217,7 +220,7 @@ These follow the Power Platform admin center.
 | <a id="nupkg"></a>Nupkg | A NuGet package, the `.nupkg` file | `NuPkg` | A solution zip, a PD package |
 | <a id="solution-nupkg"></a>Solution nupkg | A nupkg that carries one solution zip, built by the build SDK | | A solution zip |
 | <a id="metadata-only-solution-nupkg"></a>Metadata-only solution nupkg | A solution nupkg with only the metadata needed to check references to a solution, as a .NET reference assembly has signatures without code. Never installed | | A solution nupkg |
-| <a id="pd-package-nupkg"></a>PD package nupkg | A nupkg that carries a PD package. The command line's package import downloads it from NuGet and runs Package Deployer on it | | A solution nupkg |
+| <a id="pd-package-nupkg"></a>PD package nupkg | A nupkg that carries a PD package ([deploying solutions and PD packages](https://github.com/TALXIS/cli/blob/master/docs/design/environments/deploying-solutions-and-pd-packages.md)) | | A solution nupkg |
 | <a id="npm-package"></a>npm package | A package of the npm registry | `NpmPackage` | |
 | <a id="package-version"></a>Package version | The version of a nupkg or an npm package | | A solution version |
 | <a id="xml-element"></a><a id="xml-attribute"></a>XML element, XML attribute | The parts of an XML document such as FormXml. Always written in full | | A component element, an attribute |
