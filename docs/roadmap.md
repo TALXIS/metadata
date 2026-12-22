@@ -1,148 +1,192 @@
 # Roadmap
 
-## Milestone 1: Foundation (DONE)
+The roadmap gives the order of the kernel's milestones. Each milestone lists the topics of the
+[design](design/README.md), and those of [local development](platform/local-development/from-edit-to-screen.md) that
+cross the repositories, with the part of each topic it adds. A milestone is done when the Acceptance scenarios of those
+parts hold.
 
-Three packages published to NuGet (v0.1.3):
-- `TALXIS.Platform.Metadata` - core model (zero deps, netstandard2.0)
-- `TALXIS.Platform.Metadata.Serialization.Xml` - SolutionPackager XML read/write
-- `TALXIS.Platform.Metadata.Validation` - 21 XSD schemas + GUID/JSON validators
+The roadmap carries no dates and no status. What the code still lacks is in [Gaps](gaps.md), by milestone; work in
+flight is in the issue tracker.
 
-Wired into consumers: Build SDK references Validation, CLI has `workspace validate`.
+Each milestone starts with a thin slice ([GAP-5](contributing/design-gaps-and-roadmap.md#gap-5)).
 
-## Milestone 2: Expanded Model + Layering (DONE)
+Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on, and can overlap.
 
-- 12 new model classes: Form, SavedQuery, WebResource, Workflow, PluginAssembly, PluginType, SdkMessageProcessingStep, StepImage, SecurityRole, AppModule, SiteMap, GenericComponent
-- XmlWorkspaceReader expanded with 10 loaders (covers all 48 templates)
-- XmlWorkspaceWriter with roundtrip-safe save for all types
-- IComponentDefinition port (13 behavioral properties)
-- Solution layering: ComponentLayer, LayerStack, SolutionLayerManager
-- IComponentMerger interface + FormMerger using TreeMergeEngine
-- MergeableNode: format-agnostic tree for merge operations (no XML dependency in core)
-- Label data-loss bug fixed (multi-language support)
-- 228 tests passing
+## 1. Metadata without files
 
-## Milestone 3: MetadataRuntime + Solution Import
+The metadata needs no folder to come from and no document to be written from. Component types are known by name, and
+readers and writers work on file sets, one of them in memory.
 
-**Goal:** Replicate Dataverse solution framework behavior as a standalone runtime.
+| Topic | Part this milestone adds |
+|---|---|
+| [Component types](design/metadata/component-types.md) | Identified by name, a registry for each workspace |
+| [Component types in C#](design/metadata/component-types-in-csharp.md) | All but creating the component instances of every component type |
+| [Component instances](design/metadata/component-instances.md) | All |
+| [Subcomponents](design/metadata/subcomponents.md) | All but sub-parts with solution layers of their own |
+| [Origin of a component instance](design/metadata/origin-of-a-component-instance.md) | All |
+| [Component elements](design/metadata/component-elements.md) | All |
+| [Format packages](design/formats/format-packages.md) | The SolutionPackager folder |
+| [SolutionPackager layout](design/formats/solutionpackager-layout.md) | All |
+| [Writing back](design/formats/writing-back.md) | All |
+| [Metadata sources](design/workspace/metadata-sources.md) | File sets |
+| [Diagnostics](design/checking/diagnostics.md) | One C# type for every check |
+| [Nupkgs](design/structure/nupkgs.md) | All |
+| [Dataverse access library](design/libraries/dataverse-access-library.md) | All |
 
-- [ ] `MetadataRuntime` facade - wires providers, layer manager, mergers, query API
-- [ ] `ImportSolution(stream)` - deserialize ZIP, add layers, recompute active state
-- [ ] `UninstallSolution(name)` - remove layers, cascade checks, recompute
-- [ ] `GetEffective<T>(type, id)` - resolved component after layering
-- [ ] `DependencyGraph` - component reference tracking, cascade validation
-- [ ] `OnChanged` event - notify subscribers of component changes
-- [ ] Incremental recomputation (only affected components, not full rebuild)
-- [ ] `Serialization.Zip` package - solution ZIP pack/unpack
+## 2. Whole-workload workspace
 
-## Milestone 4: Workspace Manipulation API
+A workspace holds the solutions being built and everything they depend on, layered the way an environment would hold
+them. The kernel resolves the effective metadata and the dependency graph over all of them, offline except where a live
+environment is the metadata source.
 
-**Goal:** Type-safe component manipulation for CLI and template engine.
+| Topic | Part this milestone adds |
+|---|---|
+| [Workspace](design/workspace/workspace.md) | All |
+| [Workspace dependencies](design/workspace/workspace-dependencies.md) | All but PD packages |
+| [What a workspace can answer](design/workspace/what-a-workspace-can-answer.md) | All |
+| [Solution nupkgs](design/workspace/solution-nupkgs.md) | All |
+| [Dataverse's own solutions](design/workspace/dataverses-own-solutions.md) | All |
+| [Metadata sources](design/workspace/metadata-sources.md) | The rest of the topic |
+| [Captures of environments](design/workspace/captures-of-environments.md) | Live environments |
+| [Solution formats](design/formats/solution-formats.md) | The solution zip |
+| [Format packages](design/formats/format-packages.md) | The solution zip |
+| [Managed and unmanaged builds](design/formats/managed-and-unmanaged-builds.md) | All |
+| [Solution layers](design/layering/solution-layers.md) | All |
+| [Solution layer order](design/layering/solution-layer-order.md) | All |
+| [As developed and as installed](design/layering/as-developed-and-as-installed.md) | All |
+| [Uninstalling and deleting](design/layering/uninstalling-and-deleting.md) | All |
+| [Merging](design/layering/merging.md) | All |
+| [Form differences](design/platform-component-types/form-differences.md) | All |
+| [Form merging](design/platform-component-types/form-merging.md) | All |
+| [Form differences in a workspace](design/platform-component-types/form-differences-in-a-workspace.md) | All |
+| [Sitemap differences](design/platform-component-types/sitemap-differences.md) | All |
+| [App modules](design/platform-component-types/app-modules.md) | All |
+| [Option sets](design/platform-component-types/option-sets.md) | All |
+| [Security roles](design/platform-component-types/security-roles.md) | All |
+| [Ribbons](design/platform-component-types/ribbons.md) | All |
+| [Tracked dependencies](design/platform-component-types/tracked-dependencies.md) | All |
+| [Labels](design/metadata/labels.md) | All |
+| [Effective metadata](design/layering/effective-metadata.md) | All but resolution contexts |
+| [Draft, saved and published](design/versions/draft-saved-and-published.md) | The published and the unpublished state of a component instance |
+| [Dependency graph](design/dependencies/dependency-graph.md) | All but soft dependencies |
+| [Kinds of component types](design/metadata/kinds-of-component-types.md) | All |
+| [Adding a component type](design/metadata/adding-a-component-type.md) | All |
+| [Component types](design/metadata/component-types.md) | Configured component types |
+| [Subcomponents](design/metadata/subcomponents.md) | Sub-parts with solution layers of their own |
+| [Configured component types](design/configured-component-types/configured-component-types.md) | All |
+| [Component type settings](design/configured-component-types/component-type-settings.md) | All |
+| [Exported files](design/configured-component-types/exported-files.md) | All |
+| [Lifecycle plug-ins](design/configured-component-types/lifecycle-plug-ins.md) | All |
+| [Validation rules](design/checking/validation-rules.md) | All |
+| [Data package checks](design/libraries/data-package-checks.md) | Coverage from the workspace |
 
-- [x] Configuration Migration packages: typed model, patch-in-place reader/writer, structural validation ([docs](data-migration.md)); schema builder, package merge and import order; validation against `Workspace` metadata (`EffectiveMetadata` later)
+## 3. Feedback on edit
 
-### IWorkspaceContext interface
-Abstraction layer for I/O — model never touches filesystem directly.
+The language features are the first to run the whole path from a change to its diagnostics. TALXIS/cli runs them as the
+[language server process](https://github.com/TALXIS/cli/blob/master/docs/design/language-server-process.md). From this
+milestone on, that path meets its [budget](design/structure/performance.md#budgets). The change feed comes with the
+metadata deltas, so that programs beside the kernel follow changes from here on.
 
-- [ ] Define `IWorkspaceContext` (read/write/delete/list/exists)
-- [ ] `FileSystemContext` implementation (scripts, `dotnet new`, direct disk)
-- [ ] `InMemoryContext` implementation (language server, tests — no disk)
-- [ ] `TransactionalContext` implementation (CLI — buffered writes, rollback on failure)
-- [ ] Migrate `XmlWorkspaceReader` / `XmlWorkspaceWriter` to `IWorkspaceContext`
+| Topic | Part this milestone adds |
+|---|---|
+| [Language server](design/apis-and-tools/language-server.md) | All: the API package of the language features |
+| [Metadata versions](design/versions/metadata-versions.md) | All |
+| [Change feed](design/versions/change-feed.md) | All |
+| [Draft, saved and published](design/versions/draft-saved-and-published.md) | The rest of the topic |
+| [Comparing states](design/versions/comparing-states.md) | All |
+| [Compiled content](design/versions/compiled-content.md) | All |
+| [Delta solutions](design/changing/delta-solutions.md) | All |
+| [State of an environment](design/changing/state-of-an-environment.md) | What the last delivery sent to a development environment |
+| [From an edit to the screen](platform/local-development/from-edit-to-screen.md) | All but the budget of the whole path |
+| [Workspace edits](design/changing/workspace-edits.md) | Described as data, returned as text edits |
+| [Diagnostics](design/checking/diagnostics.md) | Ranges |
+| [Query library](design/libraries/query-library.md) | Ranges |
+| [Solution operations](design/changing/solution-operations.md) | Direct changes in a development environment |
+| [Performance](design/structure/performance.md) | The budgets of a change |
 
-### Dirty tracking
-Write only modified files. `Load → Save` with no changes = zero git diff.
+## 4. Offline loop
 
-- [ ] Dirty flag per component
-- [ ] `Workspace.GetModifiedFiles()` — list files to write
-- [ ] Writer respects dirty flag — skips unmodified
+A workload is built or changed, checked, run and clicked through on one machine with no network. The kernel also runs in
+a browser from this milestone on.
 
-### Component builders (fluent API)
-- [ ] `EntityBuilder` — fluent API for entity + attribute creation
-- [ ] `FormBuilder` — fluent API for form construction (add/remove/move control, add tab/section)
-- [ ] Migrate template post-action scripts to typed API
+This milestone and milestones of three other repositories need each other:
 
-### MergeableNode manipulation API
-Extended API for editing the form body tree.
-
-- [ ] `AddControl(sectionId, control)`, `RemoveControl(controlId)`, `MoveControl(controlId, targetSectionId, position)`
-- [ ] `FindNode(predicate)`, `FindNodesByAttribute(attrName, pattern)` — tree search
-
-## Milestone 5: CDN Snapshot Format
-
-**Goal:** Fast, CDN-friendly serialization for SPA and WASM scenarios.
-
-- [ ] Content-addressable component store (hash-based file names)
-- [ ] Manifest + indices for filtered loading (by-type, by-entity, by-app)
-- [ ] Binary serialization (MessagePack or custom) - no XML parser needed
-- [ ] Sub-100ms cold start for typical solution
-- [ ] `Serialization.Snap` package
-- [ ] Version-tagged URLs for immutable CDN caching
-
-## Milestone 6: Provider.Dataverse
-
-**Goal:** Bidirectional sync with live Dataverse environments.
-
-- [ ] `RetrieveMetadataChangesRequest` for entities/attributes/relationships
-- [ ] `RetrieveMultiple` for forms, views, plugins, roles
-- [ ] Incremental sync via server version tokens
-- [ ] Drift detection (compare workspace vs live)
-- [ ] Write metadata back (create/update entities, attributes)
-
-## Milestone 7: Language Server
-
-**Goal:** Real-time diagnostics and completions in VS Code.
-
-### LSP server scaffold
-- [ ] New project `TALXIS.Platform.Metadata.LanguageServer`
-- [ ] LSP framework (OmniSharp or `Microsoft.VisualStudio.LanguageServer.Protocol`)
-- [ ] Initialize: `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didClose`
-- [ ] Workspace load at startup (via `InMemoryContext`)
-
-### Diagnostics
-- [ ] XSD validation errors → LSP diagnostics with source location
-- [ ] Duplicate GUID detection → diagnostics
-- [ ] Dangling references (control → non-existent attribute) → warning
-- [ ] Model-load errors from `Workspace.LoadErrors` → diagnostics
-- [ ] Leverage `SourceLocation` from core model for precise positions
-
-### Completions
-- [ ] Entity logical names in lookups and references
-- [ ] Attribute logical names in `datafieldname` attributes
-- [ ] FormId / ViewId reference completions
-- [ ] OptionSet values
-- [ ] ClassId completions for control types
-
-### Go-to-definition
-- [ ] `datafieldname="ntg_vatvalue"` → jump to attribute definition in Entity.xml
-- [ ] Lookup reference → target entity
-- [ ] FormId reference → form file
-- [ ] OptionSet reference → global/local option set definition
-
-### File watching + incremental reload
-- [ ] `workspace/didChangeWatchedFiles` handler
-- [ ] Incremental reload — only changed files, not full workspace
-- [ ] Leverage `InMemoryContext` for fast model update
-- [ ] Invalidate diagnostics for changed files
-
-### VS Code extension
-- [ ] Extension manifest (`package.json`) — language ID for `.xml` in `Declarations/` context
-- [ ] LSP client configuration
-- [ ] Activation on `Solution.xml` detection in workspace
-
-## Milestone 8: Code Generation
-
-**Goal:** Generate typed code from metadata model.
-
-- [ ] `CodeGen.CSharp` - Roslyn SyntaxFactory (not CodeDOM), split files per entity
-- [ ] `CodeGen.TypeScript` - TS interfaces + Zod schemas
-- [ ] Roundtrip: Entity.xml -> Core Model -> Entity.cs
-
-## Related Repositories
-
-| Repository | Role | Integration point |
+| Repository | Needs from the kernel | Gives this milestone |
 |---|---|---|
-| [TALXIS/tools-cli](https://github.com/TALXIS/tools-cli) | CLI commands, MCP server | References all packages |
-| [TALXIS/tools-devkit-build](https://github.com/TALXIS/tools-devkit-build) | MSBuild SDK | References Validation |
-| [TALXIS/tools-devkit-templates](https://github.com/TALXIS/tools-devkit-templates) | dotnet new templates | Post-actions will use Workspace API |
-| INT0014-MetadataService | SPA metadata proxy | Will use core model as shared types |
-| INT0014-EnvironmentDataService | Dataverse replacement runtime | Will use MetadataRuntime for solution import |
+| TALXIS/cli, its local stack | The workspace and the build steps, and the metadata versions (milestone 3) that keep the workspace current | The local process, which a local environment runs in |
+| TALXIS/backend, a local environment that takes solutions | The workspace, and the API packages of the metadata API and of the solution messages, with the import and uninstall of this milestone | The nupkgs that the local process loads |
+| TALXIS/backend, the data API of a local environment | Also the change feed (milestone 3) and the query library | The data API |
+| TALXIS/frontend, milestones 2 to 4 | The browser build of this milestone | The rendering of declarations, the local host, and data providers for the backend, which the click-through needs |
+
+| Topic | Part this milestone adds |
+|---|---|
+| [Purpose](design/purpose.md) | The coding agent of the example, offline |
+| [Workspace edits](design/changing/workspace-edits.md) | Entities, attributes, forms, views, app modules, sitemaps, security roles and plug-in steps |
+| [Target solution](design/changing/target-solution.md) | All |
+| [Component types in C#](design/metadata/component-types-in-csharp.md) | Creating the component instances a workload consists of |
+| [Command line and build](design/apis-and-tools/command-line-and-build.md) | All |
+| [Build steps](design/apis-and-tools/build-steps.md) | All |
+| [Building code projects](platform/local-development/building-code-projects.md) | All: what TALXIS/sdk and TALXIS/templates give |
+| [From an edit to the screen](platform/local-development/from-edit-to-screen.md) | The budget of the whole path |
+| [Code generation](design/apis-and-tools/code-generation.md) | All |
+| [Metadata API](design/apis-and-tools/metadata-api.md) | Served by a local environment, and answered in a browser |
+| [Solution messages](design/apis-and-tools/solution-messages.md) | Import and uninstall of a solution zip |
+| [Diagnostics](design/checking/diagnostics.md) | Every unresolved reference |
+| [Supported runtimes](design/structure/supported-runtimes.md) | The browser build |
+
+## 5. Solution lifecycle
+
+What happens to a workload over time, reproduced as Dataverse does it: managed properties, every solution operation and
+every solution message, and PD packages.
+
+| Topic | Part this milestone adds |
+|---|---|
+| [Managed properties](design/layering/managed-properties.md) | All |
+| [Solution operations](design/changing/solution-operations.md) | The rest of the topic |
+| [State of an environment](design/changing/state-of-an-environment.md) | The rest of the topic |
+| [Solution messages](design/apis-and-tools/solution-messages.md) | The full set, export and PD packages |
+| [Workspace dependencies](design/workspace/workspace-dependencies.md) | A PD package as an entry point |
+| [Dependencies between solutions](design/dependencies/dependencies-between-solutions.md) | All |
+| [References from outside a solution](design/dependencies/references-from-outside-a-solution.md) | All |
+| [Dependency graph](design/dependencies/dependency-graph.md) | Soft dependencies |
+
+## 6. Metadata as a service
+
+Programs beside the kernel get their metadata from it: the metadata API as a service that follows changes, and
+metadata snapshots for a fast start. Last come metadata snapshots in static storage, which the frontend reads with the
+kernel in the browser, progressively or completely.
+
+| Topic | Part this milestone adds |
+|---|---|
+| [Captures of environments](design/workspace/captures-of-environments.md) | Captures kept current |
+| [Metadata API](design/apis-and-tools/metadata-api.md) | `RetrieveMetadataChanges` |
+| [Metadata snapshots](design/formats/metadata-snapshots.md) | All |
+
+## 7. Workload contract
+
+Every channel gets the same workload: declarative business rules with one meaning for all, and behavior told apart from
+presentation in forms, views and commands.
+
+| Topic | Part this milestone adds |
+|---|---|
+| [Workload contract](design/apis-and-tools/workload-contract.md) | All |
+| [Behavior and presentation](design/metadata/behavior-and-presentation.md) | All |
+
+## 8. Deployed metadata and user layers
+
+People adjust forms, views, navigation and commands for themselves in user layers, where deployed metadata allows it.
+The effective metadata then depends on who asks, and in which app module.
+
+| Topic | Part this milestone adds |
+|---|---|
+| [User layers](design/layering/user-layers.md) | All |
+| [What a user layer may change](design/layering/what-a-user-layer-may-change.md) | All |
+| [Effective metadata](design/layering/effective-metadata.md) | Resolution contexts |
+
+## 9. Additional formats and runtimes
+
+A second on-disk format and a second runtime arrive as extensions, from outside the core package.
+
+| Topic | Part this milestone adds |
+|---|---|
+| [Extensions](design/structure/extensions.md) | All |

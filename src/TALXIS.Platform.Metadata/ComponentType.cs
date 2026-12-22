@@ -1,8 +1,7 @@
 namespace TALXIS.Platform.Metadata;
 
 /// <summary>
-/// All component type codes from SolutionPackager.
-/// Values match the decompiled <c>Microsoft.Crm.Tools.SolutionPackager.ComponentType</c> enum.
+/// The component type codes that solutions use, as SolutionPackager writes them.
 /// </summary>
 public enum ComponentType
 {
