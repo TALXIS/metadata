@@ -1,10 +1,11 @@
 # Command line and build
 
 The command line tool and the build SDK are the two [process hosts](../../platform/glossary.md#user-interface) that
-developers and agents run most. The command line loads a workspace, runs workspace edits and validation rules, and
-prints diagnostics. A build does the same for one project and its dependencies. Both live in other repositories
-([TALXIS repositories](../../platform/repositories.md#repositories)) and take everything about solutions from the
-kernel.
+developers and agents run most. For source files, the command line loads a workspace, runs workspace edits and
+validation rules, and prints diagnostics. A build does the same for one project and its dependencies. Both live in other
+repositories ([TALXIS repositories](../../platform/repositories.md#repositories)) and take what solution files mean from
+the kernel. Commands of the command line that work only against an environment need no workspace, and this page isn't
+about them.
 
 ## Example
 

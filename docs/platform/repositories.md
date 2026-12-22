@@ -25,11 +25,11 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 | Learn | [TALXIS/lab](https://github.com/TALXIS/lab) | A workshop that builds a workload with coding agents. Its checkpoints run the acceptance scenarios of all repositories together |
 | Learn | [TALXIS/docs](https://github.com/TALXIS/docs) | The public documentation at docs.talxis.com |
 | Learn | TALXIS/docs-patterns-practices, private | Patterns and practices for building workloads |
-| Build | [TALXIS/cli](https://github.com/TALXIS/cli) | `txc`, the command line: workspace edits as commands, templates mapped to them, deployment, sign-in, local environments with the [local process](glossary.md#local-process) they run in, the language server's process |
+| Build | [TALXIS/cli](https://github.com/TALXIS/cli) | `txc`, the command line. Against Dataverse alone: sign-in, environments, solutions, schema, records, settings, users and roles. With source files: workspace edits as commands, templates mapped to them, deployment, local environments with the [local process](glossary.md#local-process) they run in, the language server's process. The MCP server offers both to coding agents |
 | Build | [TALXIS/sdk](https://github.com/TALXIS/sdk) | The build SDK: building, validating and packing solution projects, solution versions, and the graph of solutions the kernel loads, resolved from references |
 | Build | [TALXIS/templates](https://github.com/TALXIS/templates) | The template pack |
 | Build | [TALXIS/skills](https://github.com/TALXIS/skills) | Skills and plugins for coding agents in Claude Code and GitHub Copilot |
-| Build | [TALXIS/agentbox](https://github.com/TALXIS/agentbox) | The container coding agents run in: tools, offline caches, the backend |
+| Build | [TALXIS/agentbox](https://github.com/TALXIS/agentbox) | A place ready for coding agents to work in, as a container image or a setup script: tools, offline caches, the backend. No other repository requires it |
 | Build | [TALXIS/ubml](https://github.com/TALXIS/ubml) | UBML, a notation for what a business needs, which gives coding agents direction |
 | Understand and check | [TALXIS/metadata](https://github.com/TALXIS/metadata), the kernel | What solutions mean, as a library without a process: solution layers, effective metadata, validation, workspace edits, typed code, and the answers at its [seams](interfaces-between-repositories.md#seams). Beside it, the query library and the data packages library |
 | Run | TALXIS/backend, private | The server side of the TALXIS runtime: the nupkgs that the local process loads, the hosted service, Dataverse's Web API and organization service, messages with plug-ins and business rules, records and their security, sign-in by token, environment snapshots, the agent server |
@@ -55,8 +55,13 @@ frontend's UI components also run inside Unified Interface, as the frontend's to
 [Unified Interface](https://github.com/TALXIS/frontend/blob/master/docs/design/hosts/unified-interface.md)
 describes.
 
+Which runtime a workload is deployed to and which tools a team builds it with are two separate choices. A workload that
+runs on Dataverse with Power Apps gets every development tool: the command line, the build SDK, the language server and
+the local stack. The team tries it on one machine, and deploys it to Dataverse, where Unified Interface draws its
+screens.
+
 The kernel belongs to neither runtime, and both use it. A [local environment](glossary.md#local-environment) is the
-backend on one machine.
+backend on one machine, for a workload of either runtime.
 
 ## Related
 
