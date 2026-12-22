@@ -37,12 +37,12 @@ back (L27).
 
 ## Acceptance
 
-- Where soft delete is enabled, the escalation plan that `SupportDeskSla` deletes is gone until a solution above holds
+- Where soft delete is enabled, the gantt of tickets that `SupportDeskSla` deletes is gone until a solution above holds
   it again. Uninstalling `SupportDesk` deletes it for good (L28)
 
 ## Related
 
-- [Solution layers](solution-layers.md): the stack, its base and its top, with the escalation plan as the example
+- [Solution layers](solution-layers.md): the stack, its base and its top, with the gantt of tickets as the example
 - [Solution operations](../changing/solution-operations.md): uninstall and upgrade, which remove solution layers
 - [Dependencies between solutions](../dependencies/dependencies-between-solutions.md): what a removal must not break
 - [Component type settings](../configured-component-types/component-type-settings.md): the setting that enables soft

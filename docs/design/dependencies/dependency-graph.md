@@ -16,7 +16,7 @@ In the [support desk](../purpose.md#example), the component instances of `Suppor
 | The attribute `sd_priority` | The global option set `sd_prioritylevel` |
 | The view "Active tickets" | The attribute `sd_priority`, which it filters by |
 | The app module "Support desk" | The main form of tickets and the view "Active tickets" |
-| A step of the [escalation plan](../configured-component-types/configured-component-types.md#example), a component instance of a configured component type | The escalation plan, its parent in a parent-child relationship |
+| A column of the [gantt of tickets](../configured-component-types/configured-component-types.md#example), a component instance of a configured component type | The gantt of tickets, its parent in a parent-child relationship |
 
 Deleting `sd_priority` is refused while the form and the view use it ([DPS-4](dependencies-between-solutions.md#dps-4)).
 

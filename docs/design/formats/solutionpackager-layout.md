@@ -21,7 +21,7 @@ XML element in `customizations.xml`, the folder, the file name pattern and one o
 | Shape | Example from the support desk |
 |---|---|
 | One file for all component instances (F10) | `Other/SiteMap.xml` |
-| One file for each component instance (F11) | `OptionSets/sd_priority.xml` |
+| One file for each component instance (F11) | `OptionSets/sd_prioritylevel.xml` |
 | A folder for each component instance, with files for its subcomponents (F12) | `Entities/sd_ticket/Entity.xml`, and the main form of tickets in `Entities/sd_ticket/FormXml/main` |
 | A content file beside a data file (F13) | `WebResources/sd_/scripts/ticket.js` beside `ticket.js.data.xml` |
 

@@ -63,6 +63,9 @@ repositories ([WD-19](#wd-19)) and the loss check.
   it doesn't need
 - <a id="wd-6"></a>WD-6 DO keep a document within the [limits](#limits)
 - <a id="wd-16"></a>WD-16 DO NOT introduce the support desk again outside the kernel's purpose page; link to it
+- <a id="wd-24"></a>WD-24 DO show as part of a solution, in an example, only what developers change through a
+  deployment. Show what users or administrators change at runtime as records
+  ([ACT-2](../design/metadata/adding-a-component-type.md#act-2))
 - <a id="wd-17"></a>WD-17 DO keep one fact in one place, in all three repositories, and link to it elsewhere. A parent
   document states each child's point in one sentence and links to it
 - <a id="wd-19"></a>WD-19 DO make every link and anchor resolve, in this repository and in the repositories it links

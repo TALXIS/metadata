@@ -12,10 +12,11 @@ Most configuration is records of an ordinary entity instead. A new component typ
 
 ## Example
 
-In the [support desk](../purpose.md#example), the escalation plan is a task plan that only deployments change. The
-frontend ships a configured component type for task plans, here the entity `talxis_taskplan`
+In the [support desk](../purpose.md#example), the gantt of tickets shows open tickets on a time axis. It names the
+attributes where a bar starts and ends, so only deployments change it. The frontend ships a configured component type
+for gantts, here the entity `talxis_gantt`
 ([where composite definitions are stored](https://github.com/TALXIS/frontend/blob/master/docs/design/rendering/where-composite-definitions-are-stored.md)).
-The escalation plan is a component instance of it, with the export key value `sd_escalation`. The
+The gantt of tickets is a component instance of it, with the export key value `sd_ticketgantt`. The
 [settings](component-type-settings.md#example) and the [files](exported-files.md#example) of the example are in topics
 of their own.
 
@@ -73,8 +74,8 @@ exports and uninstalls the component instances of every configured component typ
 
 ## Acceptance
 
-- The escalation plan has one component instance id, `sd_escalation`, whether read from source files, a solution zip or
-  an environment
+- The gantt of tickets has one component instance id, `sd_ticketgantt`, whether read from source files, a solution zip
+  or an environment
 
 ## Related
 

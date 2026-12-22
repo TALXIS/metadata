@@ -12,11 +12,12 @@ both hold three component instances:
 
 | Component instance | Layer merge behavior | `SupportDesk` | `SupportDeskSla` | Effective |
 |---|---|---|---|---|
-| The [escalation plan](../configured-component-types/configured-component-types.md#example), a component instance of a [configured component type](../../platform/glossary.md#configured-component-type) | Top wins | Escalate after 8 hours | Escalate after 4 hours | After 4 hours |
+| The [gantt of tickets](../configured-component-types/configured-component-types.md#example), a component instance of a [configured component type](../../platform/glossary.md#configured-component-type) | Top wins | A bar ends at `sd_duedate` | A bar ends at `sd_resolveby` | A bar ends at `sd_resolveby` |
 | The view "Active tickets" | Top wins | Columns title and priority | Columns title, priority and due date | The view of `SupportDeskSla` |
 | The main form of tickets | Merged | Tab "General" with section "Details" | Adds section "SLA" to tab "General" | Both sections |
 
-Uninstalling `SupportDeskSla` brings back 8 hours and the view with two columns, and removes the section "SLA".
+Uninstalling `SupportDeskSla` ends the bars at `sd_duedate` again, brings back the view with two columns and removes the
+section "SLA".
 
 ## How it works
 

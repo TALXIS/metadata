@@ -8,7 +8,9 @@ configuration as records of an entity instead.
 The team of the [support desk](../purpose.md#example) wants checklists that support engineers tick off while they triage
 a ticket. A checklist is not a new component type. Support managers change checklists in production, so they are records
 of an entity `sd_checklist`. If every environment must start with the same checklists, a
-[data package](../../platform/glossary.md#code-structure) moves those records with the deployment.
+[data package](../../platform/glossary.md#code-structure) moves those records with the deployment. Its schema tells the
+import not to update existing records ([CM13](../libraries/data-packages-library.md#how-dataverse-does-it)), so a
+deployment keeps what the managers changed.
 
 ## How it works
 

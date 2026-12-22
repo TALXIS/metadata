@@ -6,13 +6,13 @@ solution zip. This topic says what it writes, and in which file.
 ## Example
 
 In the [support desk](../purpose.md#example), the source files of `SupportDesk` hold the
-[escalation plan](configured-component-types.md#example), whose export key value is `sd_escalation`:
+[gantt of tickets](configured-component-types.md#example), whose export key value is `sd_ticketgantt`:
 
 | File | Holds |
 |---|---|
-| `talxis_taskplans/sd_escalation/talxis_taskplan.xml` | The record of the escalation plan |
-| `talxis_taskplans/sd_escalation/talxis_definition.json` | The plan as JSON, which the kernel checks against the task plan's JSON schema |
-| `talxis_taskplans/sd_escalation/talxis_taskplansteps/<step>/talxis_taskplanstep.xml` | One step, with solution layers of its own |
+| `talxis_gantts/sd_ticketgantt/talxis_gantt.xml` | The record of the gantt of tickets |
+| `talxis_gantts/sd_ticketgantt/talxis_definition.json` | Its settings as JSON, which the kernel checks against the gantt's JSON schema |
+| `talxis_gantts/sd_ticketgantt/talxis_ganttcolumns/<column>/talxis_ganttcolumn.xml` | One column, with solution layers of its own |
 
 ## How it works
 
@@ -30,11 +30,11 @@ solution zip, by the [file scope](../../platform/glossary.md#file-scope) and the
 back (F05, [F08](../formats/solutionpackager-layout.md#how-dataverse-does-it)). The format package therefore reads one
 layout from a solution zip and from a folder.
 
-| File scope | Where a component instance is | The escalation plan of the [example](configured-component-types.md#example) |
+| File scope | Where a component instance is | The gantt of tickets of the [example](configured-component-types.md#example) |
 |---|---|---|
-| None | An XML element named after its entity, inside one named after the entity set in `customizations.xml` (F25). SolutionPackager treats that XML element as one it doesn't know ([F17](../formats/solutionpackager-layout.md#how-dataverse-does-it)) | `<talxis_taskplan>` inside `<talxis_taskplans>` |
-| Individual | `<entity set>/<export key values>/<logical name>.xml`, or `.json`. The folders of its children lie inside its own (F05, F24) | `talxis_taskplans/sd_escalation/talxis_taskplan.xml` |
-| Global | One file for all, `Assets/<entity set>.xml` or `.json` (F05) | `Assets/talxis_taskplans.xml` |
+| None | An XML element named after its entity, inside one named after the entity set in `customizations.xml` (F25). SolutionPackager treats that XML element as one it doesn't know ([F17](../formats/solutionpackager-layout.md#how-dataverse-does-it)) | `<talxis_gantt>` inside `<talxis_gantts>` |
+| Individual | `<entity set>/<export key values>/<logical name>.xml`, or `.json`. The folders of its children lie inside its own (F05, F24) | `talxis_gantts/sd_ticketgantt/talxis_gantt.xml` |
+| Global | One file for all, `Assets/<entity set>.xml` or `.json` (F05) | `Assets/talxis_gantts.xml` |
 
 With file scope Individual, a file attribute and an attribute exported as a file lie in the folder of their
 component instance (F27). The configuration records of a configured component type are component instances too, in

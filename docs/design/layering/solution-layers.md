@@ -8,20 +8,20 @@ component instance, and [merging](merging.md) resolves each stack into what user
 ## Example
 
 In the [support desk](../purpose.md#example), `SupportDesk` creates the attribute `sd_priority` and the
-[escalation plan](../configured-component-types/configured-component-types.md#example). The plan is a component instance
-of a [configured component type](../../platform/glossary.md#configured-component-type). `SupportDeskSla`, installed
-later, changes both. In another team's development environment both solutions are installed as managed, and a developer
-there changes `sd_priority` directly:
+[gantt of tickets](../configured-component-types/configured-component-types.md#example). The gantt is a
+component instance of a [configured component type](../../platform/glossary.md#configured-component-type).
+`SupportDeskSla`, installed later, changes both. In another team's development environment both solutions are installed
+as managed, and a developer there changes `sd_priority` directly:
 
-| Solution layer, from the top | Requirement level of `sd_priority` | Time to escalate of the escalation plan |
+| Solution layer, from the top | Requirement level of `sd_priority` | Where a bar of the gantt ends |
 |---|---|---|
 | The unmanaged layer, which Dataverse shows as Active | `ApplicationRequired` | Not in this solution layer |
-| The managed layer of `SupportDeskSla` | `Recommended` | 4 hours |
-| The managed layer of `SupportDesk`, the base | `None` | 8 hours |
+| The managed layer of `SupportDeskSla` | `Recommended` | `sd_resolveby` |
+| The managed layer of `SupportDesk`, the base | `None` | `sd_duedate` |
 
-In each stack the top solution layer wins: the attribute is required, and the plan escalates after 4 hours. Removing the
-unmanaged layer, with Dataverse's command Remove active customizations, makes the attribute recommended. Uninstalling
-`SupportDeskSla` then makes it optional, and the plan escalates after 8 hours again.
+In each stack the top solution layer wins: `sd_priority` is required, and a bar ends at `sd_resolveby`. Removing the
+unmanaged layer, with Dataverse's command Remove active customizations, makes `sd_priority` recommended. Uninstalling
+`SupportDeskSla` then makes it optional, and a bar ends at `sd_duedate` again.
 
 ## How it works
 

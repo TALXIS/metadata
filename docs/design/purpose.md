@@ -23,12 +23,13 @@ prefix `sd_`. Each topic names only the parts it needs.
 
 | Part | In the support desk |
 |---|---|
-| Solutions | `SupportDesk`, and `SupportDeskSla`, installed after it, which adds service level agreements |
+| Solutions | `SupportDesk`, and `SupportDeskSla`, installed after it, which adds what service level agreements need, such as the attribute `sd_resolveby` |
 | Entity | `sd_ticket`, the tickets that customers raise |
 | Attribute | `sd_priority` of tickets, an option set attribute with the options Low, Normal and High |
 | Form | The main form of tickets |
 | View | "Active tickets" |
 | App module | "Support desk" |
+| Records | Tickets, and what support managers change at runtime: agreed response times, checklists, escalation rules and who is on call. No solution holds them ([ACT-2](metadata/adding-a-component-type.md#act-2)) |
 
 The team has run the support desk for years. A user reports that new tickets always get the priority "Low". A
 [coding agent](../platform/glossary.md#coding-agent) gets the repository and the report, in a container with no network:

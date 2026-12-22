@@ -9,7 +9,7 @@ change that Dataverse would ignore or refuse before anyone deploys it.
 
 In the [support desk](../purpose.md#example), the team turns off "Display name can be modified" on the entity
 `sd_ticket`. It turns off "Can be customized" on the attribute `sd_priority` and on the
-[escalation plan](../configured-component-types/configured-component-types.md#example), a component instance of a
+[gantt of tickets](../configured-component-types/configured-component-types.md#example), a component instance of a
 [configured component type](../../platform/glossary.md#configured-component-type). Then it ships `SupportDesk` as a
 managed solution. A customer's developer builds a solution over it:
 
@@ -18,7 +18,7 @@ managed solution. A customer's developer builds a solution over it:
 | Renames `sd_ticket` to "Case" | Display name can be modified: off | Left out, and reported |
 | Adds the view "My tickets" to `sd_ticket` | New views can be created: on | Applied |
 | Makes `sd_priority` required | Can be customized: off | Left out, and reported |
-| Makes the escalation plan escalate after 2 hours | Can be customized: off | Refused, and reported |
+| Ends the bars of the gantt at `cu_visitdate` | Can be customized: off | Refused, and reported |
 
 A later update of `SupportDesk` may turn these managed properties back on, because it comes from the same publisher. It
 can't turn off one that is on.

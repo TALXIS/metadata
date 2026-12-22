@@ -42,7 +42,7 @@ The kernel computes the workload contract from the [effective metadata](../layer
 ### Layout and composite definitions
 
 Presentation is metadata as well. What Dataverse declares, such as forms, views and sitemaps, are component instances of
-built-in component types. A front end adds more, such as a task plan, a map or the setup of a list, each configured by a
+built-in component types. A front end adds more, such as a gantt, a map or the setup of a list, each configured by a
 [composite definition](../../platform/glossary.md#user-interface). A composite definition is held as
 [ACT-4](../metadata/adding-a-component-type.md#act-4) says.
 

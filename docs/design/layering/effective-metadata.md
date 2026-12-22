@@ -8,15 +8,15 @@ solution layers.
 ## Example
 
 In the [support desk](../purpose.md#example), `SupportDesk` brings the main form of tickets and the
-[escalation plan](../configured-component-types/configured-component-types.md#example). The plan is a component instance
-of a [configured component type](../../platform/glossary.md#configured-component-type). `SupportDeskSla` adds the
-section "SLA" to the form and makes the plan escalate after 4 hours. An unmanaged change in a development environment
-renames the tab "General" to "Overview".
+[gantt of tickets](../configured-component-types/configured-component-types.md#example). The gantt is a
+component instance of a [configured component type](../../platform/glossary.md#configured-component-type).
+`SupportDeskSla` adds the section "SLA" to the form and ends the bars of the gantt at its attribute `sd_resolveby`. An
+unmanaged change in a development environment renames the tab "General" to "Overview".
 
 | Question | The kernel's answer |
 |---|---|
 | What is the main form of tickets? | One form: tab "Overview" with the sections "Details" and "SLA" |
-| What is the escalation plan? | The record in the managed layer of `SupportDeskSla`, whole: escalate after 4 hours |
+| What is the gantt of tickets? | The record in the managed layer of `SupportDeskSla`, whole: a bar ends at `sd_resolveby` |
 | Where does the section "SLA" come from? | From `SupportDeskSla`. No solution layer beneath it has that section |
 | What does a support agent see in the app module "Support desk"? | The same form with the agent's own user layer applied, such as the section "SLA" collapsed |
 

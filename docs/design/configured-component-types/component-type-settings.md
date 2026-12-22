@@ -5,16 +5,16 @@ identified, exported, layered and deleted. This topic lists the settings, and sa
 
 ## Example
 
-The author of `talxis_taskplan`, the configured component type of the
-[escalation plan](configured-component-types.md#example), chose:
+The author of `talxis_gantt`, the configured component type of the
+[gantt of tickets](configured-component-types.md#example), chose:
 
 | Setting | Choice |
 |---|---|
 | Export key | The unique name attribute `talxis_uniquename`, in an alternate key marked for export |
 | File format and file scope | XML, Individual |
-| `talxis_definition`, the plan as JSON | Exported as a file with the extension `.json`, in UTF-8 |
-| `talxis_lastrun`, which a service sets | Not exported, not layered |
-| Steps, the entity `talxis_taskplanstep` | Children under a parent-child relationship, with soft delete |
+| `talxis_definition`, the settings as JSON | Exported as a file with the extension `.json`, in UTF-8 |
+| `talxis_lastcheckedon`, which a service sets | Not exported, not layered |
+| Columns, the entity `talxis_ganttcolumn` | Children under a parent-child relationship, ordered by `talxis_order`, with soft delete |
 
 ## How it works
 
@@ -47,7 +47,7 @@ The author of `talxis_taskplan`, the configured component type of the
 - <a id="ccs-5"></a>CCS-5 DO NOT change the file format, the file scope or the export key once a solution with
   component instances is released. Every folder moves, and references in installed environments break
 - <a id="ccs-6"></a>CCS-6 DO leave out of the export an attribute whose value belongs to one environment, such as the
-  time a service last ran
+  time a service last checked it
 - <a id="ccs-7"></a>CCS-7 DO mark an attribute that a service writes at runtime as not layered
   ([T11](#how-dataverse-does-it)). Each write would otherwise create an unmanaged layer above the managed layers
 - <a id="ccs-8"></a>CCS-8 DO make a part that solutions above change separately a child of a parent-child relationship,
@@ -70,7 +70,8 @@ The author of `talxis_taskplan`, the configured component type of the
 
 ## Acceptance
 
-- An environment where a service changed `talxis_lastrun` shows no difference from the source files that deployed it
+- An environment where a service changed `talxis_lastcheckedon` shows no difference from the source files that deployed
+  it
 
 ## Related
 
