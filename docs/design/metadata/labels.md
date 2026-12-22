@@ -21,8 +21,8 @@ name is "Priority", taken from the source's base language. The Czech text is dro
 ### One label, every language
 
 The texts of a label are matched by language code
-([M06](../platform-component-types/form-sitemap-and-app-module-differences.md#how-dataverse-does-it)). The base language
-is a fact of the environment, which its [runtime profile](../../platform/glossary.md#solutions-and-metadata) holds.
+([M06](../platform-component-types/form-differences.md#how-dataverse-does-it)). The base language is a fact of the
+environment, which its [runtime profile](../../platform/glossary.md#solutions-and-metadata) holds.
 
 ### Labels in source files
 
@@ -47,7 +47,7 @@ The SolutionPackager format stores labels in five patterns of XML elements:
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](../principles.md#evidence) |
+| Id | Behavior | [Evidence](../../contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | R06 | Each label has solution layers of its own | Documentation: [solution layers, maker guide](https://learn.microsoft.com/power-apps/maker/data-platform/solution-layers#view-the-solution-layers-for-a-component), the Localized Labels tab |
 | R07 | An import drops the texts in languages that the target environment does not have, and logs a warning | Documentation: [export and import translations](https://learn.microsoft.com/power-platform/alm/create-solutions-support-multiple-languages#export-and-import-translations) |
@@ -65,9 +65,8 @@ The SolutionPackager format stores labels in five patterns of XML elements:
 ## Related
 
 - [Component instances](component-instances.md): labels in every language are a C# member of their own
-- [Form, sitemap and app module differences](../platform-component-types/form-sitemap-and-app-module-differences.md):
-  how the texts of a label are matched
+- [Form differences](../platform-component-types/form-differences.md): how the texts of a label are matched
 - [Solution layers](../layering/solution-layers.md): the stack each label has
-- [Formats](../loading-and-saving/formats.md): the files that hold labels
+- [SolutionPackager layout](../formats/solutionpackager-layout.md): the files that hold labels
 - [Solution operations](../changing/solution-operations.md): the import that changes labels
-- [Metadata API](../serving/metadata-api.md): which texts of a label a caller gets
+- [Metadata API](../apis-and-tools/metadata-api.md): which texts of a label a caller gets

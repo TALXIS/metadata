@@ -19,24 +19,6 @@ solution layer. Its evidence is a Microsoft Learn page.
   solution that uses an addition must still import into Dataverse and work there as Dataverse treats it
 - <a id="pr-3"></a>PR-3 DO put a choice of the kernel under Rules, never under "How Dataverse does it"
 
-### Evidence
-
-The evidence column of every "How Dataverse does it" table holds one of these:
-
-| Evidence | Meaning |
-|---|---|
-| Documentation | A Microsoft Learn page says so, and the row links it. An entity reference page counts when it names the attribute and its values |
-| Observed | Seen in how Dataverse behaves. The row links a [recording](../platform/glossary.md#recording) or a published write-up where one exists. A test written by hand is no recording: it shows what the kernel does |
-| Assumed | Neither documented nor observed. Code may build on it within the limit of [PR-6](#pr-6) |
-| Open | Sources disagree, or nobody knows. The row says what is unknown until an observation settles it |
-
-- <a id="pr-4"></a>PR-4 DO add a row under "How Dataverse does it" before code relies on a behavior of Dataverse that
-  has none. A behavior that isn't written down is invented a second time, differently
-- <a id="pr-5"></a>PR-5 DO give every row one of the four kinds of evidence, with the link that its kind asks for. Where
-  parts of a row rest on different evidence, name the evidence of each part
-- <a id="pr-6"></a>PR-6 DO confirm an assumed row before much code depends on it. Where Dataverse behaves otherwise,
-  change the row
-
 ## Code works on metadata
 
 The metadata holds what a solution means: identity, names, labels, attribute types and references between
@@ -49,9 +31,9 @@ Code therefore works on the metadata, whichever format or
 
 | Rule | Holds for |
 |---|---|
-| [CT-4](metadata/component-types.md#ct-4) | Readers, validation rules, workspace edits and queries: written against C# classes, not against XML or files |
-| [CT-14](metadata/component-types.md#ct-14) | Every component type the kernel reads: its component instances can be created too |
-| [Formats](loading-and-saving/formats.md#rules) | Format packages: a component instance written from the metadata alone, and the text and its spans kept inside the format package |
+| [CLS-1](metadata/component-types-in-csharp.md#cls-1) | Readers, validation rules, workspace edits and queries: written against C# classes, not against XML or files |
+| [CLS-7](metadata/component-types-in-csharp.md#cls-7) | Every component type the kernel reads: its component instances can be created too |
+| [Formats](formats/format-packages.md#rules) | Format packages: a component instance written from the metadata alone, and the text and its spans kept inside the format package |
 
 ## One meaning on every runtime
 
@@ -59,10 +41,8 @@ Dataverse with its own UI is one [runtime](../platform/glossary.md#runtime), and
 together are another. The metadata means the same on both.
 
 What only Dataverse has, such as component type codes, lives in the Dataverse
-[runtime profile](../platform/glossary.md#solutions-and-metadata).
-
-Dataverse's file formats and the shapes of its APIs live in the
-[format packages](../platform/glossary.md#code-structure) and the
+[runtime profile](../platform/glossary.md#solutions-and-metadata). Dataverse's file formats and the shapes of its APIs
+live in the [format packages](../platform/glossary.md#code-structure) and the
 [API packages](../platform/glossary.md#behind-the-apis). [CT-2](metadata/component-types.md#ct-2) and the rules of
 [Nupkgs](structure/nupkgs.md#rules) hold those facts there.
 
@@ -74,11 +54,11 @@ Dataverse's file formats and the shapes of its APIs live in the
 ## The kernel owns what solutions mean
 
 The kernel owns the solution framework: what component types, component instances, solution layers and dependencies
-mean. [Platform overview](../platform/overview.md) names the repository that owns each other concern.
+mean. The page [TALXIS repositories](../platform/repositories.md) names the repository that owns each other concern.
 
 Each repository meets the kernel at a seam, such as the library API, the metadata API or the change feed
-([seams](../platform/overview.md#seams)). The kernel publishes its analyzers as a nupkg, so that a
-[consumer](../platform/glossary.md#code-structure) can check itself against [PR-11](#pr-11).
+([seams](../platform/interfaces-between-repositories.md#seams)). The kernel publishes its analyzers as a nupkg, so that
+a [consumer](../platform/glossary.md#code-structure) can check itself against [PR-11](#pr-11).
 
 Example: the frontend applies user layers in a browser by calling the kernel ([UL-8](layering/user-layers.md#ul-8)),
 never with code of its own.
@@ -113,7 +93,7 @@ An agent in a container with no network reads the workload, finds the cause of a
 ## Related
 
 - [Purpose](purpose.md): what the kernel is for, and what it leaves to other repositories
-- [Review](review.md): how a review cites these rules
-- [Component types](metadata/component-types.md): what a component type is
-- [Nupkgs](structure/nupkgs.md): what each nupkg may know, Dataverse's facts included
-- [Platform overview](../platform/overview.md): the seams and the repository that owns each concern
+- [Recording Dataverse behavior](../contributing/recording-dataverse-behavior.md#evidence): the rows of "How Dataverse
+  does it" and their evidence
+- [Review questions](review-questions.md): how a review cites these rules
+- [Interfaces between repositories](../platform/interfaces-between-repositories.md): the seams

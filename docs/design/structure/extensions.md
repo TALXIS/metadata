@@ -22,14 +22,14 @@ No file of the kernel changed.
 
 | Part | Example |
 |---|---|
-| [Validation rules](../checking/validation-rules.md) | A check that one workload needs, or the checks of a library beside the kernel, such as the [query library](../libraries/query.md) |
+| [Validation rules](../checking/validation-rules.md) | A check that one workload needs, or the checks of a library beside the kernel, such as the [query library](../libraries/query-library.md) |
 | A [format package](../../platform/glossary.md#code-structure) | A second file layout for solutions, beside the SolutionPackager folder |
 | A [metadata source](../../platform/glossary.md#solutions-and-metadata) | Metadata loaded from another kind of store |
 | A [runtime profile](../../platform/glossary.md#solutions-and-metadata) | The facts of a runtime other than Dataverse, such as its component type codes and base language |
 
 An extension adds no component type. A solution defines a configured component type, and the kernel reads it without
-code ([CT-13](../metadata/component-types.md#ct-13)). An extension can add validation rules for it. Its diagnostics
-carry a diagnostic code prefix of the extension ([CN-20](../../platform/contributing.md#cn-20)).
+code ([ACT-3](../metadata/adding-a-component-type.md#act-3)). An extension can add validation rules for it. Its
+diagnostics carry a diagnostic code prefix of the extension ([DCO-1](../../contributing/diagnostic-codes.md#dco-1)).
 
 ### How an extension is found
 
@@ -44,8 +44,8 @@ A build server stays alive between builds and reuses its process, so an extensio
 ## Rules
 
 - <a id="ex-1"></a>EX-1 DO register what an extension adds through its one entry point, the same kind the kernel's own
-  nupkgs use. A second way in would let an extension's parts skip the [contract tests](../../code-rules.md) that the
-  kernel's parts pass
+  nupkgs use. A second way in would let an extension's parts skip the [contract tests](../../code-rules/enforcement.md)
+  that the kernel's parts pass
 - <a id="ex-2"></a>EX-2 DO name the entry point with a C# attribute on the assembly, and let a source generator write
   the call to it. Finding it by reflection would break trimming, which the browser build needs
 - <a id="ex-3"></a>EX-3 DO NOT make the kernel look for extensions in a folder, a setting or an environment variable.
@@ -67,9 +67,10 @@ A build server stays alive between builds and reuses its process, so an extensio
 ## Related
 
 - [Nupkgs](nupkgs.md): the tiers an extension's parts belong to
-- [Performance and portability](performance.md): trimming, the browser build, and the cancellation that entry points
-  take
+- [Supported runtimes](supported-runtimes.md) and [Performance](performance.md): trimming, the browser build, and the
+  cancellation that entry points take
 - [Validation rules](../checking/validation-rules.md): what a validation rule may read
-- [Component types](../metadata/component-types.md): configured component types, which need no extension
-- [Command line and build](../serving/command-line-and-build.md): the process hosts that name extensions
-- [Contributing](../../platform/contributing.md): diagnostic code prefixes
+- [Configured component types](../configured-component-types/configured-component-types.md): component types that need
+  no extension
+- [Command line and build](../apis-and-tools/command-line-and-build.md): the process hosts that name extensions
+- [Diagnostic codes](../../contributing/diagnostic-codes.md): diagnostic code prefixes

@@ -1,10 +1,10 @@
-# Dependencies that Dataverse tracks for each component type
+# Tracked dependencies
 
 Dataverse's server code tracks the [dependencies](../../platform/glossary.md#solutions-and-metadata) of each
 [platform component type](../../platform/glossary.md#platform-component-type) from references fixed for that
 component type, such as the attributes a form shows. The kernel derives the same dependencies from the same references.
-What holds for every component type, such as the dependency graph and what it prevents, is in
-[dependencies](../layering/dependencies.md).
+What holds for every component type is in [dependency graph](../dependencies/dependency-graph.md), and what dependencies
+prevent in [dependencies between solutions](../dependencies/dependencies-between-solutions.md).
 
 ## Example
 
@@ -22,11 +22,12 @@ missing dependency for it.
 
 ## How it works
 
-References are members of component instances ([dependencies](../layering/dependencies.md#between-component-instances)).
-The [component type definition](../metadata/component-types.md#what-a-component-type-definition-says) of a
-component type says which of its properties point at other component instances. For a platform component type, the rows
-below decide which ones do. For a transitional or configured component type, a lookup between two records does
-([kinds](../layering/dependencies.md#how-the-kinds-of-component-types-differ)).
+References are members of component instances
+([dependencies](../dependencies/dependency-graph.md#between-component-instances)). The
+[component type definition](../metadata/component-types.md#what-a-component-type-definition-says) of a component type
+says which of its properties point at other component instances. For a platform component type, the rows below decide
+which ones do. For a transitional or configured component type, a lookup between two records does
+([kinds](../dependencies/dependency-graph.md#how-the-kinds-of-component-types-differ)).
 
 ## Rules
 
@@ -35,7 +36,7 @@ below decide which ones do. For a transitional or configured component type, a l
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](../principles.md#evidence) |
+| Id | Behavior | [Evidence](../../contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | D07 | A form depends on its entity and on the attributes it shows. It also depends on the relationships of its lookups, the views of its subgrids and charts, its script libraries and its security roles | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#dashboard-or-entity-form-systemform) |
 | D08 | An attribute that uses a global option set depends on the option set | Documentation: [dependency tracking](https://learn.microsoft.com/power-platform/alm/dependency-tracking-solution-components#option-set-optionset) |
@@ -57,9 +58,10 @@ below decide which ones do. For a transitional or configured component type, a l
 
 ## Related
 
-- [Dependencies](../layering/dependencies.md): the dependency graph, dependencies between solutions, and what they
-  prevent
+- [Dependency graph](../dependencies/dependency-graph.md): the dependencies of every component type, and what the graph
+  is used for
+- [Dependencies between solutions](../dependencies/dependencies-between-solutions.md): missing dependencies and refused
+  removals
 - [Component types](../metadata/component-types.md): the component type definition that names a component type's
   references
-- [Form, sitemap and app module differences](form-sitemap-and-app-module-differences.md): the list of
-  component instances of an app module
+- [App modules](app-modules.md): the list of component instances of an app module

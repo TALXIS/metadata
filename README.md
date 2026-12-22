@@ -20,8 +20,9 @@ txc workspace validate src/Solutions.SupportDesk
 ## Documents
 
 - [Design](docs/design/README.md): where the kernel is going, topic by topic, with the rules a review checks
-- [Platform overview](docs/platform/overview.md): the TALXIS repositories and how they work together
+- [TALXIS repositories](docs/platform/repositories.md): what each repository owns, and the TALXIS runtime
 - [Contributing](CONTRIBUTING.md): how to build, test and propose a change
+- [All documents](docs/README.md): what each folder holds
 
 ## License
 

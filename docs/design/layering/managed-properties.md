@@ -9,7 +9,7 @@ change that Dataverse would ignore or refuse before anyone deploys it.
 
 In the [support desk](../purpose.md#example), the team turns off "Display name can be modified" on the entity
 `sd_ticket`. It turns off "Can be customized" on the attribute `sd_priority` and on the
-[escalation plan](../metadata/configured-component-types.md#example), a component instance of a
+[escalation plan](../configured-component-types/configured-component-types.md#example), a component instance of a
 [configured component type](../../platform/glossary.md#configured-component-type). Then it ships `SupportDesk` as a
 managed solution. A customer's developer builds a solution over it:
 
@@ -29,16 +29,16 @@ can't turn off one that is on.
 
 A publisher sets managed properties in the unmanaged layer of its development environment, and they take effect once the
 solution is installed as managed (P03). The publisher of the [base](solution-layers.md#the-stack) owns them
-([L07](solution-layers.md#how-dataverse-does-it)).
+([L07](uninstalling-and-deleting.md#how-dataverse-does-it)).
 
 In a workspace, the solutions being built are unmanaged, so nothing restricts changes to their own component instances.
 Solution dependencies and PD package dependencies, which the workspace loads but doesn't build, are managed layers, so
 their managed properties apply ([MP-2](#mp-2)). [Deployed metadata](../../platform/glossary.md#solutions-and-metadata)
-restricts [user layers](user-layers.md) the same way.
+restricts [user layers](what-a-user-layer-may-change.md) the same way.
 
 ### How the kinds of component types differ
 
-| [Kind](../metadata/component-types.md#kinds-of-component-types) | Managed properties |
+| [Kind](../metadata/kinds-of-component-types.md#kinds-of-component-types) | Managed properties |
 |---|---|
 | [Platform component types](../../platform/glossary.md#platform-component-type) | An entity has the most managed properties (P02), an attribute and a relationship fewer (P06), others as P08 lists. A change they forbid is left out without an error (P04) |
 | [Transitional](../../platform/glossary.md#transitional-component-type) and configured component types | An update or delete by anyone but the publisher is refused, not left out. So is a new child under a parent that forbids it (P04) |
@@ -57,7 +57,7 @@ restricts [user layers](user-layers.md) the same way.
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](../principles.md#evidence) |
+| Id | Behavior | [Evidence](../../contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | P01 | Every component instance has "Can be customized" (`IsCustomizable`). A managed component instance states through its managed properties what may be customized above it. With "Can be customized" off, nothing may | Documentation: [managed properties](https://learn.microsoft.com/power-platform/alm/managed-properties-alm), [use managed properties](https://learn.microsoft.com/power-platform/alm/use-managed-properties) |
 | P02 | An entity has the most managed properties: display name, new forms, charts and views, creating attributes, hierarchical relationship, change tracking, search and any other property | Documentation: [managed properties](https://learn.microsoft.com/power-platform/alm/managed-properties-alm#view-and-edit-table-managed-properties), [use managed properties](https://learn.microsoft.com/power-platform/alm/use-managed-properties) |
@@ -77,5 +77,5 @@ restricts [user layers](user-layers.md) the same way.
 ## Related
 
 - [Solution layers](solution-layers.md): the managed layers whose managed properties apply
-- [User layers](user-layers.md): what deployed metadata lets a user or a team change
+- [What a user layer may change](what-a-user-layer-may-change.md): what deployed metadata lets a user or a team change
 - [Solution operations](../changing/solution-operations.md): imports and updates, which bring managed properties

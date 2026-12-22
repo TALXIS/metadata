@@ -24,7 +24,7 @@ that does not exist:
 
 | Part | Meaning |
 |---|---|
-| Diagnostic code | Names the kind of problem and keeps its meaning for good ([contributing](../../platform/contributing.md)) |
+| Diagnostic code | Names the kind of problem and keeps its meaning for good ([DCO-3](../../contributing/diagnostic-codes.md#dco-3)) |
 | Severity | Error or warning |
 | Component instance | The one the problem is about |
 | Path | Optional: the [component element](../metadata/component-elements.md) inside it, by its identity |
@@ -74,6 +74,6 @@ list, document and configure validation rules from their descriptors without run
 - [Validation rules](validation-rules.md): the checks that report most diagnostics
 - [Component elements](../metadata/component-elements.md): the identity a path uses
 - [Workspace edits](../changing/workspace-edits.md): the fixes a diagnostic names
-- [Language server](../serving/language-server.md): diagnostics while a file changes
-- [Contributing](../../platform/contributing.md): the families of diagnostic codes and their prefixes
-- [Query library](../libraries/query.md): the `TXQ` codes of queries
+- [Language server](../apis-and-tools/language-server.md): diagnostics while a file changes
+- [Diagnostic codes](../../contributing/diagnostic-codes.md): the families of diagnostic codes and their prefixes
+- [Query diagnostic codes](../libraries/query-diagnostic-codes.md#query-diagnostic-codes): the `TXQ` codes of queries

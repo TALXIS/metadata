@@ -30,43 +30,21 @@ names its resolution context, who asks and in which app module, and gets the use
 ([effective metadata](effective-metadata.md)). A user layer is data: records owned by its user or team, as Dataverse's
 personal views are (U01).
 
-### What a user layer may change
-
-[Component instances](../metadata/component-instances.md) say which values are presentation. A user layer may change
-these:
-
-| Applies to | What a user layer may change |
-|---|---|
-| Form | Its layout |
-| View | Its attributes, their order, their widths and its filter |
-| Entity, in an app module | The view selected for it |
-| Sitemap | Navigation |
-| Command bar | The arrangement of commands |
-| Composite definition held as a component instance | What its composite's JSON schema marks as presentation |
-| Any of these | Formatting |
-
 ### On Dataverse
 
 Dataverse holds no user layers, only personal views, charts and dashboards (U05). The kernel resolves user layers in the
 browser there ([UL-8](#ul-8)). Open: where Dataverse stores them. The intended way is configured component types for
 user-defined attributes, forms and sitemaps, first in solutions of TALXIS, later known to the kernel by name. Until
 then, nothing stores general user layers on Dataverse. Each solution layer of a configured component type holds a whole
-record ([component types](../metadata/component-types.md#sub-parts-with-solution-layers-of-their-own)).
+record ([subcomponents](../metadata/subcomponents.md#sub-parts-with-solution-layers-of-their-own)).
 
 ## Rules
 
 - <a id="ul-1"></a>UL-1 DO hold a user layer as differences against what lies beneath it, as a managed layer of a form
-  does ([differences](../platform-component-types/form-sitemap-and-app-module-differences.md)). A copy misses every
-  later deployment (U04)
+  does ([differences](../platform-component-types/form-differences.md)). A copy misses every later deployment (U04)
 - <a id="ul-2"></a>UL-2 DO apply a user layer again after each deployment that changes the component instance beneath,
   and drop each difference whose component element is gone. Report each dropped difference to the user or team that owns
   the user layer
-- <a id="ul-3"></a>UL-3 DO let deployed metadata mark each property and component element as enforced, open to a team or
-  open to each user. [Managed properties](managed-properties.md) do the same for solution layers
-- <a id="ul-4"></a>UL-4 DO ignore and report a difference in a user layer that touches an enforced property or
-  component element
-- <a id="ul-5"></a>UL-5 DO put only what [What a user layer may change](#what-a-user-layer-may-change) lists into a
-  user layer. Business rules and permissions must be the same for everyone
 - <a id="ul-6"></a>UL-6 DO let a person keep several variants of a component instance, such as two arrangements of a
   view, and choose the one in use. Removing the user layer of a variant resets it
 - <a id="ul-7"></a>UL-7 DO NOT put a user layer or a personal change into a solution
@@ -82,7 +60,7 @@ record ([component types](../metadata/component-types.md#sub-parts-with-solution
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](../principles.md#evidence) |
+| Id | Behavior | [Evidence](../../contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | U01 | A personal view is a `userquery` record. A user or a team owns it, and it can be assigned and shared like any record | Documentation: [saved queries](https://learn.microsoft.com/power-apps/developer/data-platform/saved-queries), [userquery](https://learn.microsoft.com/power-apps/developer/data-platform/reference/entities/userquery) |
 | U02 | A personal dashboard is a `userform` record, owned, assigned and shared like a personal view. A dashboard the organization owns is a `systemform`: solution-aware, and it cannot be assigned or shared | Documentation: [analyze data with dashboards](https://learn.microsoft.com/power-apps/developer/model-driven-apps/analyze-data-with-dashboards) |
@@ -101,10 +79,9 @@ record ([component types](../metadata/component-types.md#sub-parts-with-solution
 
 ## Related
 
+- [What a user layer may change](what-a-user-layer-may-change.md): presentation only, and what deployed metadata
+  enforces
 - [Effective metadata](effective-metadata.md): resolution contexts, and effective metadata for everyone, a team or one
   user
-- [Managed properties](managed-properties.md): what a managed solution allows the solution layers above it to change
-- [Form, sitemap and app module differences](../platform-component-types/form-sitemap-and-app-module-differences.md):
-  how a difference is held and applied
-- [Component instances](../metadata/component-instances.md): which values are behavior and which are presentation
+- [Form differences](../platform-component-types/form-differences.md): how a difference is held and applied
 - [Solution layers](solution-layers.md): the stack that user layers sit above

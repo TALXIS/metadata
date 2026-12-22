@@ -50,11 +50,13 @@ of them use this one implementation. The [design index](README.md) lists what th
 ## Out of scope
 
 The kernel has no process of its own. It stores no records, runs no business logic and renders no UI
-([PR-9](principles.md#pr-9)). [Platform overview](../platform/overview.md) names the repository that owns each of these.
+([PR-9](principles.md#pr-9)). The page [TALXIS repositories](../platform/repositories.md) names the repository that owns
+each of these.
 
-Two neighboring libraries live in this repository, apart from the kernel: the [query library](libraries/query.md) for
-FetchXML and OData queries, and the [data packages library](libraries/data-packages.md). The kernel doesn't depend on
-them ([PR-12](principles.md#pr-12)).
+Two neighboring libraries live in this repository, apart from the kernel: the
+[query library](libraries/query-library.md) for FetchXML and OData queries, and the
+[data packages library](libraries/data-packages-library.md). The kernel doesn't depend on them
+([PR-12](principles.md#pr-12)).
 
 ## Acceptance
 
@@ -66,4 +68,4 @@ them ([PR-12](principles.md#pr-12)).
 - [Design index](README.md): every topic of the kernel's design
 - [Principles](principles.md): the stances that decide a design question anywhere in the kernel
 - [Roadmap](../roadmap.md): the order of work
-- [Platform overview](../platform/overview.md): which TALXIS repository owns what
+- [TALXIS repositories](../platform/repositories.md): which TALXIS repository owns what

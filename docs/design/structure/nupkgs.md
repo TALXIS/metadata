@@ -40,17 +40,14 @@ the core package, and their component type codes with the Dataverse runtime prof
 
 The core package loads in a Dataverse plug-in with no further assembly ([NP-2](#np-2), [NP-10](#np-10)). The collections
 that let metadata versions share what a change didn't touch are therefore the kernel's own
-([MV-13](../layering/metadata-versions.md#mv-13)).
-
-The source package of live environments reads Dataverse through the one library of Dataverse access ([NP-12](#np-12)).
-The core package depends on none of Dataverse's APIs ([NP-2](#np-2)). Writes to an environment go only through the
-command line's environment commands ([MV-12](../layering/metadata-versions.md#mv-12)).
+([MV-13](../versions/metadata-versions.md#mv-13)).
 
 ### Libraries beside the tiers
 
-The [query library](../libraries/query.md) and the [data packages library](../libraries/data-packages.md) use the
-core package but belong to no tier, and no tier references them ([PR-12](../principles.md#pr-12)). They register their
-validation rules through an entry point, as an extension does ([EX-1](extensions.md#ex-1)).
+The [query library](../libraries/query-library.md) and the
+[data packages library](../libraries/data-packages-library.md) use the core package but belong to no tier, and no tier
+references them ([PR-12](../principles.md#pr-12)). They register their validation rules through an entry point, as an
+extension does ([EX-1](extensions.md#ex-1)).
 
 ## Rules
 
@@ -65,7 +62,7 @@ validation rules through an entry point, as an extension does ([EX-1](extensions
   behave the same on source files, an editor's unsaved document and a solution in a browser
 - <a id="np-5"></a>NP-5 DO keep a Dataverse fact, such as the base language, in the Dataverse runtime profile.
   Component type codes have their own rule, [CT-2](../metadata/component-types.md#ct-2), and system entities come from
-  solution dependencies, [WS-7](../loading-and-saving/workspace.md#ws-7)
+  solution dependencies, [WSD-4](../workspace/workspace-dependencies.md#wsd-4)
 - <a id="np-6"></a>NP-6 DO keep a path, a file name or a folder layout in the format package that owns it
 - <a id="np-7"></a>NP-7 DO NOT make the kernel depend on MSBuild, HTTP, a transport or a particular front end. Each
   process host uses the kernel without the others. Commands and templates are [PR-9](../principles.md#pr-9)
@@ -77,12 +74,10 @@ validation rules through an entry point, as an extension does ([EX-1](extensions
   .NET Framework from 4.6.2 to 4.8, and only net462 loads in all of them (N01)
 - <a id="np-11"></a>NP-11 DO ship every nupkg of this repository, the two libraries beside the tiers included, with one
   package version in each release
-- <a id="np-12"></a>NP-12 DO sign in to and talk with Dataverse only through one library of this repository, which the
-  command line and every process host share. A second implementation drifts from the first
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](../principles.md#evidence) |
+| Id | Behavior | [Evidence](../../contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
 | N01 | Dataverse runs plug-in assemblies that target .NET Framework 4.6.2 to 4.8 | Documentation: [supported customizations](https://learn.microsoft.com/power-apps/developer/data-platform/supported-customizations#support-for-net-framework-versions) |
 | N02 | A plug-in assembly that needs other assemblies is uploaded with them in a `PluginPackage` record. Without one, the assembly must be signed and stand alone | Documentation: [build plug-in code](https://learn.microsoft.com/power-apps/developer/data-platform/build-and-package#dependent-assemblies) |
@@ -94,7 +89,9 @@ validation rules through an entry point, as an extension does ([EX-1](extensions
 ## Related
 
 - [Extensions](extensions.md): how another library adds to a tier
-- [Performance and portability](performance.md): budgets, trimming and the runtimes the nupkgs run on
-- [Code rules](../../code-rules.md): the checks that enforce the tiers
-- [Formats](../loading-and-saving/formats.md): file sets and format packages
+- [Performance](performance.md) and [Supported runtimes](supported-runtimes.md): budgets, trimming and the runtimes the
+  nupkgs run on
+- [Enforcement](../../code-rules/enforcement.md#design-rules-and-their-checks): the checks that enforce the tiers
+- [Format packages](../formats/format-packages.md): how a format package reads and writes a file set
+- [Dataverse access library](../libraries/dataverse-access-library.md#dva-1): the one way to talk with Dataverse
 - [Component types](../metadata/component-types.md): component type codes and the Dataverse runtime profile

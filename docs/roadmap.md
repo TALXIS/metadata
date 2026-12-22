@@ -1,13 +1,13 @@
 # Roadmap
 
 The roadmap gives the order of the kernel's milestones. Each milestone lists the topics of the
-[design](design/README.md) it reaches and the part of each topic it adds. A milestone is done when the Acceptance
-scenarios of those parts hold.
+[design](design/README.md) and of [local development](platform/local-development/running-the-local-stack.md) it reaches
+and the part of each topic it adds. A milestone is done when the Acceptance scenarios of those parts hold.
 
 The roadmap carries no dates and no status. What the code still lacks is in [Gaps](gaps.md), by milestone; work in
 flight is in the issue tracker.
 
-Each milestone starts with a thin slice ([CN-23](platform/contributing.md#cn-23)).
+Each milestone starts with a thin slice ([GAP-5](contributing/design-gaps-and-roadmap.md#gap-5)).
 
 Milestones 1 to 4 build on each other. Milestones 5 to 9 are ordered by what they depend on, and can overlap.
 
@@ -19,13 +19,18 @@ readers and writers work on file sets, one of them in memory.
 | Topic | Part this milestone adds |
 |---|---|
 | [Component types](design/metadata/component-types.md) | Identified by name, a registry for each workspace |
-| [Component instances](design/metadata/component-instances.md) | All but behavior and presentation |
+| [Component types in C#](design/metadata/component-types-in-csharp.md) | All but creating the component instances of every component type |
+| [Component instances](design/metadata/component-instances.md) | All |
+| [Subcomponents](design/metadata/subcomponents.md) | All but sub-parts with solution layers of their own |
+| [Origin of a component instance](design/metadata/origin-of-a-component-instance.md) | All |
 | [Component elements](design/metadata/component-elements.md) | All |
-| [Formats](design/loading-and-saving/formats.md) | The SolutionPackager folder |
-| [Writing back](design/loading-and-saving/writing-back.md) | All |
-| [Metadata sources](design/loading-and-saving/metadata-sources.md) | File sets |
+| [Format packages](design/formats/format-packages.md) | The SolutionPackager folder |
+| [SolutionPackager layout](design/formats/solutionpackager-layout.md) | All |
+| [Writing back](design/formats/writing-back.md) | All |
+| [Metadata sources](design/workspace/metadata-sources.md) | File sets |
 | [Diagnostics](design/checking/diagnostics.md) | One C# type for every check |
 | [Nupkgs](design/structure/nupkgs.md) | All |
+| [Dataverse access library](design/libraries/dataverse-access-library.md) | All |
 
 ## 2. Whole-workload workspace
 
@@ -35,22 +40,45 @@ environment is the metadata source.
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Workspace](design/loading-and-saving/workspace.md) | All but PD packages |
-| [Solution nupkgs](design/loading-and-saving/solution-nupkgs.md) | All |
-| [Metadata sources](design/loading-and-saving/metadata-sources.md) | Live environments |
-| [Formats](design/loading-and-saving/formats.md) | The solution zip |
+| [Workspace](design/workspace/workspace.md) | All |
+| [Workspace dependencies](design/workspace/workspace-dependencies.md) | All but PD packages |
+| [What a workspace can answer](design/workspace/what-a-workspace-can-answer.md) | All |
+| [Solution nupkgs](design/workspace/solution-nupkgs.md) | All |
+| [Dataverse's own solutions](design/workspace/dataverses-own-solutions.md) | All |
+| [Metadata sources](design/workspace/metadata-sources.md) | The rest of the topic |
+| [Captures of environments](design/workspace/captures-of-environments.md) | Live environments |
+| [Where local state lives](platform/local-development/where-local-state-lives.md) | What is fetched from environments |
+| [Solution formats](design/formats/solution-formats.md) | The solution zip |
+| [Format packages](design/formats/format-packages.md) | The solution zip |
+| [Managed and unmanaged builds](design/formats/managed-and-unmanaged-builds.md) | All |
 | [Solution layers](design/layering/solution-layers.md) | All |
+| [Solution layer order](design/layering/solution-layer-order.md) | All |
+| [As developed and as installed](design/layering/as-developed-and-as-installed.md) | All |
+| [Uninstalling and deleting](design/layering/uninstalling-and-deleting.md) | All |
 | [Merging](design/layering/merging.md) | All |
-| [Form, sitemap and app module differences](design/platform-component-types/form-sitemap-and-app-module-differences.md) | All |
-| [Option sets, security roles and ribbons](design/platform-component-types/option-sets-security-roles-and-ribbons.md) | All |
+| [Form differences](design/platform-component-types/form-differences.md) | All |
+| [Form merging](design/platform-component-types/form-merging.md) | All |
+| [Form differences in a workspace](design/platform-component-types/form-differences-in-a-workspace.md) | All |
+| [Sitemap differences](design/platform-component-types/sitemap-differences.md) | All |
+| [App modules](design/platform-component-types/app-modules.md) | All |
+| [Option sets](design/platform-component-types/option-sets.md) | All |
+| [Security roles](design/platform-component-types/security-roles.md) | All |
+| [Ribbons](design/platform-component-types/ribbons.md) | All |
+| [Tracked dependencies](design/platform-component-types/tracked-dependencies.md) | All |
 | [Labels](design/metadata/labels.md) | All |
-| [Effective metadata](design/layering/effective-metadata.md) | All but resolution contexts and changes in a running development environment |
-| [Dependencies](design/layering/dependencies.md) | The dependency graph |
-| [Dependencies that Dataverse tracks for each component type](design/platform-component-types/tracked-dependencies.md) | All |
+| [Effective metadata](design/layering/effective-metadata.md) | All but resolution contexts |
+| [Draft, saved and published](design/versions/draft-saved-and-published.md) | The published and the unpublished state of a component instance |
+| [Dependency graph](design/dependencies/dependency-graph.md) | All but soft dependencies |
+| [Kinds of component types](design/metadata/kinds-of-component-types.md) | All |
+| [Adding a component type](design/metadata/adding-a-component-type.md) | All |
 | [Component types](design/metadata/component-types.md) | Configured component types |
-| [Configured component types](design/metadata/configured-component-types.md) | All |
+| [Subcomponents](design/metadata/subcomponents.md) | Sub-parts with solution layers of their own |
+| [Configured component types](design/configured-component-types/configured-component-types.md) | All |
+| [Component type settings](design/configured-component-types/component-type-settings.md) | All |
+| [Exported files](design/configured-component-types/exported-files.md) | All |
+| [Lifecycle plug-ins](design/configured-component-types/lifecycle-plug-ins.md) | All |
 | [Validation rules](design/checking/validation-rules.md) | All |
-| [Data packages library](design/libraries/data-packages.md) | Coverage from the workspace |
+| [Data package checks](design/libraries/data-package-checks.md) | Coverage from the workspace |
 
 ## 3. Feedback on edit
 
@@ -60,15 +88,23 @@ with the metadata deltas, so that programs beside the kernel follow changes from
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Language server](design/serving/language-server.md) | All |
-| [Metadata versions](design/layering/metadata-versions.md) | Metadata deltas, the change feed, incremental work, comparison, delta delivery to a development environment, compiled content |
-| [Effective metadata](design/layering/effective-metadata.md) | Changes in a running development environment |
+| [Language server](design/apis-and-tools/language-server.md) | All |
+| [Metadata versions](design/versions/metadata-versions.md) | All |
+| [Change feed](design/versions/change-feed.md) | All |
+| [Draft, saved and published](design/versions/draft-saved-and-published.md) | The rest of the topic |
+| [Comparing states](design/versions/comparing-states.md) | All |
+| [Compiled content](design/versions/compiled-content.md) | All |
+| [Delta solutions](design/changing/delta-solutions.md) | All |
+| [Syncing with a development environment](platform/local-development/syncing-with-a-development-environment.md) | All |
+| [State of an environment](design/changing/state-of-an-environment.md) | What the last delivery sent to a development environment |
+| [Where local state lives](platform/local-development/where-local-state-lives.md) | The solution state of a development environment |
+| [Following workspace files](platform/local-development/following-workspace-files.md) | All |
+| [From an edit to the screen](platform/local-development/from-edit-to-screen.md) | All |
 | [Workspace edits](design/changing/workspace-edits.md) | Described as data, returned as text edits |
 | [Diagnostics](design/checking/diagnostics.md) | Ranges |
-| [Query library](design/libraries/query.md) | Ranges |
+| [Query library](design/libraries/query-library.md) | Ranges |
 | [Solution operations](design/changing/solution-operations.md) | Direct changes in a development environment |
-| [Metadata sources](design/loading-and-saving/metadata-sources.md) | Files changed outside the process, build output |
-| [Performance and portability](design/structure/performance.md) | The budgets of a change |
+| [Performance](design/structure/performance.md) | The budgets of a change |
 
 ## 4. Offline loop
 
@@ -87,13 +123,20 @@ This milestone and milestones of two other repositories need each other:
 |---|---|
 | [Purpose](design/purpose.md) | The coding agent of the example, offline |
 | [Workspace edits](design/changing/workspace-edits.md) | Entities, attributes, forms, views, app modules, sitemaps, security roles and plug-in steps |
-| [Command line and build](design/serving/command-line-and-build.md) | All |
-| [Code generation](design/serving/code-generation.md) | All |
-| [Metadata API](design/serving/metadata-api.md) | Served by a local environment, and answered in a browser |
-| [Solution messages](design/serving/solution-messages.md) | Import and uninstall of a solution zip |
+| [Target solution](design/changing/target-solution.md) | All |
+| [Component types in C#](design/metadata/component-types-in-csharp.md) | Creating the component instances a workload consists of |
+| [Command line and build](design/apis-and-tools/command-line-and-build.md) | All |
+| [Build steps](design/apis-and-tools/build-steps.md) | All |
+| [Running the local stack](platform/local-development/running-the-local-stack.md) | All |
+| [Parallel instances and ports](platform/local-development/parallel-instances-and-ports.md) | All |
+| [Building code projects](platform/local-development/building-code-projects.md) | All |
+| [Debugging and tracing](platform/local-development/debugging-and-tracing.md) | All |
+| [Code generation](design/apis-and-tools/code-generation.md) | All |
+| [Metadata API](design/apis-and-tools/metadata-api.md) | Served by a local environment, and answered in a browser |
+| [Solution messages](design/apis-and-tools/solution-messages.md) | Import and uninstall of a solution zip |
 | [Diagnostics](design/checking/diagnostics.md) | Every unresolved reference |
-| [Workload contract](design/serving/workload-contract.md) | An acceptance test that clicks through an app module |
-| [Performance and portability](design/structure/performance.md) | The browser build |
+| [Workload contract](design/apis-and-tools/workload-contract.md) | An acceptance test that clicks through an app module |
+| [Supported runtimes](design/structure/supported-runtimes.md) | The browser build |
 
 ## 5. Solution lifecycle
 
@@ -104,9 +147,12 @@ every solution message, and PD packages.
 |---|---|
 | [Managed properties](design/layering/managed-properties.md) | All |
 | [Solution operations](design/changing/solution-operations.md) | The rest of the topic |
-| [Solution messages](design/serving/solution-messages.md) | The full set, export and PD packages |
-| [Workspace](design/loading-and-saving/workspace.md) | A PD package as an entry point |
-| [Dependencies](design/layering/dependencies.md) | Refused removals and uninstalls |
+| [State of an environment](design/changing/state-of-an-environment.md) | The rest of the topic |
+| [Solution messages](design/apis-and-tools/solution-messages.md) | The full set, export and PD packages |
+| [Workspace dependencies](design/workspace/workspace-dependencies.md) | A PD package as an entry point |
+| [Dependencies between solutions](design/dependencies/dependencies-between-solutions.md) | All |
+| [References from outside a solution](design/dependencies/references-from-outside-a-solution.md) | All |
+| [Dependency graph](design/dependencies/dependency-graph.md) | Soft dependencies |
 
 ## 6. Metadata as a service
 
@@ -116,9 +162,9 @@ kernel in the browser, progressively or completely.
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Metadata sources](design/loading-and-saving/metadata-sources.md) | Captures kept current |
-| [Metadata API](design/serving/metadata-api.md) | `RetrieveMetadataChanges` |
-| [Metadata snapshots](design/loading-and-saving/metadata-snapshots.md) | All |
+| [Captures of environments](design/workspace/captures-of-environments.md) | Captures kept current |
+| [Metadata API](design/apis-and-tools/metadata-api.md) | `RetrieveMetadataChanges` |
+| [Metadata snapshots](design/formats/metadata-snapshots.md) | All |
 
 ## 7. Workload contract
 
@@ -127,8 +173,8 @@ presentation in forms, views and commands.
 
 | Topic | Part this milestone adds |
 |---|---|
-| [Workload contract](design/serving/workload-contract.md) | The rest of the topic |
-| [Component instances](design/metadata/component-instances.md) | Behavior and presentation |
+| [Workload contract](design/apis-and-tools/workload-contract.md) | The rest of the topic |
+| [Behavior and presentation](design/metadata/behavior-and-presentation.md) | All |
 
 ## 8. Deployed metadata and user layers
 
@@ -138,6 +184,7 @@ The effective metadata then depends on who asks, and in which app module.
 | Topic | Part this milestone adds |
 |---|---|
 | [User layers](design/layering/user-layers.md) | All |
+| [What a user layer may change](design/layering/what-a-user-layer-may-change.md) | All |
 | [Effective metadata](design/layering/effective-metadata.md) | Resolution contexts |
 
 ## 9. Additional formats and runtimes

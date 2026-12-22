@@ -23,22 +23,22 @@ Validation rules live in several nupkgs:
 
 | A validation rule about | Lives in |
 |---|---|
-| One component type | The folder of the component type ([CT-9](../metadata/component-types.md#ct-9)) |
+| One component type | The folder of the component type ([CLS-6](../metadata/component-types-in-csharp.md#cls-6)) |
 | What one library reads, such as FetchXML | That library, such as the query library |
 | A limit that only Dataverse has | The Dataverse [runtime profile](../../platform/glossary.md#solutions-and-metadata) |
 
 ### What a validation rule reads
 
 A validation rule reads metadata through a context that records each read. A change then runs again only the validation
-rules that read what it changed ([metadata versions](../layering/metadata-versions.md)). A lookup that the loaded
-metadata does not cover answers unknown ([coverage](../loading-and-saving/workspace.md#coverage)).
+rules that read what it changed ([metadata versions](../versions/metadata-versions.md)). A lookup that the loaded
+metadata does not cover answers unknown ([what a workspace can answer](../workspace/what-a-workspace-can-answer.md)).
 
 ### Files the kernel does not know
 
 Dataverse adds component types over time. A configured component type has no XML schema
-([T06](../metadata/component-types.md#how-dataverse-does-it)). Inside `customizations.xml`, Microsoft's schema of that
-file doesn't declare its XML elements (Y01). Configured component types also differ in how strictly an import checks
-their values (Y02).
+([T06](../configured-component-types/exported-files.md#how-dataverse-does-it)). Inside `customizations.xml`, Microsoft's
+schema of that file doesn't declare its XML elements (Y01). Configured component types also differ in how strictly an
+import checks their values (Y02).
 
 ### The FetchXML of views
 
@@ -69,9 +69,9 @@ any content in `<fetchxml>`, so only the query library's checks see mistakes the
 
 ## How Dataverse does it
 
-| Id | Behavior | [Evidence](../principles.md#evidence) |
+| Id | Behavior | [Evidence](../../contributing/recording-dataverse-behavior.md#evidence) |
 |---|---|---|
-| Y01 | Microsoft's published XML schema of `customizations.xml` doesn't declare the XML elements of configured component types ([F25](../loading-and-saving/formats.md#how-dataverse-does-it)), associations included ([F07](../loading-and-saving/formats.md#how-dataverse-does-it)). An exported solution that holds them inside `customizations.xml` fails that schema | Assumed |
+| Y01 | Microsoft's published XML schema of `customizations.xml` doesn't declare the XML elements of configured component types ([F25](../configured-component-types/exported-files.md#how-dataverse-does-it)), associations included ([F07](../configured-component-types/exported-files.md#how-dataverse-does-it)). An exported solution that holds them inside `customizations.xml` fails that schema | Assumed |
 | Y02 | Configured component types differ in how strictly an import checks their values. Some values pass the import and fail only at run time | Observed: [Dataverse's component types](https://blog.networg.com/dataverse-solution-component-types/) |
 | Y03 | A single line of text attribute holds at most 4,000 characters | Documentation: [MaxSupportedLength](https://learn.microsoft.com/dotnet/api/microsoft.xrm.sdk.metadata.stringattributemetadata.maxsupportedlength) |
 
@@ -85,8 +85,9 @@ any content in `<fetchxml>`, so only the query library's checks see mistakes the
 ## Related
 
 - [Diagnostics](diagnostics.md): what a validation rule reports
-- [Component types](../metadata/component-types.md): the folder that holds a component type's validation rules
-- [Workspace](../loading-and-saving/workspace.md): coverage of the loaded metadata
-- [Metadata versions](../layering/metadata-versions.md): what changed, and so which validation rules run again
-- [Query library](../libraries/query.md): the checks of FetchXML
+- [Component types in C#](../metadata/component-types-in-csharp.md): the folder that holds a component type's validation
+  rules
+- [What a workspace can answer](../workspace/what-a-workspace-can-answer.md): what the loaded metadata can answer
+- [Metadata versions](../versions/metadata-versions.md): what changed, and so which validation rules run again
+- [FetchXML checks](../libraries/fetchxml-checks.md#fetchxml-checks): what the query library checks
 - [Extensions](../structure/extensions.md): validation rules from outside the kernel
