@@ -33,6 +33,7 @@ public sealed class RelationshipValidator
         ValidateOneToMany(workspace, oneToMany, shellEntities, workspaceColumns, results);
         ValidateManyToMany(manyToMany, results);
         ValidateOrphanLookupColumns(workspace, oneToMany, results);
+        ValidateFileColumnAttachmentRelationships(workspace, oneToMany, shellEntities, results);
 
         return results;
     }
@@ -222,6 +223,53 @@ public sealed class RelationshipValidator
                         "Every lookup column is defined by a relationship; this one's relationship may live in another solution. Verify it across the full set of solutions.",
                         null, null, null));
                 }
+            }
+        }
+    }
+
+    // Without its FileAttachment relationship a file column packs fine and only fails later, on import or at runtime.
+    private static void ValidateFileColumnAttachmentRelationships(
+        Workspace workspace,
+        IReadOnlyList<OneToManyRelationshipMetadata> relationships,
+        HashSet<string> shellEntities,
+        List<ValidationResult> results)
+    {
+        var referenced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var relationship in relationships)
+        {
+            names.Add(relationship.SchemaName);
+            if (!string.IsNullOrWhiteSpace(relationship.ReferencingEntity) &&
+                !string.IsNullOrWhiteSpace(relationship.ReferencingAttribute))
+            {
+                referenced.Add($"{relationship.ReferencingEntity}|{relationship.ReferencingAttribute}");
+            }
+        }
+
+        foreach (var entity in workspace.Entities)
+        {
+            foreach (var attribute in entity.Attributes)
+            {
+                if (attribute.AttributeType != AttributeType.File || !attribute.IsCustomAttribute) continue;
+
+                var expectedName = $"FileAttachment_{entity.LogicalName}_{attribute.LogicalName}";
+                if (referenced.Contains($"{entity.LogicalName}|{attribute.LogicalName}") || names.Contains(expectedName)) continue;
+
+                var isShell = shellEntities.Contains(entity.LogicalName);
+                var message =
+                    $"File column '{attribute.LogicalName}' on entity '{entity.LogicalName}' has no FileAttachment relationship. " +
+                    $"Every file column needs the system one-to-many relationship '{expectedName}' (FileAttachment -> {entity.LogicalName}, " +
+                    $"referencing attribute '{attribute.LogicalName}'), declared in Other/Relationships.xml and defined in Other/Relationships/FileAttachment.xml.";
+
+                if (isShell)
+                {
+                    message += " The entity is included as a shell here (behavior 1 or 2), so the relationship may ship with the solution that owns the column. Verify it across the full set of solutions.";
+                }
+
+                results.Add(new ValidationResult(
+                    isShell ? ValidationSeverity.Warning : ValidationSeverity.Error,
+                    message,
+                    null, null, null) { Code = ValidationDiagnostics.FileColumnAttachmentRelationshipMissing });
             }
         }
     }
