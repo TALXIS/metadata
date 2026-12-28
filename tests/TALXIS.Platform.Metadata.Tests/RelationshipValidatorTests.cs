@@ -386,6 +386,105 @@ public class RelationshipValidatorTests
         Assert.Contains("another solution", warning.Message);
     }
 
+    // ---- File columns need their FileAttachment relationship ----
+
+    private static Workspace FileColumnWorkspace(bool isCustom = true)
+    {
+        var ws = new Workspace("test");
+        var entity = new EntityMetadata { LogicalName = "pba_inspection" };
+        entity.AddAttribute(new FileAttributeMetadata { LogicalName = "pba_photo", IsCustomAttribute = isCustom });
+        ws.AddEntity(entity);
+        return ws;
+    }
+
+    private static OneToManyRelationshipMetadata FileAttachmentRel(string name = "FileAttachment_pba_inspection_pba_photo") =>
+        new()
+        {
+            SchemaName = name,
+            ReferencedEntity = "fileattachment",
+            ReferencedAttribute = "fileattachmentid",
+            ReferencingEntity = "pba_inspection",
+            ReferencingAttribute = "pba_photo",
+        };
+
+    [Fact]
+    public void FileColumnWithoutAttachmentRelationship_ReportsError()
+    {
+        var ws = FileColumnWorkspace();
+
+        var error = Assert.Single(Errors(ws));
+        Assert.Equal(ValidationDiagnostics.FileColumnAttachmentRelationshipMissing, error.Code);
+        Assert.Contains("pba_photo", error.Message);
+        Assert.Contains("FileAttachment_pba_inspection_pba_photo", error.Message);
+        Assert.Empty(Warnings(ws));
+    }
+
+    [Fact]
+    public void FileColumnWithAttachmentRelationship_NoFindings()
+    {
+        var ws = FileColumnWorkspace();
+        ws.AddRelationship(FileAttachmentRel());
+
+        Assert.Empty(_validator.Validate(ws));
+    }
+
+    [Fact]
+    public void FileColumnRelationshipWithOtherName_MatchedByReferencingColumn_NoFindings()
+    {
+        var ws = FileColumnWorkspace();
+        ws.AddRelationship(FileAttachmentRel("pba_custom_attachment_name"));
+
+        Assert.Empty(_validator.Validate(ws));
+    }
+
+    [Fact]
+    public void FileColumnRelationshipDeclaredWithoutDefinition_OnlyUnresolvedErrorReported()
+    {
+        var ws = FileColumnWorkspace();
+        ws.AddRelationship(new OneToManyRelationshipMetadata
+        {
+            SchemaName = "FileAttachment_pba_inspection_pba_photo",
+            ReferencingEntity = "",
+            ReferencingAttribute = "",
+            ReferencedEntity = "",
+            ReferencedAttribute = "",
+        });
+
+        var error = Assert.Single(Errors(ws));
+        Assert.Contains("no definition", error.Message);
+    }
+
+    [Fact]
+    public void FileColumnOnShellEntity_ReportsWarning()
+    {
+        var ws = FileColumnWorkspace();
+        Include(ws, "pba_inspection", behavior: 2);
+
+        Assert.Empty(Errors(ws));
+        var warning = Assert.Single(Warnings(ws));
+        Assert.Equal(ValidationDiagnostics.FileColumnAttachmentRelationshipMissing, warning.Code);
+        Assert.Contains("shell", warning.Message);
+    }
+
+    [Fact]
+    public void NonCustomFileColumn_NotReported()
+    {
+        var ws = FileColumnWorkspace(isCustom: false);
+
+        Assert.Empty(_validator.Validate(ws));
+    }
+
+    [Fact]
+    public void EveryFileColumnWithoutRelationship_ReportedSeparately()
+    {
+        var ws = FileColumnWorkspace();
+        ws.FindEntity("pba_inspection")!.AddAttribute(new FileAttributeMetadata { LogicalName = "pba_document", IsCustomAttribute = true });
+        ws.AddRelationship(FileAttachmentRel());
+
+        var error = Assert.Single(Errors(ws));
+        Assert.Contains("pba_document", error.Message);
+    }
+
     [Fact]
     public void OrphanLookupColumn_OnShellEntity_StillWarned()
     {

@@ -144,4 +144,9 @@ public static class ValidationDiagnostics
     /// validator does not know yet; a misspelt root element of a known component also lands here.
     /// </summary>
     public const string SchemaNotFound = "TXM037";
+
+    /// <summary>
+    /// A file column has no one-to-many relationship to FileAttachment (normally FileAttachment_&lt;entity&gt;_&lt;column&gt;) referencing it.
+    /// </summary>
+    public const string FileColumnAttachmentRelationshipMissing = "TXM038";
 }
