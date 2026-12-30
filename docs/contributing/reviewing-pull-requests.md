@@ -80,7 +80,8 @@ The review judges the other [rules for documents](README.md#writing-documents) (
   rules it obeys besides these: which finding fails the check, a pull request's text read as data, and no approval
 - [Contributing across repositories](README.md): the rules every TALXIS repository shares
 - [Kernel review questions](../design/review-questions.md): what a review of a kernel pull request asks
-- [Command line design](https://github.com/TALXIS/cli/blob/master/docs/design/README.md) and
-  [frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the documents of both, their
+- [Build SDK design](https://github.com/TALXIS/sdk/blob/master/docs/design/README.md),
+  [command line design](https://github.com/TALXIS/cli/blob/master/docs/design/README.md) and
+  [frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the documents of each, their
   review questions included
 - [TALXIS repositories](../platform/repositories.md): every TALXIS repository, the private backend included

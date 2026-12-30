@@ -19,9 +19,10 @@ therefore gives the same answers whichever metadata source it was loaded from.
 ### Who resolves the inputs
 
 The caller resolves the inputs of a load beforehand ([SRC-4](#src-4)): it restores nupkgs, signs a person in and chooses
-the environment. In a build, that is the
-[build integration](workspace-dependencies.md#declaring-what-a-workspace-depends-on). For its own loads, it is the
-command line ([loading a workspace](https://github.com/TALXIS/cli/blob/master/docs/design/loading-a-workspace.md)).
+the environment. In a build, that is the build SDK
+([what a build hands the kernel](https://github.com/TALXIS/sdk/blob/master/docs/design/what-a-build-hands-the-kernel.md)).
+For its own loads, it is the command line
+([loading a workspace](https://github.com/TALXIS/cli/blob/master/docs/design/loading-a-workspace.md)).
 
 ## Rules
 

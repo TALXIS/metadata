@@ -71,7 +71,8 @@ Where a step can't apply a change, the runtime takes the next heavier one, and l
   in TALXIS/cli: how a saved file is noticed
 - [Watching code projects](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/watching-code-projects.md)
   in TALXIS/cli: the watchers that rebuild a bundle or a plug-in assembly
-- [Building code projects](building-code-projects.md): what the build SDK gives a watcher and a debugger
+- [Building code projects](https://github.com/TALXIS/sdk/blob/master/docs/design/building-code-projects.md) in
+  TALXIS/sdk: what the build SDK gives a watcher and a debugger
 - [Change feed](../../design/versions/change-feed.md#the-change-feed): how consumers learn what changed
 - [Draft, saved and published](../../design/versions/draft-saved-and-published.md#the-states-of-a-change): the states a
   change passes through

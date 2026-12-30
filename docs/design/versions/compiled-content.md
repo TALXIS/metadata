@@ -34,8 +34,8 @@ hash, and a metadata version holds only the hash ([CMC-3](#cmc-3)).
 ## Related
 
 - [Metadata sources](../workspace/metadata-sources.md): the other metadata sources of a workspace
-- [Building code projects](../../platform/local-development/building-code-projects.md): what the build SDK names and
-  keeps for each code project
+- [Building code projects](https://github.com/TALXIS/sdk/blob/master/docs/design/building-code-projects.md) in
+  TALXIS/sdk: what the build SDK names and keeps for each code project
 - [Watching code projects](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/watching-code-projects.md)
   in TALXIS/cli: those builds while a developer works
 - [The change feed](change-feed.md): how a rebuilt bundle reaches its consumers

@@ -1,8 +1,8 @@
 # Contributing across repositories
 
-Contributing to a TALXIS repository follows the rules in this folder, the same in the kernel, the command line, the
-backend and the frontend. Each repository's `CONTRIBUTING.md` adds how to build and test it, and its `AGENTS.md` what an
-agent reads first. A review cites these rules by their anchors, as it cites the rules of a topic
+Contributing to a TALXIS repository follows the rules in this folder, the same in the kernel, the build SDK, the command
+line, the backend and the frontend. Each repository's `CONTRIBUTING.md` adds how to build and test it, and its
+`AGENTS.md` what an agent reads first. A review cites these rules by their anchors, as it cites the rules of a topic
 ([Reviewing pull requests](reviewing-pull-requests.md)).
 
 ## Changing code
@@ -22,7 +22,7 @@ agent reads first. A review cites these rules by their anchors, as it cites the 
 
 The documents of a TALXIS repository describe where its code will end up. Coding agents converge on them, and the
 [pull request check](../platform/glossary.md#pull-request-check) reviews every change against their rules. These pages
-say how to write them, the same in the kernel, the command line, the backend and the frontend:
+say how to write them, the same in the kernel, the build SDK, the command line, the backend and the frontend:
 
 | Page | Holds |
 |---|---|

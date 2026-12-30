@@ -17,10 +17,11 @@ depend on in turn:
 | Solution dependency, by a project reference | A solution project in the same repository | The solutions that one repository builds |
 | Solution dependency, by a reference to a [solution nupkg](solution-nupkgs.md) | One solution zip, without migration code or data | Like a project reference for the workspace. Another vendor's solution then upgrades without its vendor's code |
 
-NuGet restore in the build resolves the nupkgs. The build integration, the part of the build SDK that knows how
-references resolve, reads the resolved graph. It hands the kernel the package version of each nupkg and its place in the
-NuGet cache. A PD package that the repository builds is an entry point too: it names the solutions it installs, and
-their order ([SLO-1](../layering/solution-layer-order.md#slo-1)).
+The caller hands the kernel the resolved graph: the package version of each nupkg and its place in the NuGet cache. In a
+build, the caller is the build SDK
+([the graph of solutions](https://github.com/TALXIS/sdk/blob/master/docs/design/what-a-build-hands-the-kernel.md#the-graph-of-solutions)).
+A PD package that the repository builds is an entry point too: it names the solutions it installs, and their order
+([SLO-1](../layering/solution-layer-order.md#slo-1)).
 
 ### Vendor and customer repositories
 
@@ -61,4 +62,4 @@ An environment that imports it after the vendor's PD package merges the same sol
   answers
 - [Metadata sources](metadata-sources.md): where each solution is loaded from
 - [Solution layers](../layering/solution-layers.md): the managed layers that dependencies load as
-- [Command line and build](../apis-and-tools/command-line-and-build.md): the build integration
+- [Command line and build](../apis-and-tools/command-line-and-build.md): the callers that hand over the graph

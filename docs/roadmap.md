@@ -1,9 +1,9 @@
 # Roadmap
 
 The roadmap gives the order of the kernel's milestones. Each milestone lists the topics of the
-[design](design/README.md), and those of [local development](platform/local-development/from-edit-to-screen.md) that
-cross the repositories, with the part of each topic it adds. A milestone is done when the Acceptance scenarios of those
-parts hold.
+[design](design/README.md), and [From an edit to the screen](platform/local-development/from-edit-to-screen.md), which
+crosses the repositories, with the part of each topic it adds. A milestone is done when the Acceptance scenarios of
+those parts hold.
 
 The roadmap carries no dates and no status. What the code still lacks is in [Gaps](gaps.md), by milestone; work in
 flight is in the issue tracker.
@@ -109,10 +109,11 @@ metadata deltas, so that programs beside the kernel follow changes from here on.
 A workload is built or changed, checked, run and clicked through on one machine with no network. The kernel also runs in
 a browser from this milestone on.
 
-This milestone and milestones of three other repositories need each other:
+This milestone and milestones of four other repositories need each other:
 
 | Repository | Needs from the kernel | Gives this milestone |
 |---|---|---|
+| TALXIS/sdk, its [offline loop](https://github.com/TALXIS/sdk/blob/master/docs/roadmap.md#3-offline-loop) | The build steps | The builds of solution projects and code projects, with the output that the workspace loads |
 | TALXIS/cli, its local stack | The workspace and the build steps, and the metadata versions (milestone 3) that keep the workspace current | The local process, which a local environment runs in |
 | TALXIS/backend, a local environment that takes solutions | The workspace, and the API packages of the metadata API and of the solution messages, with the import and uninstall of this milestone | The nupkgs that the local process loads |
 | TALXIS/backend, the data API of a local environment | Also the change feed (milestone 3) and the query library | The data API |
@@ -126,7 +127,6 @@ This milestone and milestones of three other repositories need each other:
 | [Component types in C#](design/metadata/component-types-in-csharp.md) | Creating the component instances a workload consists of |
 | [Command line and build](design/apis-and-tools/command-line-and-build.md) | All |
 | [Build steps](design/apis-and-tools/build-steps.md) | All |
-| [Building code projects](platform/local-development/building-code-projects.md) | All: what TALXIS/sdk and TALXIS/templates give |
 | [From an edit to the screen](platform/local-development/from-edit-to-screen.md) | The budget of the whole path |
 | [Code generation](design/apis-and-tools/code-generation.md) | All |
 | [Metadata API](design/apis-and-tools/metadata-api.md) | Served by a local environment, and answered in a browser |

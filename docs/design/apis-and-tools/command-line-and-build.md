@@ -15,9 +15,10 @@ reports the same diagnostic, at the same position, because both call the same ke
 
 ## How it works
 
-The build integration of the build SDK resolves references to projects and nupkgs into the graph of solutions. It hands
-that graph to the kernel, which loads it ([workspace](../workspace/workspace.md)). From then on, the command line and
-the build call the same library.
+Each process host resolves its inputs, among them the graph of solutions
+([command line](https://github.com/TALXIS/cli/blob/master/docs/design/loading-a-workspace.md),
+[build SDK](https://github.com/TALXIS/sdk/blob/master/docs/design/what-a-build-hands-the-kernel.md)). The kernel loads
+that graph ([workspace](../workspace/workspace.md)). From then on, the command line and the build call the same library.
 
 ## Rules
 
@@ -30,7 +31,7 @@ the build call the same library.
 
 - [Build steps](build-steps.md#what-a-build-changes): what a build changes in a solution
 - [Workspace dependencies](../workspace/workspace-dependencies.md#declaring-what-a-workspace-depends-on): the graph that
-  the build integration hands over
+  the kernel accepts
 - [Workspace edits](../changing/workspace-edits.md): the edits the command line lists and runs
 - [Diagnostics](../checking/diagnostics.md): what both report
 - [Running the local stack](https://github.com/TALXIS/cli/blob/master/docs/design/local-stack/running-the-local-stack.md#run-1)

@@ -26,7 +26,7 @@ In the [support desk](../design/purpose.md#example), each step of a change uses 
 | Learn | [TALXIS/docs](https://github.com/TALXIS/docs) | The public documentation at docs.talxis.com |
 | Learn | TALXIS/docs-patterns-practices, private | Patterns and practices for building workloads |
 | Build | [TALXIS/cli](https://github.com/TALXIS/cli) | `txc`, the command line. Against Dataverse alone: sign-in, environments, solutions, schema, records, settings, users and roles. With source files: workspace edits as commands, templates mapped to them, deployment, local environments with the [local process](glossary.md#local-process) they run in, the language server's process. The MCP server offers both to coding agents |
-| Build | [TALXIS/sdk](https://github.com/TALXIS/sdk) | The build SDK: building, validating and packing solution projects, solution versions, and the graph of solutions the kernel loads, resolved from references |
+| Build | [TALXIS/sdk](https://github.com/TALXIS/sdk) | The build SDK: building, validating and packing solution projects, building code projects, solution versions, and the graph of solutions the kernel loads, resolved from references |
 | Build | [TALXIS/templates](https://github.com/TALXIS/templates) | The template pack |
 | Build | [TALXIS/skills](https://github.com/TALXIS/skills) | Skills and plugins for coding agents in Claude Code and GitHub Copilot |
 | Build | [TALXIS/agentbox](https://github.com/TALXIS/agentbox) | A place ready for coding agents to work in, as a container image or a setup script: tools, offline caches, the backend. No other repository requires it |
@@ -72,4 +72,5 @@ backend on one machine, for a workload of either runtime.
 - [Kernel design](../design/README.md): the kernel's documents
 - [Command line design](https://github.com/TALXIS/cli/blob/master/docs/design/README.md): the documents of the command
   line
+- [Build SDK design](https://github.com/TALXIS/sdk/blob/master/docs/design/README.md): the documents of the build SDK
 - [Frontend design](https://github.com/TALXIS/frontend/blob/master/docs/design/README.md): the frontend's documents

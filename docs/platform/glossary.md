@@ -1,7 +1,8 @@
 # Glossary
 
-The terms of the documents and of the code of this repository, of [TALXIS/cli](https://github.com/TALXIS/cli), of
-TALXIS/backend and of [TALXIS/frontend](https://github.com/TALXIS/frontend).
+The terms of the documents and of the code of this repository, of [TALXIS/sdk](https://github.com/TALXIS/sdk), of
+[TALXIS/cli](https://github.com/TALXIS/cli), of TALXIS/backend and of
+[TALXIS/frontend](https://github.com/TALXIS/frontend).
 
 ## Solutions and metadata
 
@@ -234,6 +235,7 @@ These follow the Power Platform admin center.
 | <a id="file-set"></a>File set | The files a format package reads and writes: a folder, files in memory, or an editor's unsaved documents over a folder. A transactional file set discards every write if one fails | | A directory path |
 | <a id="text-snapshot"></a>Text snapshot | The text of one file at one moment, immutable, with a stamp that changes with each change of the text. An editor's unsaved document is one. The format package reads every file from one ([FM-15](../design/formats/format-packages.md#fm-15)) | | A metadata snapshot, a parsed XML document |
 | <a id="solution-project"></a>Solution project | The project in a repository that builds one solution | | A solution |
+| <a id="project-type"></a>Project type | What a project builds, such as a solution, a plug-in assembly or a code component, as its MSBuild property says ([project types](https://github.com/TALXIS/sdk/blob/master/docs/design/project-types.md)) | `ProjectType` | A component type |
 | <a id="build-integration"></a>Build integration | The part of the build SDK that knows how to build a solution project and resolve the solution nupkgs it depends on | | A pipeline |
 | <a id="build-sdk"></a>Build SDK | The MSBuild SDK that builds solution projects into solution zips and solution nupkgs | | The .NET SDK |
 | <a id="template-pack"></a>Template pack | The `dotnet new` templates that create solution projects and component instances, run by `txc workspace component create` | | A solution project |
@@ -259,7 +261,7 @@ or identifiers listed. Plurals and possessives count. A row with no identifiers 
 | app | app module, code app, canvas app, Power Apps | `AppModule`, `CodeApp`, `CanvasApp` |
 | application | application user, application lifecycle management | `ApplicationUser` |
 | model | data model, meta model, query model, extension model, AI model, language model | `DataModel`, `MetaModel`, `QueryModel` |
-| type | component type, attribute type, C# type, TypeScript type | |
+| type | component type, attribute type, C# type, TypeScript type, project type | |
 | element | component element, XML element, HTML element | |
 | key | alternate key, primary key, foreign key, identity key, export key, API key | |
 | version | solution version, metadata version, package version | |
