@@ -4,8 +4,6 @@ namespace TALXIS.Platform.Metadata;
 /// Defines a component type's behavior — how it serializes, where it lives on disk,
 /// how its identity is determined, and how it participates in solution layering.
 /// Data-driven replacement for per-type processor classes.
-/// Behavioral properties sourced from the decompiled <c>IComponentDefinition</c> interface
-/// in <c>Microsoft.Crm.Caching</c>.
 /// </summary>
 /// <param name="TypeCode">Dataverse component type code.</param>
 /// <param name="Name">Human-readable component name.</param>

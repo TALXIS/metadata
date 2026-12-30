@@ -2,7 +2,7 @@ namespace TALXIS.Platform.Metadata.Layout;
 
 /// <summary>
 /// Constants for well-known paths in a SolutionPackager workspace.
-/// Values match the decompiled <c>ComponentConfigurationCollection</c> and related constants.
+/// Values match the paths SolutionPackager writes.
 /// </summary>
 public static class SolutionPackagerLayout
 {
